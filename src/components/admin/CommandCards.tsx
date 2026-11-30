@@ -9,6 +9,7 @@ import {
     AlertTriangle,
     CalendarClock,
     ShieldAlert,
+    type LucideIcon,
 } from 'lucide-react';
 import { useCommandCenter } from '../../logics/admin/useCommandCenter';
 import type { AdminTabId } from '../../logics/admin';
@@ -18,6 +19,28 @@ interface CommandCardsProps {
     onNavigateTab?: (tab: AdminTabId) => void;
 }
 
+interface CommandCardItem {
+    id: string;
+    title: string;
+    subtitle: string;
+    badge: string;
+    value: number;
+    unitLabel: string;
+    rightFraction: string;
+    barLabel: string;
+    ratio: number;
+    icon: LucideIcon;
+    footerIcon: LucideIcon;
+    pulse: boolean;
+    onClick?: () => void;
+    accent: {
+        iconBox: string;
+        barGradient: string;
+        tipGlow: string;
+        footerIconColor: string;
+    };
+}
+
 const EXPOSURE_TICKS = Array.from({ length: 13 }, (_, i) => i);
 
 export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProps) {
@@ -25,7 +48,7 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
 
     const totalFormatted = String(stats.totalCameras).padStart(2, '0');
 
-    const cards = [
+    const cards: CommandCardItem[] = [
         {
             id: 'ready',
             title: 'Unit Siap',
