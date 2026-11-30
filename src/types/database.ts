@@ -16,6 +16,7 @@ export interface Database {
           nis: string | null
           kelas: string | null
           role: 'siswa' | 'admin'
+          admin_pin: string | null
           foto_url: string | null
           foto_public_id: string | null
         }
@@ -25,6 +26,7 @@ export interface Database {
           nis?: string | null
           kelas?: string | null
           role?: 'siswa' | 'admin'
+          admin_pin?: string | null
           foto_url?: string | null
           foto_public_id?: string | null
         }
@@ -34,6 +36,7 @@ export interface Database {
           nis?: string | null
           kelas?: string | null
           role?: 'siswa' | 'admin'
+          admin_pin?: string | null
           foto_url?: string | null
           foto_public_id?: string | null
         }

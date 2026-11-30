@@ -1,4 +1,7 @@
-export const uploadToCloudinary = async (file: File) => {
+export const uploadToCloudinary = async (
+  file: File,
+  mode: 'avatar' | 'product' = 'avatar'
+) => {
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
@@ -28,10 +31,15 @@ export const uploadToCloudinary = async (file: File) => {
       throw new Error(data.error?.message || "Gagal mengunggah ke Cloudinary.");
     }
 
-    // Mengubah URL gambar ke rasio 400x400 auto-format
+    // Produk pakai c_limit agar rasio asli kamera/paket tidak terpotong kotak
+    const transform =
+      mode === 'product'
+        ? 'c_limit,w_600,q_auto,f_auto'
+        : 'c_fill,w_400,h_400,q_auto,f_auto';
+
     const optimizedUrl = data.secure_url.replace(
       '/upload/',
-      '/upload/c_fill,w_400,h_400,q_auto,f_auto/'
+      `/upload/${transform}/`
     );
 
     return {

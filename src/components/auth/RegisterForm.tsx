@@ -102,7 +102,7 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={isBusy}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#1c1917] py-3.5 text-xs font-extrabold text-white transition hover:bg-black disabled:opacity-70"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-orange-600 py-3.5 text-xs font-extrabold text-white transition hover:bg-black disabled:opacity-70"
         >
           {loading ? (
             <Loader2 size={16} className="animate-spin" />

@@ -108,9 +108,10 @@ export default function InputCamera() {
     try {
       let finalImageUrl = existingImageUrl;
       let finalPublicId = existingPublicId;
+      const oldPublicId = fileGambar ? existingPublicId : null;
 
       if (fileGambar) {
-        const uploadRes = await uploadToCloudinary(fileGambar);
+        const uploadRes = await uploadToCloudinary(fileGambar, 'product');
         if (!uploadRes) {
           throw new Error('Gagal mengunggah gambar ke Cloudinary.');
         }
@@ -135,12 +136,28 @@ export default function InputCamera() {
         image_public_id: finalPublicId,
       };
 
-      const { error } = await supabase
+      const { data: updatedRows, error } = await supabase
         .from('cameras')
         .update(payload)
-        .eq('id', selectedId);
+        .eq('id', selectedId)
+        .select('id');
 
       if (error) throw error;
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error('Perubahan ditolak database (pastikan akun berstatus admin).');
+      }
+
+      if (oldPublicId) {
+        try {
+          await fetch('/api/delete-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ public_id: oldPublicId }),
+          });
+        } catch (delErr) {
+          console.warn('Gagal menghapus foto alat lama di Cloudinary:', delErr);
+        }
+      }
 
       setPesan({
         type: 'ok',
