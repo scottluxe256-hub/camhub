@@ -1,19 +1,46 @@
+import AdminNavbar from '../components/admin/AdminNavbar';
+import CommandCards from '../components/admin/CommandCards';
+import { useAdminNavigation, useAdminTheme } from '../logics/admin';
+
 export default function AdminDashboard() {
+    const { isDark, toggleTheme } = useAdminTheme();
+    const {
+        activeTab,
+        setActiveTab,
+        isProfileModalOpen,
+        setIsProfileModalOpen,
+    } = useAdminNavigation('command');
+
     return (
-        <div className="relative isolate min-h-screen w-full text-stone-900">
-            {/* Background Default Light (.avif) */}
-            <div
+        <div
+            className={`relative min-h-screen w-full overflow-x-hidden transition-colors duration-300 ${isDark ? 'text-neutral-100' : 'text-stone-900'
+                }`}
+        >
+            <img
+                src={isDark ? '/bg-studio-dark.avif' : '/bg-studio-light.avif'}
+                alt=""
                 aria-hidden="true"
-                className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-                style={{
-                    backgroundImage: "url('/bg-studio-light.avif')",
-                }}
+                className="pointer-events-none fixed inset-0 z-0 h-full w-full select-none object-cover object-center transition-opacity duration-300"
             />
 
-            {/* Area Konten Utama (di atas background) */}
-            <div className="relative z-10 min-h-screen w-full">
-                {/* Komponen dashboard akan dipasang di sini */}
-            </div>
+            <AdminNavbar
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                isDark={isDark}
+                onToggleTheme={toggleTheme}
+                isProfileModalOpen={isProfileModalOpen}
+                onOpenProfileModal={() => setIsProfileModalOpen(true)}
+                onCloseProfileModal={() => setIsProfileModalOpen(false)}
+            />
+
+            {/* Area Konten Utama */}
+            <main className="relative z-10 mx-auto min-h-screen max-w-7xl px-4 pt-24 pb-12 sm:px-6">
+                {activeTab === 'command' && (
+                    <div className="space-y-6">
+                        <CommandCards isDark={isDark} onNavigateTab={setActiveTab} />
+                    </div>
+                )}
+            </main>
         </div>
     );
 }
