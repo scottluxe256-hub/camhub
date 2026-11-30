@@ -33,8 +33,8 @@ export default function AdminDashboard() {
                 onCloseProfileModal={() => setIsProfileModalOpen(false)}
             />
 
-            {/* Area Konten Utama */}
-            <main className="relative z-10 mx-auto min-h-screen max-w-7xl px-4 pt-24 pb-12 sm:px-6">
+            {/* Area Konten Utama: diperlebar ke 1640px agar penuh di monitor PC maupun laptop */}
+            <main className="relative z-10 mx-auto min-h-screen max-w-[1640px] px-4 pt-24 pb-12 sm:px-8 lg:px-12">
                 {activeTab === 'command' && (
                     <div className="space-y-6">
                         <CommandCards isDark={isDark} onNavigateTab={setActiveTab} />

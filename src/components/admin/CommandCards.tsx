@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import {
     Camera,
     Package,
-    CalendarCheck,
+    CalendarRange,
     Wrench,
     Layers,
     Timer,
@@ -74,7 +74,7 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
         },
         {
             id: 'borrowed',
-            title: 'Sedang Dipakai',
+            title: 'Sedang Dipinjam',
             subtitle: stats.borrowedSubtitle,
             badge: stats.borrowedBadge,
             value: stats.borrowedCount,
@@ -110,20 +110,18 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
             },
         },
         {
-            id: 'today',
-            title: 'Booking Hari Ini',
-            subtitle: stats.todaySubtitle,
-            badge: stats.todayBadge,
-            value: stats.todayTotalCount,
+            id: 'upcoming',
+            title: 'Booking Mendatang',
+            subtitle: stats.upcomingSubtitle,
+            badge: stats.upcomingBadge,
+            value: stats.upcomingCount,
             unitLabel: 'Sesi',
-            rightFraction: `${String(stats.todayCompletedCount).padStart(2, '0')}/${String(
-                stats.todayTotalCount
-            ).padStart(2, '0')}`,
-            barLabel: stats.todayBarLabel,
-            ratio: stats.todayRatio,
-            icon: CalendarCheck,
+            rightFraction: `${String(stats.upcomingCount).padStart(2, '0')}/${totalFormatted}`,
+            barLabel: stats.upcomingBarLabel,
+            ratio: stats.upcomingRatio,
+            icon: CalendarRange,
             footerIcon: CalendarClock,
-            pulse: false,
+            pulse: stats.hasUpcomingPending || stats.isUpcomingSoon,
             onClick: () => onNavigateTab?.('history'),
             accent: {
                 iconBox: isDark
@@ -131,7 +129,13 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                     : 'border-stone-200/80 bg-stone-50/90 text-sky-600',
                 barGradient: 'from-sky-600 to-sky-400',
                 tipGlow: 'shadow-[0_0_8px_rgba(14,165,233,0.9)]',
-                footerIconColor: isDark ? 'text-sky-400' : 'text-sky-600',
+                footerIconColor: stats.isUpcomingSoon
+                    ? isDark
+                        ? 'text-amber-400'
+                        : 'text-amber-600'
+                    : isDark
+                        ? 'text-sky-400'
+                        : 'text-sky-600',
             },
         },
         {
@@ -257,8 +261,8 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                             <div
                                 style={{ backgroundImage: hatchPattern }}
                                 className={`relative h-2 w-full overflow-hidden rounded-full p-[1.5px] shadow-inner ${isDark
-                                        ? 'bg-neutral-950/90 ring-1 ring-white/10'
-                                        : 'bg-stone-100 ring-1 ring-stone-200/80'
+                                    ? 'bg-neutral-950/90 ring-1 ring-white/10'
+                                    : 'bg-stone-100 ring-1 ring-stone-200/80'
                                     }`}
                             >
                                 <motion.div
@@ -286,12 +290,12 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                                         <span
                                             key={tick}
                                             className={`w-[1px] rounded-full ${isMajor
-                                                    ? isDark
-                                                        ? 'h-1.5 bg-neutral-600'
-                                                        : 'h-1.5 bg-stone-400'
-                                                    : isDark
-                                                        ? 'h-1 bg-neutral-800'
-                                                        : 'h-1 bg-stone-300/80'
+                                                ? isDark
+                                                    ? 'h-1.5 bg-neutral-600'
+                                                    : 'h-1.5 bg-stone-400'
+                                                : isDark
+                                                    ? 'h-1 bg-neutral-800'
+                                                    : 'h-1 bg-stone-300/80'
                                                 }`}
                                         />
                                     );
