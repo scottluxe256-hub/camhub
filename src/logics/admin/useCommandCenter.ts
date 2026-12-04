@@ -433,20 +433,25 @@ export function useCommandCenter() {
                 tomorrowStr
             ).replace(' WIB', '')}`;
 
-        // 4. MAINTENANCE
+        // 4. MAINTENANCE (Opsi B: Sampel kode inventaris + sisa unitnya)
         const maintenance = cameras.filter((c) => c.status === 'Maintenance');
         const maintenanceRatio =
             totalCameras > 0 ? Math.round((maintenance.length / safeTotal) * 100) : 0;
+
+        const maintenanceSubtitle =
+            maintenance.length === 0
+                ? '0 kendala tercatat'
+                : maintenance.length === 1
+                    ? '1 unit dalam perbaikan'
+                    : 'Dalam antrean perbaikan';
 
         const maintenanceBadge = (() => {
             if (maintenance.length === 0) return 'Semua kondisi prima';
             const first = maintenance[0];
             if (maintenance.length === 1) {
-                return first.kondisi && first.kondisi.toLowerCase() !== 'baik'
-                    ? `${first.kode_inventaris} • ${first.kondisi}`
-                    : `${first.kode_inventaris} • Perbaikan`;
+                return `${first.kode_inventaris} • Dalam perbaikan`;
             }
-            return `${first.kode_inventaris} +${maintenance.length - 1} lainnya`;
+            return `${first.kode_inventaris} & ${maintenance.length - 1} unit lainnya`;
         })();
 
         return {
@@ -471,8 +476,7 @@ export function useCommandCenter() {
             isUpcomingSoon,
             maintenanceCount: maintenance.length,
             maintenanceRatio,
-            maintenanceSubtitle:
-                maintenance.length > 0 ? 'Dalam pengecekan' : '0 kendala tercatat',
+            maintenanceSubtitle,
             maintenanceBadge,
         };
     }, [cameras, requests, clockTick]);

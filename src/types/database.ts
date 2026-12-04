@@ -166,6 +166,8 @@ export interface Database {
           jam_tutup: string
           istirahat_mulai: string
           istirahat_selesai: string
+          tutup_sementara_tanggal: string | null
+          alasan_tutup: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -175,6 +177,8 @@ export interface Database {
           jam_tutup?: string
           istirahat_mulai?: string
           istirahat_selesai?: string
+          tutup_sementara_tanggal?: string | null
+          alasan_tutup?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -184,6 +188,8 @@ export interface Database {
           jam_tutup?: string
           istirahat_mulai?: string
           istirahat_selesai?: string
+          tutup_sementara_tanggal?: string | null
+          alasan_tutup?: string | null
           updated_at?: string
           updated_by?: string | null
         }

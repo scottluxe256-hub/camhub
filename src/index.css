@@ -196,3 +196,78 @@ html {
     opacity: 0;
   }
 }
+
+/* =========================================================
+   ANIMASI MODAL ELASTIS ADMIN (60FPS PURE GPU COMPOSITOR)
+   ========================================================= */
+
+@keyframes studioModalBackdropIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes studioModalElasticEmerge {
+  0% {
+    opacity: 0.85;
+    transform: translate3d(var(--genie-dx), var(--genie-dy), 0) scale(0.07, 0.07);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--genie-dx) * 0.86), calc(var(--genie-dy) * 0.78), 0) scale(0.16, 0.28);
+  }
+
+  44% {
+    opacity: 1;
+    transform: translate3d(calc(var(--genie-dx) * 0.46), calc(var(--genie-dy) * 0.36), 0) scale(0.48, 0.72);
+  }
+
+  72% {
+    opacity: 1;
+    transform: translate3d(calc(var(--genie-dx) * 0.1), calc(var(--genie-dy) * 0.07), 0) scale(0.88, 0.94);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+}
+
+@keyframes studioModalInnerReveal {
+  0%,
+  24% {
+    opacity: 0;
+  }
+
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.studio-genie-backdrop,
+.studio-pdf-backdrop,
+.studio-sched-backdrop {
+  animation: studioModalBackdropIn 300ms ease-out forwards;
+}
+
+.studio-genie-modal,
+.studio-pdf-fan-modal,
+.studio-sched-modal {
+  transform-origin: 50% 50%;
+  contain: layout paint;
+  backface-visibility: hidden;
+  animation: studioModalElasticEmerge 650ms cubic-bezier(0.28, 0.08, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.studio-genie-inner,
+.studio-pdf-inner,
+.studio-sched-inner {
+  animation: studioModalInnerReveal 650ms ease-out forwards;
+}
