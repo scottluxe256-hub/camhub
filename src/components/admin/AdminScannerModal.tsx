@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
     X,
     QrCode,
@@ -13,6 +13,7 @@ import {
     CameraOff,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { useGenieModalOrigin } from '../../logics/admin/useGenieModalOrigin';
 
 interface AdminScannerModalProps {
     isOpen: boolean;
@@ -58,6 +59,31 @@ export default function AdminScannerModal({
         type: 'success' | 'error';
         text: string;
     } | null>(null);
+    const [isClosing, setIsClosing] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) setIsClosing(false);
+    }, [isOpen]);
+
+    const requestClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        window.setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+        }, 310);
+    }, [isClosing, onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') requestClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, requestClose]);
+
+    const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
 
     const stopCamera = useCallback(() => {
         if (streamRef.current) {
@@ -374,53 +400,48 @@ export default function AdminScannerModal({
     if (!isOpen || typeof document === 'undefined') return null;
 
     const modalNode = (
-        <AnimatePresence>
-            <motion.div
-                key="admin-scanner-backdrop"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                onClick={onClose}
-                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3.5 sm:p-5"
+        <div
+            onClick={requestClose}
+            className={`studio-genie-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3.5 sm:p-5 ${
+                isClosing ? 'is-closing' : ''
+            }`}
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                style={genieVars}
+                className={`studio-genie-modal flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-[1.85rem] border ${
+                    isClosing ? 'is-closing' : ''
+                } ${
+                    isDark
+                        ? 'border-white/10 bg-[#141211] text-neutral-100'
+                        : 'border-stone-300/85 bg-[#f6f5f3] text-stone-900'
+                }`}
             >
-                <motion.div
-                    onClick={(e) => e.stopPropagation()}
-                    initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: 12 }}
-                    transition={{ duration: 0.2 }}
-                    className={`flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-[1.85rem] border ${
-                        isDark
-                            ? 'border-white/10 bg-[#141211] text-neutral-100 shadow-[0_12px_32px_rgba(0,0,0,0.55)]'
-                            : 'border-stone-300/85 bg-[#f6f5f3] text-stone-900 shadow-[0_12px_32px_rgba(28,25,23,0.12)]'
+                {/* HEADER */}
+                <div
+                    className={`flex items-center justify-between gap-3 border-b px-5 py-4 ${
+                        isDark ? 'border-white/10' : 'border-stone-300/80'
                     }`}
                 >
-                    {/* HEADER */}
-                    <div
-                        className={`flex items-center justify-between gap-3 border-b px-5 py-4 ${
-                            isDark ? 'border-white/10' : 'border-stone-300/80'
-                        }`}
-                    >
-                        <div className="flex items-center gap-2.5">
-                            <QrCode
-                                className={`h-5 w-5 ${
-                                    isDark ? 'text-amber-400' : 'text-orange-600'
-                                }`}
-                            />
-                            <div>
-                                <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-sm font-bold sm:text-base">
-                                    Scanner QR Loket
-                                </h3>
-                                <p className="text-[10.5px] opacity-65">
-                                    Pindai bukti pinjam siswa atau stiker kode unit
-                                </p>
-                            </div>
+                    <div className="flex items-center gap-2.5">
+                        <QrCode
+                            className={`h-5 w-5 ${
+                                isDark ? 'text-amber-400' : 'text-orange-600'
+                            }`}
+                        />
+                        <div>
+                            <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-sm font-bold sm:text-base">
+                                Scanner QR Loket
+                            </h3>
+                            <p className="text-[10.5px] opacity-65">
+                                Pindai bukti pinjam siswa atau stiker kode unit
+                            </p>
                         </div>
+                    </div>
 
-                        <button
-                            type="button"
-                            onClick={onClose}
+                    <button
+                        type="button"
+                        onClick={requestClose}
                             className={`flex h-8 w-8 items-center justify-center rounded-xl border transition ${
                                 isDark
                                     ? 'border-white/12 text-neutral-400 hover:text-white'
@@ -622,10 +643,9 @@ export default function AdminScannerModal({
                             </div>
                         )}
                     </div>
-                </motion.div>
-            </motion.div>
-        </AnimatePresence>
-    );
+                </div>
+            </div>
+        );
 
     return createPortal(modalNode, document.body);
 }

@@ -212,3 +212,16 @@ export interface Database {
 }
 
 export type ProfileItem = Database['public']['Tables']['profiles']['Row'];
+export type ProfileInsert = Database['public']['Tables']['profiles']['Insert'];
+export type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
+
+export type CameraItem = Database['public']['Tables']['cameras']['Row'];
+export type CameraInsert = Database['public']['Tables']['cameras']['Insert'];
+export type CameraUpdate = Database['public']['Tables']['cameras']['Update'];
+
+export type BorrowRequestItem = Database['public']['Tables']['borrow_requests']['Row'];
+export type BorrowRequestInsert = Database['public']['Tables']['borrow_requests']['Insert'];
+export type BorrowRequestUpdate = Database['public']['Tables']['borrow_requests']['Update'];
+
+export type FeedbackItem = Database['public']['Tables']['feedbacks']['Row'];
+export type StudioSettingItem = Database['public']['Tables']['studio_settings']['Row'];

@@ -1,5 +1,6 @@
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { X, FileDown, Printer, Loader2, AlertCircle } from 'lucide-react';
+import { X, FileDown, Loader2, AlertCircle } from 'lucide-react';
 import { useAdminPdfExport } from '../../logics/admin/useAdminPdfExport';
 import { useGenieModalOrigin } from '../../logics/admin/useGenieModalOrigin';
 
@@ -14,6 +15,40 @@ export default function AdminPdfExportModal({
     onClose,
     isDark,
 }: AdminPdfExportModalProps) {
+    const [isClosing, setIsClosing] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) setIsClosing(false);
+    }, [isOpen]);
+
+    const requestClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        window.setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+        }, 310);
+    }, [isClosing, onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') requestClose();
+        };
+        const onVisibilityChange = () => {
+            if (document.hidden) {
+                setIsClosing(false);
+                onClose();
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [isOpen, requestClose, onClose]);
+
     const pdf = useAdminPdfExport();
     const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
 
@@ -22,13 +57,17 @@ export default function AdminPdfExportModal({
     const modalNode = (
         <>
             <div
-                onClick={onClose}
-                className="studio-pdf-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3.5 sm:p-5"
+                onClick={requestClose}
+                className={`studio-pdf-backdrop fixed inset-0 z-[45] flex items-center justify-center bg-black/50 p-3.5 sm:p-5 ${
+                    isClosing ? 'is-closing' : ''
+                }`}
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
                     style={genieVars}
                     className={`studio-pdf-fan-modal w-full max-w-md overflow-hidden rounded-[1.85rem] border p-5 ${
+                        isClosing ? 'is-closing' : ''
+                    } ${
                         isDark
                             ? 'border-white/10 bg-[#141211] text-neutral-100'
                             : 'border-stone-300/85 bg-[#f6f5f3] text-stone-900'
@@ -54,7 +93,7 @@ export default function AdminPdfExportModal({
 
                             <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 className={`flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
                                     isDark
                                         ? 'border-white/12 text-neutral-400 hover:text-white'
@@ -150,7 +189,7 @@ export default function AdminPdfExportModal({
                         <div className="mt-5 flex items-center justify-end gap-2">
                             <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
                                     isDark
                                         ? 'border-white/12 text-neutral-300 hover:bg-white/[0.04]'
@@ -177,8 +216,8 @@ export default function AdminPdfExportModal({
                                     </>
                                 ) : (
                                     <>
-                                        <Printer className="h-3.5 w-3.5" />
-                                        <span>Cetak / Simpan PDF</span>
+                                        <FileDown className="h-3.5 w-3.5" />
+                                        <span>Download PDF</span>
                                     </>
                                 )}
                             </button>

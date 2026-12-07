@@ -1,12 +1,18 @@
+import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { X, SlidersHorizontal, Check, Clock } from 'lucide-react';
 import StudioTimePickerModal from './StudioTimePickerModal';
 import type { StudioScheduleConfig } from '../../logics/admin/useAdminNavigation';
 import { useAdminScheduleModal } from '../../logics/admin/useAdminScheduleModal';
-import { useGenieModalOrigin } from '../../logics/admin/useGenieModalOrigin';
+import {
+    useGenieModalOrigin,
+    type GenieAnchorTarget,
+} from '../../logics/admin/useGenieModalOrigin';
 
 interface AdminScheduleQuickModalProps {
     isOpen: boolean;
     isDark: boolean;
+    originAnchor?: GenieAnchorTarget;
     schedule: StudioScheduleConfig;
     isTempClosedToday: boolean;
     isSaving: boolean;
@@ -24,40 +30,76 @@ interface AdminScheduleQuickModalProps {
 export default function AdminScheduleQuickModal({
     isOpen,
     isDark,
+    originAnchor = 'schedule-top-left',
     schedule,
     isTempClosedToday,
     isSaving,
     saveSchedule,
     onClose,
 }: AdminScheduleQuickModalProps) {
+    const [isClosing, setIsClosing] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) setIsClosing(false);
+    }, [isOpen]);
+
+    const requestClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        window.setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+        }, 310);
+    }, [isClosing, onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') requestClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, requestClose]);
+
     const modal = useAdminScheduleModal({
         isOpen,
         schedule,
         isTempClosedToday,
         saveSchedule,
-        onClose,
+        onClose: requestClose,
     });
-    const genieVars = useGenieModalOrigin(isOpen, 'schedule-top-left');
+    const genieVars = useGenieModalOrigin(isOpen, originAnchor);
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === 'undefined') return null;
 
-    return (
+    const modalNode = (
         <>
             <div
-                onClick={onClose}
-                className="studio-sched-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+                onClick={requestClose}
+                className={`studio-sched-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 ${
+                    isClosing ? 'is-closing' : ''
+                }`}
             >
-                <form
-                    onSubmit={(e) => void modal.handleSaveSchedule(e)}
+                <div
                     onClick={(e) => e.stopPropagation()}
                     style={genieVars}
-                    className={`studio-sched-modal max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl border p-5 ${
-                        isDark
-                            ? 'border-white/12 bg-[#141211] text-neutral-100'
-                            : 'border-stone-300/90 bg-[#f6f5f3] text-stone-900'
+                    className={`studio-sched-modal w-full max-w-md ${
+                        isClosing ? 'is-closing' : ''
                     }`}
                 >
-                    <div className="studio-sched-inner">
+                    <form
+                        onSubmit={(e) => void modal.handleSaveSchedule(e)}
+                        className={`max-h-[88dvh] w-full overflow-y-auto rounded-3xl border p-5 ${
+                            isDark
+                                ? 'border-white/12 bg-[#141211] text-neutral-100'
+                                : 'border-stone-300/90 bg-[#f6f5f3] text-stone-900'
+                        }`}
+                    >
+                    <div
+                        className={`studio-sched-inner ${
+                            isClosing ? 'is-closing' : ''
+                        }`}
+                    >
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-2.5">
                                 <SlidersHorizontal
@@ -81,7 +123,7 @@ export default function AdminScheduleQuickModal({
 
                             <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
                                     isDark
                                         ? 'border-white/10 text-neutral-400 hover:text-white'
@@ -218,7 +260,7 @@ export default function AdminScheduleQuickModal({
                         <div className="mt-5 flex items-center justify-end gap-2">
                             <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
                                     isDark
                                         ? 'border-white/12 text-neutral-300 hover:bg-white/[0.04]'
@@ -243,7 +285,8 @@ export default function AdminScheduleQuickModal({
                         </div>
                     </div>
                 </form>
-            </div>
+             </div>
+         </div>
 
             <StudioTimePickerModal
                 isOpen={modal.activeTimeField !== null}
@@ -257,4 +300,6 @@ export default function AdminScheduleQuickModal({
             />
         </>
     );
+
+    return createPortal(modalNode, document.body);
 }

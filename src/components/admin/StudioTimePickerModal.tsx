@@ -54,8 +54,8 @@ export default function StudioTimePickerModal({
                 onClick={(e) => e.stopPropagation()}
                 className={`w-full max-w-[340px] overflow-hidden rounded-[1.85rem] border p-5 select-none ${
                     isDark
-                        ? 'border-white/12 bg-[#161312] text-neutral-100 shadow-[0_18px_42px_rgba(0,0,0,0.75)]'
-                        : 'border-stone-300 bg-[#f8f7f5] text-stone-900 shadow-[0_18px_42px_rgba(28,25,23,0.18)]'
+                        ? 'border-white/12 bg-[#161312] text-neutral-100'
+                        : 'border-stone-300 bg-[#f8f7f5] text-stone-900'
                 }`}
             >
                 {/* Header */}
@@ -209,8 +209,8 @@ export default function StudioTimePickerModal({
                         style={{ width: DIAL_SIZE, height: DIAL_SIZE }}
                         className={`relative flex cursor-pointer touch-none items-center justify-center rounded-full border ${
                             isDark
-                                ? 'border-white/10 bg-[#1e1a18] shadow-[inset_0_2px_10px_rgba(0,0,0,0.55)]'
-                                : 'border-stone-300/90 bg-white shadow-[inset_0_2px_8px_rgba(28,25,23,0.06)]'
+                                ? 'border-white/10 bg-[#1e1a18]'
+                                : 'border-stone-300/90 bg-white'
                         }`}
                     >
                         {/* Titik Poros Tengah */}
@@ -234,11 +234,7 @@ export default function StudioTimePickerModal({
                             <span
                                 className={`absolute left-1/2 top-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ${
                                     picker.isInnerHand ? 'h-7 w-7' : 'h-9 w-9'
-                                } ${
-                                    isDark
-                                        ? 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.45)]'
-                                        : 'bg-orange-600 shadow-[0_2px_8px_rgba(234,88,12,0.35)]'
-                                }`}
+                                } ${isDark ? 'bg-orange-500' : 'bg-orange-600'}`}
                             >
                                 {picker.dialMode === 'minute' && !picker.isExactFiveMinute && (
                                     <span className="h-1.5 w-1.5 rounded-full bg-white" />

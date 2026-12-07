@@ -43,21 +43,36 @@ export default function CommandCharts({
     const [hoveredRadarIdx, setHoveredRadarIdx] = useState<number | null>(null);
 
     // =========================================================================
-    // 1. CAMERA LUMINANCE HISTOGRAM (7 HARI)
+    // 1. GRAFIK MINGGUAN (SENIN – JUM'AT SAJA, SABTU & MINGGU LIBUR)
     // =========================================================================
+    const schoolWeekDays = histogramWeek.filter((item) => {
+        const short = item.dayShort.trim().toLowerCase();
+        if (short === 'sab' || short === 'min' || short === 'sat' || short === 'sun') {
+            return false;
+        }
+        if (item.dateStr) {
+            const parsed = new Date(`${item.dateStr}T00:00:00`);
+            if (!Number.isNaN(parsed.getTime())) {
+                const dayOfWeek = parsed.getDay();
+                if (dayOfWeek === 0 || dayOfWeek === 6) return false;
+            }
+        }
+        return true;
+    });
+
     const histWidth = 360;
     const histHeight = 148;
-    const padX = 24;
+    const padX = 28;
     const padTop = 22;
     const padBottom = 26;
     const plotW = histWidth - padX * 2;
     const plotH = histHeight - padTop - padBottom;
 
-    const maxCount = Math.max(...histogramWeek.map((d) => d.count), 4);
-    const histPoints = histogramWeek.map((item, idx) => {
+    const maxCount = Math.max(...schoolWeekDays.map((d) => d.count), 4);
+    const histPoints = schoolWeekDays.map((item, idx) => {
         const x =
-            histogramWeek.length > 1
-                ? padX + (idx / (histogramWeek.length - 1)) * plotW
+            schoolWeekDays.length > 1
+                ? padX + (idx / (schoolWeekDays.length - 1)) * plotW
                 : histWidth / 2;
         const normalized = isLoading ? 0 : item.count / maxCount;
         const y = padTop + plotH - normalized * plotH;
@@ -73,11 +88,9 @@ export default function CommandCharts({
             : '';
 
     const activeDayPoint =
-        hoveredDayIdx !== null
-            ? histPoints[hoveredDayIdx]
-            : histPoints.find((p) => p.isToday) ?? histPoints[0];
+        hoveredDayIdx !== null ? (histPoints[hoveredDayIdx] ?? null) : null;
 
-    const totalWeeklySessions = histogramWeek.reduce((acc, d) => acc + d.count, 0);
+    const totalWeeklySessions = schoolWeekDays.reduce((acc, d) => acc + d.count, 0);
 
     // =========================================================================
     // 2. GEAR UTILIZATION RADAR (5 SUMBU DIAFRAGMA)
@@ -111,20 +124,16 @@ export default function CommandCharts({
             ? radarCategories[hoveredRadarIdx]
             : [...radarCategories].sort((a, b) => b.score - a.score)[0];
 
-    const matteCardClass = isDark
-        ? 'border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.4)]'
-        : 'border-stone-300/80 shadow-[0_6px_20px_rgba(28,25,23,0.06)]';
+    const matteCardClass = isDark ? 'border-white/10' : 'border-stone-300/85';
 
-    const matteInnerClass = isDark ? 'bg-[#141211]/82' : 'bg-[#f6f5f3]/84';
-
-    const grainSvg = `url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='${
-        isDark ? '0.075' : '0.05'
-    }'/%3E%3C/svg%3E")`;
+    const matteInnerClass = isDark
+        ? 'bg-[#141211]/88 ring-1 ring-inset ring-white/8'
+        : 'bg-[#f6f5f3]/90 ring-1 ring-inset ring-white/75';
 
     return (
         <>
             {/* =================================================================
-                BARIS 2 KIRI (4 KOLOM): CAMERA LUMINANCE HISTOGRAM
+                BARIS 2 KIRI (4 KOLOM): GRAFIK MINGGUAN SENIN – JUM'AT
                ================================================================= */}
             <motion.div
                 initial={{ opacity: 0, y: 14 }}
@@ -134,12 +143,10 @@ export default function CommandCharts({
             >
                 <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[1.85rem] backdrop-blur-[4px] transition-colors duration-300 ${matteInnerClass}`}
-                >
-                    <div style={{ backgroundImage: grainSvg }} className="h-full w-full" />
-                </div>
+                    className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${matteInnerClass}`}
+                />
 
-                 {/* Header */}
+                {/* Header */}
                 <div
                     className={`relative z-10 flex items-start justify-between gap-2 border-b pb-3 ${
                         isDark ? 'border-white/12' : 'border-stone-900/12'
@@ -180,7 +187,7 @@ export default function CommandCharts({
                     </span>
                 </div>
 
-                {/* SVG Aperture Polygon Radar */}
+                {/* SVG Grafik Mingguan (Sen - Jum) */}
                 <div className="relative z-10 mt-2 flex items-center justify-center">
                     <svg
                         viewBox={`0 0 ${histWidth} ${histHeight}`}
@@ -207,6 +214,7 @@ export default function CommandCharts({
                             </linearGradient>
                         </defs>
 
+                        {/* Garis Grid Horizontal pada Grafik */}
                         {[0, 0.5, 1].map((step) => {
                             const y = padTop + plotH * step;
                             return (
@@ -217,10 +225,10 @@ export default function CommandCharts({
                                     x2={histWidth - padX}
                                     y2={y}
                                     stroke={
-                                        isDark ? 'rgba(255,255,255,0.08)' : 'rgba(28,25,23,0.09)'
+                                        isDark ? 'rgba(255,255,255,0.22)' : 'rgba(28,25,23,0.20)'
                                     }
                                     strokeDasharray="3 3"
-                                    strokeWidth="1"
+                                    strokeWidth="1.15"
                                 />
                             );
                         })}
@@ -241,43 +249,45 @@ export default function CommandCharts({
                         )}
 
                         {histPoints.map((pt, idx) => {
-                            const isSelected =
-                                hoveredDayIdx === idx || (hoveredDayIdx === null && pt.isToday);
+                            const isSelected = hoveredDayIdx === idx;
                             return (
                                 <g
                                     key={pt.dateStr}
                                     onMouseEnter={() => setHoveredDayIdx(idx)}
                                     onMouseLeave={() => setHoveredDayIdx(null)}
-                                    onClick={() => setHoveredDayIdx(idx)}
+                                    onClick={() =>
+                                        setHoveredDayIdx((prev) => (prev === idx ? null : idx))
+                                    }
                                     className="cursor-pointer"
                                 >
                                     <rect
-                                        x={pt.x - 18}
+                                        x={pt.x - 22}
                                         y={padTop - 8}
-                                        width={36}
+                                        width={44}
                                         height={plotH + 28}
                                         fill="transparent"
                                     />
 
+                                    {/* Garis vertikal hanya muncul saat titik disentuh/hover & berhenti tepat di kurva grafik */}
                                     {isSelected && (
                                         <line
                                             x1={pt.x}
-                                            y1={padTop}
+                                            y1={pt.y}
                                             x2={pt.x}
                                             y2={padTop + plotH}
                                             stroke={
                                                 isDark
-                                                    ? 'rgba(251,191,36,0.45)'
-                                                    : 'rgba(225,29,72,0.35)'
+                                                    ? 'rgba(251,191,36,0.6)'
+                                                    : 'rgba(225,29,72,0.48)'
                                             }
-                                            strokeWidth="1.2"
+                                            strokeWidth="1.4"
                                         />
                                     )}
 
                                     <circle
                                         cx={pt.x}
                                         cy={pt.y}
-                                        r={isSelected ? 4.5 : 3}
+                                        r={isSelected ? 4.5 : 3.2}
                                         fill={
                                             isSelected
                                                 ? isDark
@@ -295,7 +305,7 @@ export default function CommandCharts({
                                         x={pt.x}
                                         y={histHeight - 5}
                                         textAnchor="middle"
-                                        className={`font-['Space_Grotesk',sans-serif] text-[10px] font-bold ${
+                                        className={`font-['Space_Grotesk',sans-serif] text-[10.5px] font-bold ${
                                             isSelected
                                                 ? isDark
                                                     ? 'fill-amber-400'
@@ -315,7 +325,7 @@ export default function CommandCharts({
             </motion.div>
 
             {/* =================================================================
-                BARIS 2 TENGAH (4 KOLOM): GEAR UTILIZATION RADAR
+                BARIS 2 TENGAH (4 KOLOM): GEAR UTILIZATION RADAR (DI TENGAH)
                ================================================================= */}
             <motion.div
                 initial={{ opacity: 0, y: 14 }}
@@ -325,10 +335,8 @@ export default function CommandCharts({
             >
                 <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[1.85rem] backdrop-blur-[4px] transition-colors duration-300 ${matteInnerClass}`}
-                >
-                    <div style={{ backgroundImage: grainSvg }} className="h-full w-full" />
-                </div>
+                    className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${matteInnerClass}`}
+                />
 
                 {/* Header */}
                 <div
@@ -358,7 +366,7 @@ export default function CommandCharts({
                         >
                             {activeDayPoint
                                 ? `${activeDayPoint.dayFull}: ${activeDayPoint.count} sesi peminjaman`
-                                : 'Distribusi pekan berjalan'}
+                                : 'Distribusi pekan berjalan (Sen – Jum)'}
                         </p>
                     </div>
 
@@ -371,11 +379,11 @@ export default function CommandCharts({
                     </span>
                 </div>
 
-                {/* SVG Camera Luminance Waveform */}
-                <div className="relative z-10 mt-2.5">
+                {/* SVG Radar Pentagon Terpusat */}
+                <div className="relative z-10 mt-2.5 flex w-full items-center justify-center">
                     <svg
                         viewBox={`0 0 ${radarSize} ${radarSize}`}
-                        className="h-[154px] w-full max-w-[230px] overflow-visible select-none"
+                        className="mx-auto block h-[154px] w-full max-w-[230px] overflow-visible select-none"
                     >
                         {ringLevels.map((lvl) => {
                             const ringPts = Array.from({ length: axisCount }, (_, idx) => {
@@ -389,7 +397,7 @@ export default function CommandCharts({
                                     points={ringPts}
                                     fill="none"
                                     stroke={
-                                        isDark ? 'rgba(255,255,255,0.10)' : 'rgba(28,25,23,0.11)'
+                                        isDark ? 'rgba(255,255,255,0.14)' : 'rgba(28,25,23,0.15)'
                                     }
                                     strokeWidth="1"
                                 />
@@ -416,8 +424,8 @@ export default function CommandCharts({
                                         y2={outer.y}
                                         stroke={
                                             isDark
-                                                ? 'rgba(255,255,255,0.10)'
-                                                : 'rgba(28,25,23,0.10)'
+                                                ? 'rgba(255,255,255,0.14)'
+                                                : 'rgba(28,25,23,0.14)'
                                         }
                                         strokeWidth="1"
                                     />

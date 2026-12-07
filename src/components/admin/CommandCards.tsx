@@ -192,29 +192,19 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                             card.onClick ? 'cursor-pointer' : ''
                         } ${
                             isDark
-                                ? 'border-white/12 shadow-[0_10px_30px_rgba(0,0,0,0.45),0_2px_14px_rgba(234,88,12,0.12)] hover:border-orange-500/40'
-                                : 'border-stone-900/10 shadow-[0_8px_28px_rgba(234,88,12,0.10),0_2px_12px_rgba(0,0,0,0.07)] hover:border-orange-500/45'
+                                ? 'border-white/12 hover:border-orange-500/40'
+                                : 'border-stone-900/12 hover:border-orange-500/45'
                         }`}
                     >
-                            {/* LAPISAN KACA MATTE / DOFF TIPIS + PANTULAN BIBIR KACA (IDENTIK NAVBAR) */}
-                            <div
-                                aria-hidden="true"
-                                    className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[1.85rem] backdrop-blur-[3.5px] backdrop-saturate-[135%] transition-colors duration-300 ${
-                                        isDark
-                                ? 'bg-neutral-950/65 shadow-[inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(0,0,0,0.45)]'
-                                : 'bg-white/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
-                       }`}
-                    >
-                            {/* Tekstur micro-grain etched matte super halus */}
-                            <div
-                                style={{
-                                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='${
-                                        isDark ? '0.055' : '0.035'
-                                    }'/%3E%3C/svg%3E")`,
-                                }}
-                                className="h-full w-full"
-                            />
-                        </div>
+                        {/* PERMUKAAN MATTE SEMI-TRANSPARAN (0% BLUR, 60FPS GPU) */}
+                        <div
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${
+                                isDark
+                                    ? 'bg-[#141211]/86 ring-1 ring-inset ring-white/10'
+                                    : 'bg-[#f7f5f2]/88 ring-1 ring-inset ring-white/80'
+                            }`}
+                        />
 
                         {/* 1. HEADER: Judul, Subjudul & Wadah Ikon */}
                         <div className="relative z-10 flex items-start justify-between gap-2">

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
     X,
@@ -595,7 +595,31 @@ export default function AdminBookingModal({
     onClose,
     isDark,
 }: AdminBookingModalProps) {
-    const booking = useAdminBookingModal({ isOpen, onClose });
+    const [isClosing, setIsClosing] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) setIsClosing(false);
+    }, [isOpen]);
+
+    const requestClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        window.setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+        }, 310);
+    }, [isClosing, onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') requestClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, requestClose]);
+
+    const booking = useAdminBookingModal({ isOpen, onClose: requestClose });
     const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
 
     if (!isOpen || typeof document === 'undefined') return null;
@@ -603,14 +627,18 @@ export default function AdminBookingModal({
     const modalNode = (
         <>
             <div
-                onClick={onClose}
-                className="studio-genie-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 sm:p-5"
+                onClick={requestClose}
+                className={`studio-genie-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 sm:p-5 ${
+                    isClosing ? 'is-closing' : ''
+                }`}
             >
                 <form
                     onSubmit={(e) => void booking.handleDirectBorrow(e)}
                     onClick={(e) => e.stopPropagation()}
                     style={genieVars}
                     className={`studio-genie-modal flex h-[93dvh] max-h-[95dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[1.85rem] border ${
+                        isClosing ? 'is-closing' : ''
+                    } ${
                         isDark
                             ? 'border-white/10 bg-[#141211] text-neutral-100'
                             : 'border-stone-300/90 bg-[#f6f5f3] text-stone-900'
@@ -623,9 +651,9 @@ export default function AdminBookingModal({
                                 isDark ? 'border-white/10' : 'border-stone-300/80'
                             }`}
                         >
-                            <button
+                              <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 aria-label="Tutup modal"
                                 className={`absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
                                     isDark
@@ -774,7 +802,7 @@ export default function AdminBookingModal({
                         >
                             <button
                                 type="button"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 className={`rounded-xl border px-4 py-2 text-xs font-bold transition-colors ${
                                     isDark
                                         ? 'border-white/12 text-neutral-300 hover:bg-white/[0.04]'

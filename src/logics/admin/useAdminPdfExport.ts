@@ -1,4 +1,6 @@
 import { useState, useCallback } from 'react';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { supabase } from '../../lib/supabase';
 
 export type PeriodFilter = 'today' | 'week' | 'month' | 'all';
@@ -53,8 +55,7 @@ export function useAdminPdfExport() {
             ]);
 
             if (reqRes.error) {
-                setErrorText('Gagal mengambil data peminjaman untuk dicetak.');
-                setIsGenerating(false);
+                setErrorText('Gagal mengambil data peminjaman untuk diunduh.');
                 return;
             }
 
@@ -89,133 +90,170 @@ export function useAdminPdfExport() {
             const totalReturned = rows.filter((r) => r.status_request === 'Returned').length;
             const totalPending = rows.filter((r) => r.status_request === 'Pending').length;
 
-            const tableRowsHtml =
+            // Inisialisasi dokumen A4 Portrait
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4',
+            });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const marginX = 14;
+
+            // Header Brand Studio Hub
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(18);
+            doc.setTextColor(28, 25, 23);
+            doc.text('Studio', marginX, 18);
+
+            const studioW = doc.getTextWidth('Studio ');
+            doc.setTextColor(234, 88, 12);
+            doc.text('Hub', marginX + studioW, 18);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.setTextColor(87, 83, 78);
+            doc.text('Laporan Rekapitulasi Peminjaman Peralatan Lab', marginX, 23.5);
+
+            // Metadata Periode & Waktu Cetak (Kanan)
+            doc.setFontSize(8.5);
+            doc.text(`Periode: ${periodLabelMap[period]}`, pageWidth - marginX, 17.5, {
+                align: 'right',
+            });
+            doc.text(
+                `Dicetak: ${now.toLocaleString('id-ID')} WIB`,
+                pageWidth - marginX,
+                22.5,
+                { align: 'right' }
+            );
+
+            // Garis pemisah header
+            doc.setDrawColor(234, 88, 12);
+            doc.setLineWidth(0.6);
+            doc.line(marginX, 27, pageWidth - marginX, 27);
+
+            // 4 Kotak Ringkasan Statistik
+            const summaryItems = [
+                { label: 'Total Sesi', value: String(rows.length) },
+                { label: 'Sudah Kembali', value: String(totalReturned) },
+                { label: 'Sedang Dipinjam', value: String(totalApproved) },
+                { label: 'Menunggu ACC', value: String(totalPending) },
+            ];
+
+            const gap = 3;
+            const boxW = (pageWidth - marginX * 2 - gap * 3) / 4;
+            const boxY = 31;
+            const boxH = 15;
+
+            summaryItems.forEach((item, i) => {
+                const bx = marginX + i * (boxW + gap);
+                doc.setFillColor(250, 250, 249);
+                doc.setDrawColor(214, 211, 209);
+                doc.setLineWidth(0.25);
+                doc.roundedRect(bx, boxY, boxW, boxH, 2, 2, 'FD');
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(120, 113, 108);
+                doc.text(item.label, bx + 3, boxY + 5.5);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(28, 25, 23);
+                doc.text(item.value, bx + 3, boxY + 12);
+            });
+
+            // Isi Tabel Transaksi
+            const tableBody =
                 rows.length === 0
-                    ? `<tr><td colspan="6" style="text-align:center;padding:18px;color:#78716c;">Tidak ada data peminjaman pada periode ini.</td></tr>`
-                    : rows
-                          .map((r, idx) => {
-                              const st = profMap.get(String(r.user_id)) || {
-                                  nama: 'Siswa',
-                                  nis: '-',
-                                  kelas: '-',
-                              };
-                              const cm = camMap.get(String(r.camera_id)) || {
-                                  nama: 'Unit',
-                                  kode: '-',
-                              };
-                              const statusText =
-                                  r.status_request === 'Returned'
-                                      ? 'Dikembalikan'
-                                      : r.status_request === 'Approved'
-                                        ? 'Dipinjam'
-                                        : r.status_request === 'Pending'
-                                          ? 'Menunggu ACC'
-                                          : 'Ditolak';
+                    ? [['-', 'Tidak ada data peminjaman pada periode ini.', '-', '-', '-', '-']]
+                    : rows.map((r, idx) => {
+                          const st = profMap.get(String(r.user_id)) || {
+                              nama: 'Siswa',
+                              nis: '-',
+                              kelas: '-',
+                          };
+                          const cm = camMap.get(String(r.camera_id)) || {
+                              nama: 'Unit',
+                              kode: '-',
+                          };
+                          const statusText =
+                              r.status_request === 'Returned'
+                                  ? 'Dikembalikan'
+                                  : r.status_request === 'Approved'
+                                    ? 'Dipinjam'
+                                    : r.status_request === 'Pending'
+                                      ? 'Menunggu ACC'
+                                      : 'Ditolak';
 
-                              return `
-                                <tr>
-                                    <td style="text-align:center;">${idx + 1}</td>
-                                    <td><strong>${st.nama}</strong><br/><span style="font-size:10px;color:#57534e;">NIS: ${st.nis} • ${st.kelas}</span></td>
-                                    <td><strong>${cm.kode}</strong> — ${cm.nama}</td>
-                                    <td>${String(r.tanggal_pinjam)}<br/><span style="font-size:10px;color:#57534e;">${String(r.jam_mulai).slice(0, 5)} - ${String(r.jam_selesai).slice(0, 5)} WIB</span></td>
-                                    <td>${String(r.alasan_pinjam || '-')}</td>
-                                    <td style="font-weight:700;">${statusText}</td>
-                                </tr>
-                              `;
-                          })
-                          .join('');
+                          return [
+                              String(idx + 1),
+                              `${st.nama}\nNIS: ${st.nis} (${st.kelas})`,
+                              `${cm.kode} - ${cm.nama}`,
+                              `${String(r.tanggal_pinjam)}\n${String(r.jam_mulai).slice(0, 5)} - ${String(r.jam_selesai).slice(0, 5)} WIB`,
+                              String(r.alasan_pinjam || '-'),
+                              statusText,
+                          ];
+                      });
 
-            const printHtml = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="utf-8" />
-                    <title>Laporan Peminjaman Studio Hub</title>
-                    <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1c1917; padding: 24px; font-size: 11px; }
-                        .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #ea580c; padding-bottom: 12px; margin-bottom: 16px; }
-                        .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-                        .brand span { color: #ea580c; }
-                        .sub { font-size: 10px; color: #57534e; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
-                        .meta { text-align: right; font-size: 10.5px; color: #44403c; }
-                        .summary { display: flex; gap: 12px; margin-bottom: 16px; }
-                        .box { flex: 1; border: 1px solid #d6d3d1; border-radius: 8px; padding: 8px 12px; background: #fafaf9; }
-                        .box-title { font-size: 9.5px; text-transform: uppercase; color: #78716c; font-weight: 700; }
-                        .box-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
-                        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-                        th, td { border: 1px solid #d6d3d1; padding: 7px 8px; text-align: left; vertical-align: top; }
-                        th { background: #f5f5f4; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-                        .sign { margin-top: 32px; display: flex; justify-content: flex-end; }
-                        .sign-box { width: 200px; text-align: center; }
-                        .sign-line { margin-top: 52px; border-top: 1px solid #1c1917; padding-top: 4px; font-weight: 700; }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <div>
-                            <div class="brand">Studio <span>Hub</span></div>
-                            <div class="sub">Laporan Rekapitulasi Peminjaman Peralatan Lab</div>
-                        </div>
-                        <div class="meta">
-                            <div><strong>Periode:</strong> ${periodLabelMap[period]}</div>
-                            <div><strong>Dicetak:</strong> ${now.toLocaleString('id-ID')} WIB</div>
-                        </div>
-                    </div>
+            autoTable(doc, {
+                startY: 51,
+                margin: { left: marginX, right: marginX },
+                head: [['No', 'Peminjam', 'Unit Perangkat', 'Waktu Pinjam', 'Keperluan', 'Status']],
+                body: tableBody,
+                theme: 'grid',
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 8,
+                    cellPadding: 2.5,
+                    textColor: [28, 25, 23],
+                    lineColor: [214, 211, 209],
+                    lineWidth: 0.2,
+                    valign: 'middle',
+                },
+                headStyles: {
+                    fillColor: [28, 25, 23],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 8,
+                },
+                alternateRowStyles: {
+                    fillColor: [250, 250, 249],
+                },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 10 },
+                    1: { cellWidth: 38 },
+                    2: { cellWidth: 38 },
+                    3: { cellWidth: 32 },
+                    4: { cellWidth: 'auto' },
+                    5: { fontStyle: 'bold', cellWidth: 24 },
+                },
+            });
 
-                    <div class="summary">
-                        <div class="box"><div class="box-title">Total Sesi</div><div class="box-val">${rows.length}</div></div>
-                        <div class="box"><div class="box-title">Selesai (Kembali)</div><div class="box-val">${totalReturned}</div></div>
-                        <div class="box"><div class="box-title">Sedang Dipinjam</div><div class="box-val">${totalApproved}</div></div>
-                        <div class="box"><div class="box-title">Menunggu ACC</div><div class="box-val">${totalPending}</div></div>
-                    </div>
+            // Blok Tanda Tangan di Bawah Tabel
+            const finalY =
+                (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
+                    ?.finalY ?? 120;
+            const signY = Math.min(finalY + 14, 265);
+            const signX = pageWidth - marginX - 52;
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:28px;text-align:center;">No</th>
-                                <th>Peminjam</th>
-                                <th>Unit Perangkat</th>
-                                <th>Waktu Pinjam</th>
-                                <th>Keperluan</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>${tableRowsHtml}</tbody>
-                    </table>
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(87, 83, 78);
+            doc.text('Penanggung Jawab Studio,', signX, signY);
 
-                    <div class="sign">
-                        <div class="sign-box">
-                            <div>Penanggung Jawab Studio,</div>
-                            <div class="sign-line">Admin Lab Studio Hub</div>
-                        </div>
-                    </div>
-                </body>
-                </html>
-            `;
+            doc.setDrawColor(120, 113, 108);
+            doc.setLineWidth(0.3);
+            doc.line(signX, signY + 16, pageWidth - marginX, signY + 16);
 
-            const iframe = document.createElement('iframe');
-            iframe.style.position = 'fixed';
-            iframe.style.right = '0';
-            iframe.style.bottom = '0';
-            iframe.style.width = '0';
-            iframe.style.height = '0';
-            iframe.style.border = '0';
-            document.body.appendChild(iframe);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(28, 25, 23);
+            doc.text('Admin Lab Studio Hub', signX, signY + 20.5);
 
-            const doc = iframe.contentWindow?.document;
-            if (doc) {
-                doc.open();
-                doc.write(printHtml);
-                doc.close();
-
-                window.setTimeout(() => {
-                    iframe.contentWindow?.focus();
-                    iframe.contentWindow?.print();
-                    window.setTimeout(() => {
-                        document.body.removeChild(iframe);
-                    }, 1500);
-                }, 250);
-            }
+            // Unduh otomatis file PDF ke perangkat
+            doc.save(`Laporan-Studio-Hub-${period}-${todayStr}.pdf`);
+        } catch {
+            setErrorText('Terjadi kesalahan saat membuat file PDF.');
         } finally {
             setIsGenerating(false);
         }

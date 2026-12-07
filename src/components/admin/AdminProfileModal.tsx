@@ -1,5 +1,6 @@
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import Cropper from 'react-easy-crop';
 import {
     LogOut,
     Camera,
@@ -18,8 +19,11 @@ import {
 } from 'lucide-react';
 import type { UserProfileData } from '../profile/ProfileView';
 import { useAdminProfile } from '../../logics/admin';
+import { useGenieModalOrigin } from '../../logics/admin/useGenieModalOrigin';
 import AdminAvatarFrameModal from './AdminAvatarFrameModal';
 import AdminChangePasswordModal from './AdminChangePasswordModal';
+
+const Cropper = lazy(() => import('react-easy-crop'));
 
 interface AdminProfileModalProps {
     isOpen: boolean;
@@ -40,6 +44,23 @@ export default function AdminProfileModal({
     onProfileUpdate,
     isDark,
 }: AdminProfileModalProps) {
+    const [isClosing, setIsClosing] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) setIsClosing(false);
+    }, [isOpen]);
+
+        const requestClose = useCallback(() => {
+        if (isClosing) return;
+        setIsClosing(true);
+        window.setTimeout(() => {
+            setIsClosing(false);
+            onClose();
+        }, 330);
+    }, [isClosing, onClose]);
+
+    const genieVars = useGenieModalOrigin(isOpen, 'profile-top-right');
+
     const {
         effectiveUserEmail,
         effectiveProfile,
@@ -81,49 +102,63 @@ export default function AdminProfileModal({
         handleLogout,
     } = useAdminProfile({
         isOpen,
-        onClose,
+        onClose: requestClose,
         userId,
         userEmail,
         profileData,
         onProfileUpdate,
     });
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && !isUploadingPhoto) {
+                if (cropImageSrc) handleCancelCrop();
+                else requestClose();
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, isUploadingPhoto, cropImageSrc, handleCancelCrop, requestClose]);
 
-    return (
-        <AnimatePresence>
-            <div
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
-                onClick={(e) => {
-                    if (e.target === e.currentTarget && !isUploadingPhoto) {
-                        if (cropImageSrc) handleCancelCrop();
-                        else onClose();
-                    }
-                }}
-            >
-                {cropImageSrc ? (
-                    <motion.div
-                        key="admin-crop-view"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-stone-800 bg-[#1c1917] shadow-2xl"
-                    >
-                        <div className="flex items-center justify-between border-b border-stone-800 px-6 py-4">
-                            <span className="font-['Outfit',sans-serif] text-base font-bold text-white">
-                                Sesuaikan <span className="text-orange-500">Foto</span>
-                            </span>
-                            <button
-                                type="button"
-                                onClick={handleCancelCrop}
-                                disabled={isUploadingPhoto}
-                                className="rounded-full p-1 text-stone-400 transition hover:bg-stone-800 hover:text-white disabled:opacity-50"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
+    if (!isOpen || typeof document === 'undefined') return null;
 
-                        <div className="relative h-[300px] w-full bg-black">
+    const modalNode = (
+        <div
+            className={`studio-profile-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 ${
+                isClosing ? 'is-closing' : ''
+            }`}
+            onClick={(e) => {
+                if (e.target === e.currentTarget && !isUploadingPhoto) {
+                    if (cropImageSrc) handleCancelCrop();
+                    else requestClose();
+                }
+            }}
+        >
+            {cropImageSrc ? (
+                <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-stone-800 bg-[#1c1917]">
+                    <div className="flex items-center justify-between border-b border-stone-800 px-6 py-4">
+                        <span className="font-['Outfit',sans-serif] text-base font-bold text-white">
+                            Sesuaikan <span className="text-orange-500">Foto</span>
+                        </span>
+                        <button
+                            type="button"
+                            onClick={handleCancelCrop}
+                            disabled={isUploadingPhoto}
+                            className="rounded-full p-1 text-stone-400 transition hover:bg-stone-800 hover:text-white disabled:opacity-50"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
+
+                    <div className="relative h-[300px] w-full bg-black">
+                        <Suspense
+                            fallback={
+                                <div className="flex h-full w-full items-center justify-center">
+                                    <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+                                </div>
+                            }
+                        >
                             <Cropper
                                 image={cropImageSrc}
                                 crop={crop}
@@ -135,61 +170,67 @@ export default function AdminProfileModal({
                                 onZoomChange={setZoom}
                                 onCropComplete={onCropCompleteCallback}
                             />
+                        </Suspense>
+                    </div>
+
+                    <div className="p-6">
+                        <div className="mb-6 flex items-center gap-4">
+                            <span className="text-xs font-bold text-stone-400">Zoom</span>
+                            <input
+                                type="range"
+                                value={zoom}
+                                min={1}
+                                max={3}
+                                step={0.05}
+                                aria-label="Zoom foto"
+                                onChange={(e) => setZoom(Number(e.target.value))}
+                                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-stone-700 accent-orange-500 outline-none"
+                            />
                         </div>
 
-                        <div className="p-6">
-                            <div className="mb-6 flex items-center gap-4">
-                                <span className="text-xs font-bold text-stone-400">Zoom</span>
-                                <input
-                                    type="range"
-                                    value={zoom}
-                                    min={1}
-                                    max={3}
-                                    step={0.05}
-                                    aria-label="Zoom foto"
-                                    onChange={(e) => setZoom(Number(e.target.value))}
-                                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-stone-700 accent-orange-500 outline-none"
-                                />
-                            </div>
-
-                            <div className="flex gap-3">
-                                <button
-                                    type="button"
-                                    onClick={handleCancelCrop}
-                                    disabled={isUploadingPhoto}
-                                    className="flex-1 rounded-full border border-stone-700 py-3 text-xs font-bold text-stone-300 transition hover:bg-stone-800 disabled:opacity-50"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleSaveCroppedPhoto}
-                                    disabled={isUploadingPhoto}
-                                    className="flex flex-[2] items-center justify-center gap-2 rounded-full bg-orange-600 py-3 text-xs font-extrabold text-white shadow-lg shadow-orange-600/30 transition hover:bg-orange-500 active:scale-95 disabled:opacity-50"
-                                >
-                                    {isUploadingPhoto ? (
-                                        <>
-                                            <Loader2 className="h-4 w-4 animate-spin" /> Menyimpan...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Check className="h-4 w-4" /> Terapkan Foto
-                                        </>
-                                    )}
-                                </button>
-                            </div>
+                        <div className="flex gap-3">
+                            <button
+                                type="button"
+                                onClick={handleCancelCrop}
+                                disabled={isUploadingPhoto}
+                                className="flex-1 rounded-full border border-stone-700 py-3 text-xs font-bold text-stone-300 transition hover:bg-stone-800 disabled:opacity-50"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleSaveCroppedPhoto}
+                                disabled={isUploadingPhoto}
+                                className="flex flex-[2] items-center justify-center gap-2 rounded-full bg-orange-600 py-3 text-xs font-extrabold text-white transition hover:bg-orange-500 active:scale-95 disabled:opacity-50"
+                            >
+                                {isUploadingPhoto ? (
+                                    <>
+                                        <Loader2 className="h-4 w-4 animate-spin" /> Menyimpan...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Check className="h-4 w-4" /> Terapkan Foto
+                                    </>
+                                )}
+                            </button>
                         </div>
-                    </motion.div>
-                ) : (
-                    <motion.div
-                        key="admin-profile-card"
-                        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                        className={`relative flex max-h-[88vh] w-full max-w-[400px] flex-col overflow-hidden rounded-[2rem] border shadow-2xl transition-colors ${isDark
-                                ? 'border-white/10 bg-neutral-900 text-neutral-100'
-                                : 'border-stone-100 bg-white text-[#1c1917]'
-                            }`}
+                    </div>
+                </div>
+            ) : (
+                <div
+                    style={genieVars}
+                    className={`studio-profile-modal relative flex max-h-[88vh] w-full max-w-[400px] flex-col overflow-hidden rounded-[2rem] border transition-colors ${
+                        isClosing ? 'is-closing' : ''
+                    } ${
+                        isDark
+                            ? 'border-white/12 bg-[#161312] text-neutral-100'
+                            : 'border-stone-300/90 bg-[#f8f7f5] text-[#1c1917]'
+                    }`}
+                >
+                    <div
+                        className={`studio-profile-inner flex min-h-0 flex-1 flex-col ${
+                            isClosing ? 'is-closing' : ''
+                        }`}
                     >
                         <input
                             type="file"
@@ -202,21 +243,23 @@ export default function AdminProfileModal({
 
                         {/* HEADER */}
                         <div
-                            className={`flex shrink-0 items-center justify-between border-b px-6 py-4 ${isDark
-                                    ? 'border-white/10 bg-neutral-950/60'
-                                    : 'border-stone-100 bg-[#fafaf9]'
-                                }`}
+                            className={`flex shrink-0 items-center justify-between border-b px-6 py-4 ${
+                                isDark
+                                    ? 'border-white/10 bg-[#12100f]'
+                                    : 'border-stone-200/80 bg-[#f2f0ed]'
+                            }`}
                         >
                             <span className="font-['Outfit',sans-serif] text-base font-bold">
                                 Profil <span className="text-orange-500">Admin</span>
                             </span>
                             <button
                                 type="button"
-                                onClick={onClose}
-                                className={`flex h-8 w-8 items-center justify-center rounded-full transition ${isDark
+                                onClick={requestClose}
+                                className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+                                    isDark
                                         ? 'bg-white/10 text-neutral-400 hover:bg-white/15 hover:text-white'
-                                        : 'bg-stone-200/50 text-stone-500 hover:bg-stone-200'
-                                    }`}
+                                        : 'bg-stone-200/70 text-stone-600 hover:bg-stone-200'
+                                }`}
                             >
                                 ✕
                             </button>
@@ -494,8 +537,9 @@ export default function AdminProfileModal({
                                 <LogOut className="h-4 w-4" /> Keluar Akun
                             </button>
                         </div>
-                    </motion.div>
-                )}
+                    </div>
+                </div>
+            )}
 
                 <AdminAvatarFrameModal
                     isOpen={isFrameModalOpen}
@@ -515,6 +559,7 @@ export default function AdminProfileModal({
                     isDark={isDark}
                 />
             </div>
-        </AnimatePresence>
-    );
-}
+        );
+
+        return createPortal(modalNode, document.body);
+    }

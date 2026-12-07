@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QrCode, UserPlus, FileDown, X } from 'lucide-react';
-import AdminBookingModal from './AdminBookingModal';
-import AdminScannerModal from './AdminScannerModal';
-import AdminPdfExportModal from './AdminPdfExportModal';
 import { useQuickActionFab } from '../../logics/admin/useQuickActionFab';
+
+const AdminBookingModal = lazy(() => import('./AdminBookingModal'));
+const AdminScannerModal = lazy(() => import('./AdminScannerModal'));
+const AdminPdfExportModal = lazy(() => import('./AdminPdfExportModal'));
 
 interface AdminQuickActionFabProps {
     isDark: boolean;
@@ -43,20 +45,26 @@ export default function AdminQuickActionFab({
 
     if (isLocked || typeof document === 'undefined') return null;
 
+    const gradientId = isDark ? 'fab-gaussian-orange-dark' : 'fab-gaussian-orange-light';
+
     const fabNode = (
         <>
             <style>{`
-                @keyframes studioCoronaOutward {
-                    0% {
-                        opacity: 0;
-                        transform: translate3d(0, 0, 0) scale(0.86);
+                @keyframes studioStarTwinkle {
+                    0%, 100% {
+                        opacity: 1;
                     }
-                    22% {
-                        opacity: 0.95;
+                    24% {
+                        opacity: 0.58;
                     }
-                    100% {
-                        opacity: 0;
-                        transform: translate3d(0, 0, 0) scale(1.48);
+                    48% {
+                        opacity: 0.94;
+                    }
+                    72% {
+                        opacity: 0.54;
+                    }
+                    88% {
+                        opacity: 0.96;
                     }
                 }
                 @keyframes studioFabIconCrossfade {
@@ -82,16 +90,8 @@ export default function AdminQuickActionFab({
                     }
                 }
                 .studio-corona-wave-1 {
-                    animation: studioCoronaOutward 3.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-                    will-change: transform, opacity;
-                }
-                .studio-corona-wave-2 {
-                    animation: studioCoronaOutward 3.3s cubic-bezier(0.16, 1, 0.3, 1) -1.1s infinite;
-                    will-change: transform, opacity;
-                }
-                .studio-corona-wave-3 {
-                    animation: studioCoronaOutward 3.3s cubic-bezier(0.16, 1, 0.3, 1) -2.2s infinite;
-                    will-change: transform, opacity;
+                    animation: studioStarTwinkle 2.8s ease-in-out infinite;
+                    will-change: opacity;
                 }
                 .studio-fab-morph-icon {
                     animation: studioFabIconCrossfade 6.6s ease-in-out infinite;
@@ -184,41 +184,51 @@ export default function AdminQuickActionFab({
                             })}
                     </AnimatePresence>
 
-                    {/* 3 GELOMBANG KORONA ASAP/API MEMANCAR KELUAR 360° */}
-                    {(['studio-corona-wave-1', 'studio-corona-wave-2', 'studio-corona-wave-3'] as const).map(
-                        (waveClass, idx) => (
-                            <svg
-                                key={waveClass}
-                                aria-hidden="true"
-                                viewBox="0 0 120 120"
-                                className={`${waveClass} pointer-events-none absolute -inset-5 z-10 h-24 w-24`}
-                            >
-                                <defs>
-                                    <radialGradient id={`studioCoronaGrad-${idx}`} cx="50%" cy="50%" r="50%">
-                                        <stop
-                                            offset="44%"
-                                            stopColor={isDark ? '#f97316' : '#ea580c'}
-                                            stopOpacity={isDark ? '0.45' : '0.32'}
-                                        />
-                                        <stop
-                                            offset="64%"
-                                            stopColor={isDark ? '#fb923c' : '#f97316'}
-                                            stopOpacity={isDark ? '0.2' : '0.14'}
-                                        />
-                                        <stop
-                                            offset="82%"
-                                            stopColor="#fdba74"
-                                            stopOpacity={isDark ? '0.06' : '0.04'}
-                                        />
-                                        <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
-                                    </radialGradient>
-                                </defs>
-                                <circle cx="60" cy="60" r="60" fill={`url(#studioCoronaGrad-${idx})`} />
-                            </svg>
-                        )
-                    )}
+                    {/* CAHAYA TIPIS 8PX DENGAN KURVA GAUSSIAN SVG (PINGGIRAN KABUR HALUS, 60/120FPS) */}
+                    <svg
+                        aria-hidden="true"
+                        viewBox="0 0 100 100"
+                        className="studio-corona-wave-1 pointer-events-none absolute -inset-2 z-10 h-[72px] w-[72px] overflow-visible"
+                    >
+                        <defs>
+                            <radialGradient id={gradientId} cx="50%" cy="50%" r="50%">
+                                <stop
+                                    offset="72%"
+                                    stopColor={isDark ? '#fb923c' : '#f97316'}
+                                    stopOpacity={isDark ? '0.84' : '0.70'}
+                                />
+                                <stop
+                                    offset="78%"
+                                    stopColor="#f97316"
+                                    stopOpacity={isDark ? '0.68' : '0.54'}
+                                />
+                                <stop
+                                    offset="83%"
+                                    stopColor="#f97316"
+                                    stopOpacity={isDark ? '0.44' : '0.34'}
+                                />
+                                <stop
+                                    offset="88%"
+                                    stopColor="#ea580c"
+                                    stopOpacity={isDark ? '0.24' : '0.18'}
+                                />
+                                <stop
+                                    offset="93%"
+                                    stopColor="#ea580c"
+                                    stopOpacity={isDark ? '0.09' : '0.06'}
+                                />
+                                <stop
+                                    offset="97%"
+                                    stopColor="#ea580c"
+                                    stopOpacity={isDark ? '0.02' : '0.015'}
+                                />
+                                <stop offset="100%" stopColor="#ea580c" stopOpacity="0" />
+                            </radialGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="50" fill={`url(#${gradientId})`} />
+                    </svg>
 
-                    {/* TOMBOL UTAMA */}
+                    {/* TOMBOL UTAMA DENGAN BORDER STATIS TEGAS */}
                     <button
                         type="button"
                         data-studio-fab-trigger
@@ -228,10 +238,10 @@ export default function AdminQuickActionFab({
                         }}
                         aria-label={fab.isOpen ? 'Tutup aksi cepat' : 'Buka aksi cepat'}
                         aria-expanded={fab.isOpen}
-                        className={`pointer-events-auto relative z-30 flex h-14 w-14 cursor-pointer touch-manipulation items-center justify-center rounded-full border transition-colors duration-150 active:scale-95 select-none ${
+                        className={`pointer-events-auto relative z-30 flex h-14 w-14 cursor-pointer touch-manipulation items-center justify-center rounded-full border-[1.5px] transition-colors duration-150 active:scale-95 select-none ${
                             isDark
-                                ? 'border-orange-500/55 bg-[#171311] text-orange-400 hover:border-orange-400/85'
-                                : 'border-orange-500/50 bg-white text-orange-600 hover:border-orange-500/85'
+                                ? 'border-orange-400 bg-[#141110] text-orange-400 hover:border-orange-300'
+                                : 'border-orange-500 bg-white text-orange-600 hover:border-orange-600'
                         }`}
                     >
                         {fab.isOpen ? (
@@ -256,30 +266,32 @@ export default function AdminQuickActionFab({
                 </div>
             </div>
 
-            {/* HANYA MOUNT MODAL YANG SEDANG AKTIF */}
-            {fab.activeModal === 'scanner' && (
-                <AdminScannerModal
-                    isOpen={true}
-                    onClose={fab.closeActionModal}
-                    isDark={isDark}
-                />
-            )}
+            {/* HANYA MOUNT MODAL YANG SEDANG AKTIF (LAZY LOADED) */}
+            <Suspense fallback={null}>
+                {fab.activeModal === 'scanner' && (
+                    <AdminScannerModal
+                        isOpen={true}
+                        onClose={fab.closeActionModal}
+                        isDark={isDark}
+                    />
+                )}
 
-            {fab.activeModal === 'manual-booking' && (
-                <AdminBookingModal
-                    isOpen={true}
-                    onClose={fab.closeActionModal}
-                    isDark={isDark}
-                />
-            )}
+                {fab.activeModal === 'manual-booking' && (
+                    <AdminBookingModal
+                        isOpen={true}
+                        onClose={fab.closeActionModal}
+                        isDark={isDark}
+                    />
+                )}
 
-            {fab.activeModal === 'pdf-export' && (
-                <AdminPdfExportModal
-                    isOpen={true}
-                    onClose={fab.closeActionModal}
-                    isDark={isDark}
-                />
-            )}
+                {fab.activeModal === 'pdf-export' && (
+                    <AdminPdfExportModal
+                        isOpen={true}
+                        onClose={fab.closeActionModal}
+                        isDark={isDark}
+                    />
+                )}
+            </Suspense>
         </>
     );
 

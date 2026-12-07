@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import type {
+    BorrowRequestItem,
+    CameraItem,
+    FeedbackItem,
+    ProfileItem,
+} from '../../types/database';
+import {
+    buildMemberDirectory,
+    readMemberOverrides,
+    writeMemberOverrides,
+    type MemberDirectoryStats,
+    type MemberGradeFilter,
+    type MemberOverrideRecord,
+    type MemberStatusFilter,
+    type MemberViewMode,
+} from './crew.helpers';
+
+export function useAdminCrew() {
+    const [profiles, setProfiles] = useState<ProfileItem[]>([]);
+    const [requests, setRequests] = useState<BorrowRequestItem[]>([]);
+    const [rawFeedbacks, setRawFeedbacks] = useState<FeedbackItem[]>([]);
+    const [cameraMap, setCameraMap] = useState(
+        () => new Map<string, CameraItem>()
+    );
+    const [currentAdminId, setCurrentAdminId] = useState<string | null>(null);
+    const [overrides, setOverrides] = useState<
+        Record<string, MemberOverrideRecord>
+    >(() => readMemberOverrides());
+    const [loading, setLoading] = useState(true);
+
+    const [viewMode, setViewMode] = useState<MemberViewMode>('directory');
+    const [gradeFilter, setGradeFilter] = useState<MemberGradeFilter>('Semua');
+    const [statusFilter, setStatusFilter] =
+        useState<MemberStatusFilter>('Semua');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const fetchMemberData = useCallback(async () => {
+        try {
+            const [profRes, reqRes, camRes, fbRes, sessionRes] =
+                await Promise.all([
+                    supabase.from('profiles').select('*'),
+                    supabase
+                        .from('borrow_requests')
+                        .select('*')
+                        .order('created_at', { ascending: false }),
+                    supabase.from('cameras').select('*'),
+                    supabase
+                        .from('feedbacks')
+                        .select('*')
+                        .order('created_at', { ascending: false }),
+                    supabase.auth.getSession(),
+                ]);
+
+            if (Array.isArray(profRes.data)) {
+                setProfiles(profRes.data);
+            }
+            if (Array.isArray(reqRes.data)) {
+                setRequests(reqRes.data);
+            }
+            if (Array.isArray(fbRes.data)) {
+                setRawFeedbacks(fbRes.data);
+            }
+            if (Array.isArray(camRes.data)) {
+                const nextCamMap = new Map<string, CameraItem>();
+                for (const c of camRes.data) {
+                    if (c?.id) nextCamMap.set(c.id, c);
+                }
+                setCameraMap(nextCamMap);
+            }
+
+            const uid = sessionRes.data?.session?.user?.id ?? null;
+            setCurrentAdminId(uid);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchMemberData();
+
+        const channel = supabase
+            .channel('admin-member-realtime')
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'profiles' },
+                () => void fetchMemberData()
+            )
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'borrow_requests' },
+                () => void fetchMemberData()
+            )
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'feedbacks' },
+                () => void fetchMemberData()
+            )
+            .subscribe();
+
+        return () => {
+            void supabase.removeChannel(channel);
+        };
+    }, [fetchMemberData]);
+
+    const { members, feedbackList } = useMemo(
+        () =>
+            buildMemberDirectory(
+                profiles,
+                requests,
+                rawFeedbacks,
+                cameraMap,
+                overrides,
+                currentAdminId
+            ),
+        [
+            profiles,
+            requests,
+            rawFeedbacks,
+            cameraMap,
+            overrides,
+            currentAdminId,
+        ]
+    );
+
+    const stats = useMemo<MemberDirectoryStats>(() => {
+        let clearedCount = 0;
+        let activeGearCount = 0;
+        let holdCount = 0;
+        let disciplineSum = 0;
+
+        for (const m of members) {
+            if (m.clearanceStatus === 'Lolos') clearedCount++;
+            else if (m.clearanceStatus === 'Bawa Gear') activeGearCount++;
+            else holdCount++;
+            disciplineSum += m.disciplineScore;
+        }
+
+        const avgDiscipline =
+            members.length > 0
+                ? Math.round(disciplineSum / members.length)
+                : 100;
+
+        return {
+            totalStudents: members.length,
+            clearedCount,
+            activeGearCount,
+            holdCount,
+            feedbackCount: feedbackList.length,
+            avgDiscipline,
+        };
+    }, [members, feedbackList.length]);
+
+    const filteredMembers = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return members.filter((member) => {
+            if (
+                gradeFilter !== 'Semua' &&
+                member.gradeGroup !== gradeFilter
+            ) {
+                return false;
+            }
+            if (
+                statusFilter !== 'Semua' &&
+                member.clearanceStatus !== statusFilter
+            ) {
+                return false;
+            }
+            if (!q) return true;
+
+            return (
+                member.fullName.toLowerCase().includes(q) ||
+                member.nis.toLowerCase().includes(q) ||
+                member.kelas.toLowerCase().includes(q) ||
+                member.activeGears.some(
+                    (g) =>
+                        g.gearCode.toLowerCase().includes(q) ||
+                        g.gearName.toLowerCase().includes(q)
+                )
+            );
+        });
+    }, [members, gradeFilter, statusFilter, searchQuery]);
+
+    const filteredFeedbacks = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return feedbackList;
+        return feedbackList.filter(
+            (fb) =>
+                fb.senderName.toLowerCase().includes(q) ||
+                fb.senderClass.toLowerCase().includes(q) ||
+                fb.senderNis.toLowerCase().includes(q) ||
+                fb.message.toLowerCase().includes(q)
+        );
+    }, [feedbackList, searchQuery]);
+
+    const toggleManualHold = useCallback((userId: string) => {
+        setOverrides((prev) => {
+            const current = prev[userId] ?? { isHold: false, note: '' };
+            const next = {
+                ...prev,
+                [userId]: { ...current, isHold: !current.isHold },
+            };
+            writeMemberOverrides(next);
+            return next;
+        });
+    }, []);
+
+    const saveMemberClearance = useCallback(
+        (userId: string, isHold: boolean, note: string) => {
+            setOverrides((prev) => {
+                const next = {
+                    ...prev,
+                    [userId]: { isHold, note: note.trim() },
+                };
+                writeMemberOverrides(next);
+                return next;
+            });
+        },
+        []
+    );
+
+    const deleteFeedback = useCallback(async (feedbackId: string) => {
+        const { error } = await supabase
+            .from('feedbacks')
+            .delete()
+            .eq('id', feedbackId);
+        if (!error) {
+            setRawFeedbacks((prev) =>
+                prev.filter((item) => item.id !== feedbackId)
+            );
+        }
+    }, []);
+
+    return {
+        members: filteredMembers,
+        feedbacks: filteredFeedbacks,
+        stats,
+        loading,
+        viewMode,
+        setViewMode,
+        gradeFilter,
+        setGradeFilter,
+        statusFilter,
+        setStatusFilter,
+        searchQuery,
+        setSearchQuery,
+        toggleManualHold,
+        saveMemberClearance,
+        deleteFeedback,
+    };
+}

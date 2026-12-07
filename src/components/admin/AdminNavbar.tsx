@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -10,12 +10,14 @@ import {
     Coffee,
     DoorClosed,
 } from 'lucide-react';
-import AdminProfileModal from './AdminProfileModal';
 import AdminQuickActionFab from './AdminQuickActionFab';
 import AdminScheduleQuickModal from './AdminScheduleQuickModal';
 import { useNavbarAuthProfile } from '../../logics/navbar';
 import { ADMIN_NAV_ITEMS, type AdminTabId } from '../../logics/admin';
 import { useStudioSchedule } from '../../logics/admin/useAdminNavigation';
+import type { GenieAnchorTarget } from '../../logics/admin/useGenieModalOrigin';
+
+const AdminProfileModal = lazy(() => import('./AdminProfileModal'));
 
 interface AdminNavbarProps {
     activeTab: AdminTabId;
@@ -36,6 +38,8 @@ const RADIAL_OFFSETS: ReadonlyArray<{ x: number; y: number }> = [
 
 const MATTE_GRAIN_DARK = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E")`;
 const MATTE_GRAIN_LIGHT = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E")`;
+const NAV_RING_GRADIENT =
+    'conic-gradient(from 0deg, #f97316 0%, #fb923c 4%, #facc15 9%, #fde047 16%, #fef08a 21.5%, #fef9c3 23.8%, #ffffff 25%, #fef9c3 26.2%, #fef08a 28.5%, #fde047 34%, #facc15 41%, #fb923c 46%, #f97316 50%, #fb923c 54%, #facc15 59%, #fde047 66%, #fef08a 71.5%, #fef9c3 73.8%, #ffffff 75%, #fef9c3 76.2%, #fef08a 78.5%, #fde047 84%, #facc15 91%, #fb923c 96%, #f97316 100%)';
 
 export default function AdminNavbar({
     activeTab,
@@ -62,7 +66,14 @@ export default function AdminNavbar({
     const { schedule, telemetry, isSaving, saveSchedule } = useStudioSchedule();
 
     const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+    const [scheduleOrigin, setScheduleOrigin] =
+        useState<GenieAnchorTarget>('schedule-top-left');
     const [isRadialOpen, setIsRadialOpen] = useState(false);
+
+    const openScheduleFrom = useCallback((origin: GenieAnchorTarget) => {
+        setScheduleOrigin(origin);
+        setIsScheduleModalOpen(true);
+    }, []);
 
     useEffect(() => {
         if (!isRadialOpen) return;
@@ -79,7 +90,11 @@ export default function AdminNavbar({
 
     const avatarInitial = (profileData?.nama_lengkap || userEmail || 'A').charAt(0);
     const matteGrain = isDark ? MATTE_GRAIN_DARK : MATTE_GRAIN_LIGHT;
-    const navCycleSec = ADMIN_NAV_ITEMS.length * 2.4;
+    const navItems = ADMIN_NAV_ITEMS.map((item) =>
+        item.id === 'students' ? { ...item, name: 'Member' } : item
+    );
+    const navCycleSec = navItems.length * 2.4;
+
 
     const navbarNode = (
         <>
@@ -151,13 +166,13 @@ export default function AdminNavbar({
                         <button
                             type="button"
                             data-studio-schedule-trigger
-                            onClick={() => setIsScheduleModalOpen(true)}
+                            onClick={() => openScheduleFrom('schedule-top-left')}
                             title="Atur Jadwal & Status Lab"
                             style={{ backgroundImage: matteGrain }}
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 ${
                                 isDark
-                                    ? 'border-white/12 bg-[#161312] text-neutral-100 hover:border-orange-500/60'
-                                    : 'border-stone-300/90 bg-[#f7f5f2] text-stone-900 hover:border-orange-500/75'
+                                    ? 'border-white/12 bg-[#161312]/90 text-neutral-100 hover:border-orange-500/60'
+                                    : 'border-stone-300/90 bg-[#f7f5f2]/90 text-stone-900 hover:border-orange-500/75'
                             }`}
                         >
                             <SlidersHorizontal
@@ -181,7 +196,7 @@ export default function AdminNavbar({
                         <div className="relative flex items-center justify-center md:hidden">
                             <AnimatePresence>
                                 {isRadialOpen &&
-                                    ADMIN_NAV_ITEMS.map((item, idx) => {
+                                    navItems.map((item, idx) => {
                                         const Icon = item.icon;
                                         const isActive = activeTab === item.id;
                                         const target = RADIAL_OFFSETS[idx] ?? { x: 0, y: 76 };
@@ -258,14 +273,14 @@ export default function AdminNavbar({
                                 aria-expanded={isRadialOpen}
                                 className="pointer-events-auto relative z-30 flex h-11 w-11 items-center justify-center rounded-full"
                             >
-                                {/* Permukaan Matte Solid + Grain */}
+                                {/* Permukaan Matte Semi-Transparan + Grain */}
                                 <div
                                     aria-hidden="true"
                                     style={{ backgroundImage: matteGrain }}
                                     className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full transition-colors duration-200 ${
                                         isDark
-                                            ? 'bg-[#161312] shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.5)]'
-                                            : 'bg-[#f7f5f2] shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
+                                            ? 'bg-[#161312]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.5)]'
+                                            : 'bg-[#f7f5f2]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
                                     }`}
                                 />
 
@@ -284,14 +299,11 @@ export default function AdminNavbar({
                                     <motion.div
                                         animate={{ rotate: 360 }}
                                         transition={{
-                                            duration: 6.5,
+                                            duration: 9,
                                             repeat: Infinity,
                                             ease: 'linear',
                                         }}
-                                        style={{
-                                            background:
-                                                'conic-gradient(from 0deg, #ea580c 0%, #f97316 18%, #ffffff 36%, #fed7aa 50%, #ea580c 68%, #fff7ed 86%, #ea580c 100%)',
-                                        }}
+                                        style={{ background: NAV_RING_GRADIENT }}
                                         className="absolute left-1/2 top-1/2 aspect-square w-[120px] -translate-x-1/2 -translate-y-1/2"
                                     />
                                 </div>
@@ -307,7 +319,7 @@ export default function AdminNavbar({
                                         </span>
                                     ) : (
                                         <div className="pointer-events-none relative h-4.5 w-4.5">
-                                            {ADMIN_NAV_ITEMS.map((item, idx) => {
+                                            {navItems.map((item, idx) => {
                                                 const Icon = item.icon;
                                                 return (
                                                     <span
@@ -332,8 +344,8 @@ export default function AdminNavbar({
                                 style={{ backgroundImage: matteGrain }}
                                 className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full transition-colors duration-200 ${
                                     isDark
-                                        ? 'bg-[#161312] shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.45)]'
-                                        : 'bg-[#f7f5f2] shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
+                                        ? 'bg-[#161312]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.45)]'
+                                        : 'bg-[#f7f5f2]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
                                 }`}
                             />
 
@@ -350,17 +362,14 @@ export default function AdminNavbar({
                             >
                                 <motion.div
                                     animate={{ rotate: 360 }}
-                                    transition={{ duration: 6.5, repeat: Infinity, ease: 'linear' }}
-                                    style={{
-                                        background:
-                                            'conic-gradient(from 0deg, #ea580c 0%, #f97316 18%, #ffffff 36%, #fed7aa 50%, #ea580c 68%, #fff7ed 86%, #ea580c 100%)',
-                                    }}
+                                    transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+                                    style={{ background: NAV_RING_GRADIENT }}
                                     className="absolute left-1/2 top-1/2 aspect-square w-[900px] -translate-x-1/2 -translate-y-1/2"
                                 />
                             </div>
 
                             <nav className="relative z-10 flex items-center justify-center gap-1.5">
-                                {ADMIN_NAV_ITEMS.map((item) => {
+                                {navItems.map((item) => {
                                     const Icon = item.icon;
                                     const isActive = activeTab === item.id;
                                     return (
@@ -401,20 +410,21 @@ export default function AdminNavbar({
                         </div>
                     </div>
 
-                    {/* ZONA 3 (KANAN): STATUS + JAM REAL-TIME, TEMA & PROFIL ADMIN (MATTE TEXTURE) */}
+                     {/* ZONA 3 (KANAN): STATUS + JAM REAL-TIME, TEMA & PROFIL ADMIN */}
                     <div
                         style={{ backgroundImage: matteGrain }}
                         className={`pointer-events-auto flex items-center gap-1.5 justify-self-end rounded-full border p-1.5 sm:gap-2 ${
                             isDark
-                                ? 'border-white/12 bg-[#161312]'
-                                : 'border-stone-300/90 bg-[#f7f5f2]'
+                                ? 'border-white/12 bg-[#161312]/90'
+                                : 'border-stone-300/90 bg-[#f7f5f2]/90'
                         }`}
                     >
                     <button
                         type="button"
-                        onClick={() => setIsScheduleModalOpen(true)}
+                        data-studio-schedule-right-trigger
+                        onClick={() => openScheduleFrom('schedule-top-right')}
                         title="Klik untuk ubah jadwal operasional lab"
-                        className="flex items-center gap-1.5 pl-2 pr-0.5 text-left transition-opacity opacity-90 hover:opacity-100"
+                        className="flex items-center gap-1.5 pl-2 pr-0.5 text-left opacity-90 transition-opacity hover:opacity-100"
                     >
                             {telemetry.status === 'buka' && (
                                 <DoorOpen className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
@@ -492,6 +502,7 @@ export default function AdminNavbar({
 
                         <button
                             type="button"
+                            data-studio-profile-trigger
                             onClick={onOpenProfileModal}
                             title="Profil Admin"
                             className={`flex shrink-0 items-center rounded-full transition-colors active:scale-95 ${
@@ -550,6 +561,7 @@ export default function AdminNavbar({
                 <AdminScheduleQuickModal
                     isOpen={true}
                     isDark={isDark}
+                    originAnchor={scheduleOrigin}
                     schedule={schedule}
                     isTempClosedToday={telemetry.isTempClosedToday}
                     isSaving={isSaving}
@@ -558,17 +570,19 @@ export default function AdminNavbar({
                 />
             )}
 
-            {/* POP-UP PROFIL ADMIN TERPISAH */}
+            {/* POP-UP PROFIL ADMIN TERPISAH (LAZY LOADED) */}
             {isProfileModalOpen && Boolean(userEmail) && (
-                <AdminProfileModal
-                    isOpen={true}
-                    onClose={onCloseProfileModal}
-                    userId={userId}
-                    userEmail={userEmail}
-                    profileData={profileData}
-                    onProfileUpdate={handleProfileUpdate}
-                    isDark={isDark}
-                />
+                <Suspense fallback={null}>
+                    <AdminProfileModal
+                        isOpen={true}
+                        onClose={onCloseProfileModal}
+                        userId={userId}
+                        userEmail={userEmail}
+                        profileData={profileData}
+                        onProfileUpdate={handleProfileUpdate}
+                        isDark={isDark}
+                    />
+                </Suspense>
             )}
 
             {/* FAB RADIAL POJOK KANAN BAWAH */}

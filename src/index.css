@@ -197,77 +197,291 @@ html {
   }
 }
 
+@keyframes studioRasterSweep {
+  0%,
+  72%,
+  100% {
+    transform: translate3d(-14px, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+
+  76% {
+    opacity: 0.95;
+  }
+
+  88% {
+    transform: translate3d(14px, 0, 0) skewX(-18deg);
+    opacity: 0.95;
+  }
+
+  92% {
+    transform: translate3d(18px, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes studioRasterIconPulse {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  80% {
+    transform: rotate(-180deg) scale(1.08);
+  }
+
+  90% {
+    transform: rotate(-360deg) scale(1);
+  }
+}
+
+.studio-raster-sweep {
+  animation: studioRasterSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.studio-raster-icon {
+  animation: studioRasterIconPulse 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes adminCatalogLightSweep {
+  0% {
+    transform: translate(-50%, -50%) rotate(45deg) translate3d(-355px, 0, 0);
+  }
+
+  46% {
+    transform: translate(-50%, -50%) rotate(45deg) translate3d(355px, 0, 0);
+  }
+
+  46.01%,
+  100% {
+    transform: translate(-50%, -50%) rotate(45deg) translate3d(-355px, 0, 0);
+  }
+}
+
+.studio-catalog-light-sweep {
+  animation: adminCatalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+}
+
+.studio-catalog-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 330px;
+  contain: layout paint;
+}
+
+@keyframes studioTallyPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.studio-tally-pulse {
+  animation: studioTallyPulse 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.studio-member-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 168px;
+}
+
 /* =========================================================
-   ANIMASI MODAL ELASTIS ADMIN (60FPS PURE GPU COMPOSITOR)
+   ANIMASI MODAL EKOR HISAP (ADAPTIVE PORTRAIT/LANDSCAPE GPU)
    ========================================================= */
 
-@keyframes studioModalBackdropIn {
+@keyframes studioJellyEmerge {
   0% {
     opacity: 0;
+    transform: rotate(var(--genie-ang, 0deg)) scale3d(var(--genie-sx, 0.1), var(--genie-sy, 0.035), 1) rotate(var(--genie-neg-ang, 0deg));
   }
 
   100% {
     opacity: 1;
+    transform: rotate(var(--genie-ang, 0deg)) scale3d(1, 1, 1) rotate(var(--genie-neg-ang, 0deg));
   }
 }
 
-@keyframes studioModalElasticEmerge {
+@keyframes studioJellyCollapse {
   0% {
-    opacity: 0.85;
-    transform: translate3d(var(--genie-dx), var(--genie-dy), 0) scale(0.07, 0.07);
-  }
-
-  18% {
     opacity: 1;
-    transform: translate3d(calc(var(--genie-dx) * 0.86), calc(var(--genie-dy) * 0.78), 0) scale(0.16, 0.28);
-  }
-
-  44% {
-    opacity: 1;
-    transform: translate3d(calc(var(--genie-dx) * 0.46), calc(var(--genie-dy) * 0.36), 0) scale(0.48, 0.72);
-  }
-
-  72% {
-    opacity: 1;
-    transform: translate3d(calc(var(--genie-dx) * 0.1), calc(var(--genie-dy) * 0.07), 0) scale(0.88, 0.94);
+    transform: rotate(var(--genie-ang, 0deg)) scale3d(1, 1, 1) rotate(var(--genie-neg-ang, 0deg));
   }
 
   100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1, 1);
-  }
-}
-
-@keyframes studioModalInnerReveal {
-  0%,
-  24% {
     opacity: 0;
-  }
-
-  62%,
-  100% {
-    opacity: 1;
+    transform: rotate(var(--genie-ang, 0deg)) scale3d(var(--genie-sx, 0.09), var(--genie-sy, 0.03), 1) rotate(var(--genie-neg-ang, 0deg));
   }
 }
 
-.studio-genie-backdrop,
-.studio-pdf-backdrop,
-.studio-sched-backdrop {
-  animation: studioModalBackdropIn 300ms ease-out forwards;
+.studio-genie-backdrop.is-closing,
+.studio-pdf-backdrop.is-closing,
+.studio-sched-backdrop.is-closing,
+.studio-profile-backdrop.is-closing {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 230ms ease-out;
 }
 
 .studio-genie-modal,
 .studio-pdf-fan-modal,
-.studio-sched-modal {
-  transform-origin: 50% 50%;
-  contain: layout paint;
+.studio-sched-modal,
+.studio-profile-modal {
+  transform-origin: var(--genie-ox, calc(50% + var(--genie-dx, 0px))) var(--genie-oy, calc(50% + var(--genie-dy, 0px)));
   backface-visibility: hidden;
-  animation: studioModalElasticEmerge 650ms cubic-bezier(0.28, 0.08, 0.24, 1) forwards;
+  animation: studioJellyEmerge 280ms cubic-bezier(0.18, 0.96, 0.32, 1) forwards;
   will-change: transform, opacity;
 }
 
-.studio-genie-inner,
-.studio-pdf-inner,
-.studio-sched-inner {
-  animation: studioModalInnerReveal 650ms ease-out forwards;
+.studio-genie-modal.is-closing,
+.studio-pdf-fan-modal.is-closing,
+.studio-sched-modal.is-closing,
+.studio-profile-modal.is-closing {
+  animation: studioJellyCollapse 230ms cubic-bezier(0.36, 0, 0.2, 1) forwards;
+}
+
+/* Jeda animasi latar saat modal terbuka agar 100% GPU fokus ke modal */
+body[data-studio-modal-open='true'] .studio-corona-wave-1,
+body[data-studio-modal-open='true'] .studio-corona-wave-2,
+body[data-studio-modal-open='true'] .studio-corona-wave-3,
+body[data-studio-modal-open='true'] .studio-fab-morph-icon {
+  animation-play-state: paused !important;
+}
+
+/* =========================================================
+   PRINT SHEET LAPORAN PDF STUDIO HUB (ANTI-WHITE-SCREEN)
+   ========================================================= */
+
+#studio-hub-print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body.is-printing-studio-report {
+    background: #ffffff !important;
+  }
+
+  body.is-printing-studio-report > *:not(#studio-hub-print-root) {
+    display: none !important;
+  }
+
+  body.is-printing-studio-report #studio-hub-print-root {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #1c1917 !important;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 11px;
+  }
+
+  #studio-hub-print-root .sh-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #ea580c;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  #studio-hub-print-root .sh-brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  #studio-hub-print-root .sh-brand span {
+    color: #ea580c;
+  }
+
+  #studio-hub-print-root .sh-sub {
+    font-size: 10px;
+    color: #57534e;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+  }
+
+  #studio-hub-print-root .sh-meta {
+    text-align: right;
+    font-size: 10.5px;
+    color: #44403c;
+  }
+
+  #studio-hub-print-root .sh-summary {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  #studio-hub-print-root .sh-box {
+    flex: 1;
+    border: 1px solid #d6d3d1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #fafaf9;
+  }
+
+  #studio-hub-print-root .sh-box-title {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    color: #78716c;
+    font-weight: 700;
+  }
+
+  #studio-hub-print-root .sh-box-val {
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  #studio-hub-print-root .sh-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+
+  #studio-hub-print-root .sh-table th,
+  #studio-hub-print-root .sh-table td {
+    border: 1px solid #d6d3d1;
+    padding: 7px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  #studio-hub-print-root .sh-table th {
+    background: #f5f5f4;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  #studio-hub-print-root .sh-sign {
+    margin-top: 32px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  #studio-hub-print-root .sh-sign-box {
+    width: 200px;
+    text-align: center;
+  }
+
+  #studio-hub-print-root .sh-sign-line {
+    margin-top: 52px;
+    border-top: 1px solid #1c1917;
+    padding-top: 4px;
+    font-weight: 700;
+  }
 }

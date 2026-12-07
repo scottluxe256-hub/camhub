@@ -607,7 +607,7 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
         scene.add(backMesh);
 
         // Mesh Group 1 (Z = 0.1): Cahaya Kabel Satuan (Orange Dark / Yellow-Orange Light)
-        const traceSpecs: RibbonSpec[] = CIRCUIT_TRACES.filter((t) => t.active).map((t) => ({
+        const traceSpecs: RibbonSpec[] = CIRCUIT_TRACES.map((t) => ({
             points: t.points,
             halfWidth: 18,
             speed: t.speed,
@@ -741,11 +741,23 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
         window.addEventListener('scroll', syncScrollPosition, { passive: true });
 
         let rafId = 0;
-        const startTime = performance.now();
+        let startTime = performance.now();
+        let pausedAt: number | null = null;
 
         const animate = (now: number) => {
             rafId = requestAnimationFrame(animate);
             if (document.hidden) return;
+
+            // Jeda render WebGL saat modal terbuka agar 100% GPU fokus di refresh rate layar (60/120Hz)
+            if (document.body.dataset.studioModalOpen === 'true') {
+                if (pausedAt === null) pausedAt = now;
+                return;
+            }
+
+            if (pausedAt !== null) {
+                startTime += now - pausedAt;
+                pausedAt = null;
+            }
 
             sharedUniforms.uTime.value = ((now - startTime) * 0.00112) % 10000;
             renderer.render(scene, camera);

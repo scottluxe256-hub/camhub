@@ -40,15 +40,11 @@ export default function CommandBentoGrid({ isDark }: CommandBentoGridProps) {
     } = useCommandBento();
 
     // Material Kaca Sandblasted Matte Opasitas Tinggi (Identik 4 Kartu Atas)
-    const matteCardClass = isDark
-        ? 'border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.4)]'
-        : 'border-stone-300/80 shadow-[0_6px_20px_rgba(28,25,23,0.06)]';
+    const matteCardClass = isDark ? 'border-white/10' : 'border-stone-300/85';
 
-    const matteInnerClass = isDark ? 'bg-[#141211]/82' : 'bg-[#f6f5f3]/84';
-
-    const grainSvg = `url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='${
-        isDark ? '0.075' : '0.05'
-    }'/%3E%3C/svg%3E")`;
+    const matteInnerClass = isDark
+        ? 'bg-[#141211]/88 ring-1 ring-inset ring-white/8'
+        : 'bg-[#f6f5f3]/90 ring-1 ring-inset ring-white/75';
 
     return (
         <section className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 lg:grid-cols-12">
@@ -63,10 +59,8 @@ export default function CommandBentoGrid({ isDark }: CommandBentoGridProps) {
             >
                 <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[1.85rem] backdrop-blur-[4px] transition-colors duration-300 ${matteInnerClass}`}
-                >
-                    <div style={{ backgroundImage: grainSvg }} className="h-full w-full" />
-                </div>
+                    className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${matteInnerClass}`}
+                />
 
                 <div className="relative z-10 flex h-full flex-col justify-between">
                     <div>
@@ -295,10 +289,8 @@ export default function CommandBentoGrid({ isDark }: CommandBentoGridProps) {
             >
                 <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[1.85rem] backdrop-blur-[4px] transition-colors duration-300 ${matteInnerClass}`}
-                >
-                    <div style={{ backgroundImage: grainSvg }} className="h-full w-full" />
-                </div>
+                    className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${matteInnerClass}`}
+                />
 
                 <div className="relative z-10 flex h-full flex-col justify-between">
                     <div>
@@ -548,10 +540,8 @@ export default function CommandBentoGrid({ isDark }: CommandBentoGridProps) {
             >
                 <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[1.85rem] backdrop-blur-[4px] transition-colors duration-300 ${matteInnerClass}`}
-                >
-                    <div style={{ backgroundImage: grainSvg }} className="h-full w-full" />
-                </div>
+                    className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${matteInnerClass}`}
+                />
 
                 <div className="relative z-10 flex h-full flex-col justify-between">
                     <div>
