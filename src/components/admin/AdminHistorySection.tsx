@@ -7,7 +7,6 @@ import {
     Search,
     X,
 } from 'lucide-react';
-import type { ModalAnchorOffset } from '../../logics/inventory';
 import {
     useAdminHistory,
     type HistoryLogEntry,
