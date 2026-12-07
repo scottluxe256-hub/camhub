@@ -50,6 +50,8 @@ export function useInventoryCatalog() {
     const [isSaving, setIsSaving] = useState(false);
     const [togglingId, setTogglingId] = useState<string | null>(null);
 
+    const lastLocalMutationRef = useRef<number>(0);
+
     const fetchInventoryData = useCallback(async () => {
         try {
             const [camerasRes, activeReqRes] = await Promise.all([
@@ -94,12 +96,15 @@ export function useInventoryCatalog() {
         void fetchInventoryData();
 
         const scheduleSync = () => {
+            if (Date.now() - lastLocalMutationRef.current < 1500) {
+                return;
+            }
             if (syncTimerRef.current) {
                 window.clearTimeout(syncTimerRef.current);
             }
             syncTimerRef.current = window.setTimeout(() => {
                 if (isMounted) void fetchInventoryData();
-            }, 200);
+            }, 250);
         };
 
         const subscribeRealtime = () => {
@@ -309,6 +314,8 @@ export function useInventoryCatalog() {
                     image_public_id: finalPublicId || null,
                 };
 
+                lastLocalMutationRef.current = Date.now();
+
                 if (editingCamera) {
                     const { error } = await supabase
                         .from('cameras')
@@ -366,10 +373,20 @@ export function useInventoryCatalog() {
                 return;
             }
 
+            const prevStatus = camera.status;
             const nextStatus: CameraStatus =
-                camera.status === 'Maintenance' ? 'Tersedia' : 'Maintenance';
+                prevStatus === 'Maintenance' ? 'Tersedia' : 'Maintenance';
 
+            lastLocalMutationRef.current = Date.now();
             setTogglingId(camera.id);
+            setCameras((prev) =>
+                prev.map((item) =>
+                    item.id === camera.id
+                        ? { ...item, status: nextStatus }
+                        : item
+                )
+            );
+
             try {
                 const { error } = await supabase
                     .from('cameras')
@@ -377,14 +394,6 @@ export function useInventoryCatalog() {
                     .eq('id', camera.id);
 
                 if (error) throw error;
-
-                setCameras((prev) =>
-                    prev.map((item) =>
-                        item.id === camera.id
-                            ? { ...item, status: nextStatus }
-                            : item
-                    )
-                );
 
                 Toast.fire({
                     icon: 'success',
@@ -394,6 +403,13 @@ export function useInventoryCatalog() {
                             : `${camera.kode_inventaris} kembali Tersedia`,
                 });
             } catch (err) {
+                setCameras((prev) =>
+                    prev.map((item) =>
+                        item.id === camera.id
+                            ? { ...item, status: prevStatus }
+                            : item
+                    )
+                );
                 console.error('Gagal ubah status unit:', err);
                 Toast.fire({
                     icon: 'error',
@@ -431,6 +447,7 @@ export function useInventoryCatalog() {
 
             if (!confirm.isConfirmed) return;
 
+            lastLocalMutationRef.current = Date.now();
             try {
                 const { error } = await supabase
                     .from('cameras')
