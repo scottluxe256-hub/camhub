@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CustomSwal, Toast } from '../../lib/CustomSwal';
 import { supabase } from '../../lib/supabase';
 import type {
     BorrowRequestItem,
@@ -11,6 +12,7 @@ import {
     readMemberOverrides,
     writeMemberOverrides,
     type MemberDirectoryStats,
+    type MemberFeedbackEntry,
     type MemberGradeFilter,
     type MemberOverrideRecord,
     type MemberStatusFilter,
@@ -35,6 +37,8 @@ export function useAdminCrew() {
     const [statusFilter, setStatusFilter] =
         useState<MemberStatusFilter>('Semua');
     const [searchQuery, setSearchQuery] = useState('');
+
+    const lastLocalMutationRef = useRef<number>(0);
 
     const fetchMemberData = useCallback(async () => {
         try {
@@ -87,6 +91,9 @@ export function useAdminCrew() {
         void fetchMemberData();
 
         const scheduleSync = () => {
+            if (Date.now() - lastLocalMutationRef.current < 1500) {
+                return;
+            }
             if (syncTimerRef.current) {
                 window.clearTimeout(syncTimerRef.current);
             }
@@ -277,15 +284,45 @@ export function useAdminCrew() {
         []
     );
 
-    const deleteFeedback = useCallback(async (feedbackId: string) => {
-        const { error } = await supabase
-            .from('feedbacks')
-            .delete()
-            .eq('id', feedbackId);
-        if (!error) {
+    const deleteFeedback = useCallback(async (feedback: MemberFeedbackEntry) => {
+        const confirm = await CustomSwal.fire({
+            icon: 'warning',
+            title: 'Hapus Masukan?',
+            text: `Aspirasi dari ${feedback.senderName} (${feedback.senderClass}) akan dihapus permanen dari kotak masukan.`,
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+        });
+
+        if (!confirm.isConfirmed) return;
+
+        lastLocalMutationRef.current = Date.now();
+        try {
+            const { error } = await supabase
+                .from('feedbacks')
+                .delete()
+                .eq('id', feedback.id);
+
+            if (error) throw error;
+
             setRawFeedbacks((prev) =>
-                prev.filter((item) => item.id !== feedbackId)
+                prev.filter((item) => item.id !== feedback.id)
             );
+
+            Toast.fire({
+                icon: 'success',
+                title: 'Masukan berhasil dihapus',
+            });
+        } catch (err: unknown) {
+            const msg =
+                err instanceof Error
+                    ? err.message
+                    : 'Terjadi kesalahan saat menghapus masukan.';
+            CustomSwal.fire({
+                icon: 'error',
+                title: 'Gagal Menghapus',
+                text: msg,
+            });
         }
     }, []);
 
