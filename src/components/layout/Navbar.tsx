@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { User } from 'lucide-react';
+import { User, Sun, Moon } from 'lucide-react';
 import ProfileView from '../profile/ProfileView';
 import NotificationBell from './NotificationBell';
 import { useNavbarAuthProfile, useNavbarIsland } from '../../logics/navbar';
@@ -8,9 +8,16 @@ interface NavbarProps {
   onRequireAuth?: () => void;
   /** Menandakan apakah animasi SplashScreen sudah selesai mendarat di top */
   isSplashFinished?: boolean;
+  isDark?: boolean;
+  onToggleTheme?: () => void;
 }
 
-export default function Navbar({ onRequireAuth, isSplashFinished = true }: NavbarProps) {
+export default function Navbar({
+  onRequireAuth,
+  isSplashFinished = true,
+  isDark = true,
+  onToggleTheme,
+}: NavbarProps) {
   const {
     navItems,
     activeSection,
@@ -131,7 +138,7 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                   className={`flex items-center ${!isExpanded || isAnimating ? 'overflow-hidden' : 'overflow-visible'
                     }`}
                 >
-                  <div className="flex items-center gap-1.5 pl-2 pr-1 sm:gap-3 sm:pl-3 sm:pr-1.5">
+                  <div className="flex items-center gap-1.5 pl-2 pr-1 sm:gap-2.5 sm:pl-3 sm:pr-1.5">
                     {/* MENU NAVIGASI DENGAN STAGGER 50MS */}
                     <nav className="flex items-center gap-0.5 sm:gap-1.5">
                       {navItems.map((item, idx) => {
@@ -170,7 +177,7 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                     {/* PEMBATAS TIPIS */}
                     <div className="h-4 w-[1px] shrink-0 opacity-0" />
 
-                    {/* AKSI KANAN: NOTIFIKASI & PROFIL */}
+                    {/* AKSI KANAN: TEMA, NOTIFIKASI & PROFIL */}
                     <motion.div
                       initial={{ opacity: 0, scale: 0.3, x: -24 }}
                       animate={{
@@ -187,23 +194,54 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                       }}
                       className="flex origin-left items-center gap-1.5 sm:gap-2"
                     >
+                      {/* TOMBOL GANTI MODE GELAP / TERANG */}
+                      {onToggleTheme && (
+                        <button
+                          type="button"
+                          onClick={onToggleTheme}
+                          aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+                          title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition active:scale-90 sm:h-8 sm:w-8 ${isDark
+                              ? 'border-orange-500/25 bg-[#080707]/88 text-amber-300 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.24)] hover:border-orange-500/55 hover:bg-stone-900'
+                              : 'border-amber-400/55 bg-white/75 text-[#1c1917] shadow-[0_2px_8px_rgba(234,88,12,0.12)] backdrop-blur-xs hover:border-orange-500/80 hover:text-orange-600'
+                            }`}
+                        >
+                          {isDark ? (
+                            <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          ) : (
+                            <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          )}
+                        </button>
+                      )}
+
                       <NotificationBell
                         userId={userId}
                         userEmail={userEmail}
+                        isDark={isDark}
                         onRequireAuth={onRequireAuth}
                         onNotificationClick={() => setIsProfileModalOpen(true)}
                       />
+
                       <button
                         type="button"
                         onClick={userEmail ? () => setIsProfileModalOpen(true) : onRequireAuth}
-                        className={`flex shrink-0 items-center rounded-full transition active:scale-95 ${userEmail
-                            ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-amber-400/55 sm:bg-white/75 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_8px_rgba(234,88,12,0.12)] sm:backdrop-blur-xs sm:hover:border-orange-500/80'
-                            : 'gap-1.5 border border-amber-400/55 bg-white/65 py-0.5 pl-1 pr-2.5 shadow-[0_2px_8px_rgba(234,88,12,0.12)] backdrop-blur-xs hover:border-orange-500/80'
+                        className={`flex shrink-0 items-center rounded-full transition active:scale-95 ${isDark
+                            ? userEmail
+                              ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-orange-500/25 sm:bg-[#080707]/88 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_10px_-2px_rgba(249,115,22,0.22)] sm:hover:border-orange-500/55 sm:hover:bg-stone-900'
+                              : 'gap-1.5 border border-orange-500/25 bg-[#080707]/88 py-0.5 pl-1 pr-2.5 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.22)] hover:border-orange-500/55 hover:bg-stone-900'
+                            : userEmail
+                              ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-amber-400/55 sm:bg-white/75 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_8px_rgba(234,88,12,0.12)] sm:backdrop-blur-xs sm:hover:border-orange-500/80'
+                              : 'gap-1.5 border border-amber-400/55 bg-white/65 py-0.5 pl-1 pr-2.5 shadow-[0_2px_8px_rgba(234,88,12,0.12)] backdrop-blur-xs hover:border-orange-500/80'
                           }`}
                       >
                         {userEmail ? (
                           <>
-                            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full p-[2px] shadow-[0_2px_8px_rgba(234,88,12,0.16)] sm:h-7 sm:w-7 sm:shadow-none">
+                            <div
+                              className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full p-[2px] sm:h-7 sm:w-7 sm:shadow-none ${isDark
+                                  ? 'shadow-[0_2px_10px_-2px_rgba(249,115,22,0.28)]'
+                                  : 'shadow-[0_2px_8px_rgba(234,88,12,0.16)]'
+                                }`}
+                            >
                               <motion.div
                                 animate={activeAvatarFrame.isAnimated ? { rotate: 360 } : { rotate: 0 }}
                                 transition={
@@ -215,7 +253,12 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                                 className="absolute inset-0 rounded-full"
                               />
 
-                              <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-orange-100 text-[11px] font-bold uppercase text-orange-700 sm:text-xs">
+                              <div
+                                className={`relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full text-[11px] font-bold uppercase sm:text-xs ${isDark
+                                    ? 'bg-orange-500/15 text-orange-300'
+                                    : 'bg-orange-100 text-orange-700'
+                                  }`}
+                              >
                                 <span>
                                   {(profileData?.nama_lengkap || userEmail).charAt(0)}
                                 </span>
@@ -233,7 +276,10 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                               </div>
                             </div>
 
-                            <span className="hidden max-w-[90px] truncate text-xs font-semibold capitalize text-[#1c1917] sm:inline">
+                            <span
+                              className={`hidden max-w-[90px] truncate text-xs font-semibold capitalize sm:inline ${isDark ? 'text-stone-100' : 'text-[#1c1917]'
+                                }`}
+                            >
                               {profileData?.nama_lengkap
                                 ? profileData.nama_lengkap.split(' ')[0]
                                 : userEmail.split('@')[0]}
@@ -241,10 +287,18 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                           </>
                         ) : (
                           <>
-                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 ring-1 ring-orange-500/30">
+                            <div
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1 ring-orange-500/30 ${isDark
+                                  ? 'bg-orange-500/15 text-orange-400'
+                                  : 'bg-stone-100 text-stone-600'
+                                }`}
+                            >
                               <User className="h-3.5 w-3.5" />
                             </div>
-                            <span className="whitespace-nowrap text-[11px] font-semibold text-[#1c1917] sm:text-xs">
+                            <span
+                              className={`whitespace-nowrap text-[11px] font-semibold sm:text-xs ${isDark ? 'text-stone-100' : 'text-[#1c1917]'
+                                }`}
+                            >
                               Masuk
                             </span>
                           </>
@@ -279,7 +333,7 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
               {/* SPACER LOGO */}
               <div className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
 
-              <div className="flex items-center gap-1.5 pl-2 pr-1 sm:gap-3 sm:pl-3 sm:pr-1.5">
+              <div className="flex items-center gap-1.5 pl-2 pr-1 sm:gap-2.5 sm:pl-3 sm:pr-1.5">
                 {/* TEKS MENU */}
                 <div className="flex items-center gap-0.5 sm:gap-1.5">
                   {navItems.map((item) => {
@@ -302,8 +356,9 @@ export default function Navbar({ onRequireAuth, isSplashFinished = true }: Navba
                   className="h-4 w-[1px] shrink-0"
                 />
 
-                {/* SPACER LONCENG & PROFIL AGAR POSISI TEKS TERKUNCI 1:1 */}
+                {/* SPACER TEMA, LONCENG & PROFIL AGAR POSISI TEKS TERKUNCI 1:1 */}
                 <div className="flex items-center gap-1.5 opacity-0 sm:gap-2">
+                  {onToggleTheme && <div className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />}
                   <div className="h-8 w-8 shrink-0 sm:h-8.5 sm:w-8.5" />
                   {userEmail ? (
                     <div className="flex shrink-0 items-center sm:gap-1.5 sm:py-0.5 sm:pl-0.5 sm:pr-2.5">

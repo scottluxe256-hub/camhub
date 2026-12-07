@@ -168,6 +168,28 @@ export function useAdminHistory() {
                     void fetchHistoryData();
                 }
             )
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'profiles',
+                },
+                () => {
+                    void fetchHistoryData();
+                }
+            )
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'cameras',
+                },
+                () => {
+                    void fetchHistoryData();
+                }
+            )
             .subscribe();
 
         return () => {
@@ -344,8 +366,8 @@ export function useAdminHistory() {
                 rows.length === 0
                     ? `<tr><td colspan="6" style="text-align:center;padding:16px;">Tidak ada data log pada filter ini.</td></tr>`
                     : rows
-                          .map(
-                              (item, idx) => `
+                        .map(
+                            (item, idx) => `
                         <tr>
                             <td>${idx + 1}</td>
                             <td>
@@ -370,8 +392,8 @@ export function useAdminHistory() {
                                 ${item.catatan_admin ? `<br/><em>Catatan: ${escapeHtml(item.catatan_admin)}</em>` : ''}
                             </td>
                         </tr>`
-                          )
-                          .join('');
+                        )
+                        .join('');
 
             printRoot.innerHTML = `
                 <div class="sh-header">

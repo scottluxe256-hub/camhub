@@ -39,7 +39,7 @@ const RADIAL_OFFSETS: ReadonlyArray<{ x: number; y: number }> = [
 const MATTE_GRAIN_DARK = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E")`;
 const MATTE_GRAIN_LIGHT = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E")`;
 const NAV_RING_GRADIENT =
-    'conic-gradient(from 0deg, #f97316 0%, #fb923c 4%, #facc15 9%, #fde047 16%, #fef08a 21.5%, #fef9c3 23.8%, #ffffff 25%, #fef9c3 26.2%, #fef08a 28.5%, #fde047 34%, #facc15 41%, #fb923c 46%, #f97316 50%, #fb923c 54%, #facc15 59%, #fde047 66%, #fef08a 71.5%, #fef9c3 73.8%, #ffffff 75%, #fef9c3 76.2%, #fef08a 78.5%, #fde047 84%, #facc15 91%, #fb923c 96%, #f97316 100%)';
+    'conic-gradient(from 0deg, #ea580c 0%, #f97316 9%, #fb923c 14%, #facc15 18%, #fde047 22%, #fef08a 24%, #ffffff 25%, #fef08a 26%, #fde047 28%, #facc15 32%, #fb923c 36%, #f97316 41%, #ea580c 50%, #f97316 59%, #fb923c 64%, #facc15 68%, #fde047 72%, #fef08a 74%, #ffffff 75%, #fef08a 76%, #fde047 78%, #facc15 82%, #fb923c 86%, #f97316 91%, #ea580c 100%)';
 
 export default function AdminNavbar({
     activeTab,
@@ -131,17 +131,17 @@ export default function AdminNavbar({
             <div className="pointer-events-none fixed inset-x-0 top-3.5 z-40 sm:top-4">
                 <header
                     data-camhub-admin-navbar
-                    className="mx-auto grid max-w-[1640px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-5 md:gap-3 lg:px-8"
+                    className="mx-auto grid max-w-[1640px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-8 md:gap-3 lg:flex lg:items-center lg:justify-center lg:gap-7 lg:px-12 xl:gap-10"
                 >
                     {/* ZONA 1 (KIRI): BRAND & KAPSUL MATTE JADWAL LAB */}
-                    <div className="pointer-events-auto ml-[2vw] flex items-center gap-2 justify-self-start sm:gap-2.5">
+                    <div className="pointer-events-auto ml-[2vw] flex items-center gap-2 justify-self-start sm:gap-2.5 md:ml-0 lg:gap-4">
                         <img
                             src="/logo.webp"
                             alt="Logo Studio Hub"
-                            className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(234,88,12,0.28)] sm:h-9 sm:w-9"
+                            className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(234,88,12,0.28)] sm:h-9 sm:w-9 lg:-ml-[1.5vw]"
                         />
 
-                        <div className="flex shrink-0 flex-col leading-none">
+                        <div className="flex shrink-0 flex-col leading-none lg:mr-[1.5vw]">
                             <span className="whitespace-nowrap font-['Outfit',sans-serif] text-sm font-extrabold tracking-tight sm:text-base">
                                 <span className={isDark ? 'text-white' : 'text-stone-900'}>
                                     Studio{' '}
@@ -155,9 +155,8 @@ export default function AdminNavbar({
                                 </span>
                             </span>
                             <span
-                                className={`mt-0.5 whitespace-nowrap text-[8.5px] font-bold uppercase tracking-[0.13em] sm:text-[9.5px] sm:tracking-[0.15em] ${
-                                    isDark ? 'text-neutral-400' : 'text-stone-500'
-                                }`}
+                                className={`mt-0.5 whitespace-nowrap text-[8.5px] font-bold uppercase tracking-[0.13em] sm:text-[9.5px] sm:tracking-[0.15em] ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                    }`}
                             >
                                 Command Center
                             </span>
@@ -169,20 +168,18 @@ export default function AdminNavbar({
                             onClick={() => openScheduleFrom('schedule-top-left')}
                             title="Atur Jadwal & Status Lab"
                             style={{ backgroundImage: matteGrain }}
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 ${
-                                isDark
-                                    ? 'border-white/12 bg-[#161312]/90 text-neutral-100 hover:border-orange-500/60'
-                                    : 'border-stone-300/90 bg-[#f7f5f2]/90 text-stone-900 hover:border-orange-500/75'
-                            }`}
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 lg:h-[46px] lg:gap-2 lg:px-4 ${isDark
+                                ? 'border-white/12 bg-[#161312]/90 text-neutral-100 hover:border-orange-500/60'
+                                : 'border-stone-300/90 bg-[#f7f5f2]/90 text-stone-900 hover:border-orange-500/75'
+                                }`}
                         >
                             <SlidersHorizontal
-                                className={`h-3.5 w-3.5 shrink-0 transition-colors ${
-                                    telemetry.isTempClosedToday
-                                        ? 'text-rose-500'
-                                        : isDark
-                                          ? 'text-amber-400'
-                                          : 'text-orange-600'
-                                }`}
+                                className={`h-3.5 w-3.5 shrink-0 transition-colors ${telemetry.isTempClosedToday
+                                    ? 'text-rose-500'
+                                    : isDark
+                                        ? 'text-amber-400'
+                                        : 'text-orange-600'
+                                    }`}
                             />
                             <span className="hidden whitespace-nowrap text-xs font-semibold sm:inline">
                                 Jadwal Lab
@@ -236,25 +233,23 @@ export default function AdminNavbar({
                                                 className="pointer-events-auto absolute z-20 flex flex-col items-center gap-1"
                                             >
                                                 <span
-                                                    className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${
-                                                        isActive
-                                                            ? 'border-orange-400 bg-orange-500 text-white'
-                                                            : isDark
-                                                              ? 'border-white/15 bg-[#181412] text-neutral-200 hover:border-orange-500/60 hover:text-orange-400'
-                                                              : 'border-stone-300 bg-white text-stone-800 hover:border-orange-500/60 hover:text-orange-600'
-                                                    }`}
+                                                    className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${isActive
+                                                        ? 'border-orange-400 bg-orange-500 text-white'
+                                                        : isDark
+                                                            ? 'border-white/15 bg-[#181412] text-neutral-200 hover:border-orange-500/60 hover:text-orange-400'
+                                                            : 'border-stone-300 bg-white text-stone-800 hover:border-orange-500/60 hover:text-orange-600'
+                                                        }`}
                                                 >
                                                     <Icon className="h-4.5 w-4.5" />
                                                 </span>
 
                                                 <span
-                                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight ${
-                                                        isActive
-                                                            ? 'bg-orange-500 text-white'
-                                                            : isDark
-                                                              ? 'bg-[#181412] text-neutral-200 ring-1 ring-white/10'
-                                                              : 'bg-white text-stone-800 ring-1 ring-stone-200'
-                                                    }`}
+                                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight ${isActive
+                                                        ? 'bg-orange-500 text-white'
+                                                        : isDark
+                                                            ? 'bg-[#181412] text-neutral-200 ring-1 ring-white/10'
+                                                            : 'bg-white text-stone-800 ring-1 ring-stone-200'
+                                                        }`}
                                                 >
                                                     {item.name}
                                                 </span>
@@ -277,11 +272,10 @@ export default function AdminNavbar({
                                 <div
                                     aria-hidden="true"
                                     style={{ backgroundImage: matteGrain }}
-                                    className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full transition-colors duration-200 ${
-                                        isDark
-                                            ? 'bg-[#161312]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.5)]'
-                                            : 'bg-[#f7f5f2]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
-                                    }`}
+                                    className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full transition-colors duration-200 ${isDark
+                                        ? 'bg-[#161312]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.5)]'
+                                        : 'bg-[#f7f5f2]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
+                                        }`}
                                 />
 
                                 {/* Cincin Cahaya Conic Berputar */}
@@ -309,9 +303,8 @@ export default function AdminNavbar({
                                 </div>
 
                                 <div
-                                    className={`relative z-10 h-4.5 w-4.5 ${
-                                        isDark ? 'text-orange-400' : 'text-orange-600'
-                                    }`}
+                                    className={`relative z-10 h-4.5 w-4.5 ${isDark ? 'text-orange-400' : 'text-orange-600'
+                                        }`}
                                 >
                                     {isRadialOpen ? (
                                         <span className="flex h-full w-full items-center justify-center">
@@ -342,11 +335,10 @@ export default function AdminNavbar({
                             <div
                                 aria-hidden="true"
                                 style={{ backgroundImage: matteGrain }}
-                                className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full transition-colors duration-200 ${
-                                    isDark
-                                        ? 'bg-[#161312]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.45)]'
-                                        : 'bg-[#f7f5f2]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
-                                }`}
+                                className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full transition-colors duration-200 ${isDark
+                                    ? 'bg-[#161312]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),inset_0_-1px_1px_rgba(0,0,0,0.45)]'
+                                    : 'bg-[#f7f5f2]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_1px_rgba(28,25,23,0.08)]'
+                                    }`}
                             />
 
                             <div
@@ -377,15 +369,14 @@ export default function AdminNavbar({
                                             key={item.id}
                                             type="button"
                                             onClick={() => onTabChange(item.id)}
-                                            className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
-                                                isActive
-                                                    ? isDark
-                                                        ? 'text-orange-400'
-                                                        : 'text-orange-600'
-                                                    : isDark
-                                                      ? 'text-neutral-300 hover:text-white'
-                                                      : 'text-stone-800 hover:text-orange-600'
-                                            }`}
+                                            className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${isActive
+                                                ? isDark
+                                                    ? 'text-orange-400'
+                                                    : 'text-orange-600'
+                                                : isDark
+                                                    ? 'text-neutral-300 hover:text-white'
+                                                    : 'text-stone-800 hover:text-orange-600'
+                                                }`}
                                         >
                                             {isActive && (
                                                 <motion.span
@@ -394,11 +385,10 @@ export default function AdminNavbar({
                                                         duration: 0.28,
                                                         ease: [0.22, 1, 0.36, 1],
                                                     }}
-                                                    className={`absolute inset-0 -z-10 rounded-full ring-1 ${
-                                                        isDark
-                                                            ? 'bg-[#221d1a] ring-orange-500/45'
-                                                            : 'bg-white ring-orange-500/35'
-                                                    }`}
+                                                    className={`absolute inset-0 -z-10 rounded-full ring-1 ${isDark
+                                                        ? 'bg-[#221d1a] ring-orange-500/45'
+                                                        : 'bg-white ring-orange-500/35'
+                                                        }`}
                                                 />
                                             )}
                                             <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -410,22 +400,21 @@ export default function AdminNavbar({
                         </div>
                     </div>
 
-                     {/* ZONA 3 (KANAN): STATUS + JAM REAL-TIME, TEMA & PROFIL ADMIN */}
+                    {/* ZONA 3 (KANAN): STATUS + JAM REAL-TIME, TEMA & PROFIL ADMIN */}
                     <div
                         style={{ backgroundImage: matteGrain }}
-                        className={`pointer-events-auto flex items-center gap-1.5 justify-self-end rounded-full border p-1.5 sm:gap-2 ${
-                            isDark
-                                ? 'border-white/12 bg-[#161312]/90'
-                                : 'border-stone-300/90 bg-[#f7f5f2]/90'
-                        }`}
+                        className={`pointer-events-auto flex items-center gap-1.5 justify-self-end rounded-full border p-1.5 sm:gap-2 ${isDark
+                            ? 'border-white/12 bg-[#161312]/90'
+                            : 'border-stone-300/90 bg-[#f7f5f2]/90'
+                            }`}
                     >
-                    <button
-                        type="button"
-                        data-studio-schedule-right-trigger
-                        onClick={() => openScheduleFrom('schedule-top-right')}
-                        title="Klik untuk ubah jadwal operasional lab"
-                        className="flex items-center gap-1.5 pl-2 pr-0.5 text-left opacity-90 transition-opacity hover:opacity-100"
-                    >
+                        <button
+                            type="button"
+                            data-studio-schedule-right-trigger
+                            onClick={() => openScheduleFrom('schedule-top-right')}
+                            title="Klik untuk ubah jadwal operasional lab"
+                            className="flex items-center gap-1.5 pl-2 pr-0.5 text-left opacity-90 transition-opacity hover:opacity-100"
+                        >
                             {telemetry.status === 'buka' && (
                                 <DoorOpen className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                             )}
@@ -438,26 +427,24 @@ export default function AdminNavbar({
 
                             <div className="flex items-center gap-1 font-['Space_Grotesk',sans-serif] text-[11px] font-bold tabular-nums">
                                 <span
-                                    className={`hidden sm:inline ${
-                                        telemetry.status === 'buka'
+                                    className={`hidden sm:inline ${telemetry.status === 'buka'
+                                        ? isDark
+                                            ? 'text-emerald-400'
+                                            : 'text-emerald-600'
+                                        : telemetry.status === 'istirahat'
                                             ? isDark
-                                                ? 'text-emerald-400'
-                                                : 'text-emerald-600'
-                                            : telemetry.status === 'istirahat'
-                                              ? isDark
-                                                  ? 'text-amber-400'
-                                                  : 'text-amber-600'
-                                              : isDark
+                                                ? 'text-amber-400'
+                                                : 'text-amber-600'
+                                            : isDark
                                                 ? 'text-rose-400'
                                                 : 'text-rose-600'
-                                    }`}
+                                        }`}
                                 >
                                     {telemetry.label}
                                 </span>
                                 <span
-                                    className={`hidden sm:inline ${
-                                        isDark ? 'text-neutral-600' : 'text-stone-300'
-                                    }`}
+                                    className={`hidden sm:inline ${isDark ? 'text-neutral-600' : 'text-stone-300'
+                                        }`}
                                 >
                                     •
                                 </span>
@@ -470,9 +457,8 @@ export default function AdminNavbar({
                         </button>
 
                         <div
-                            className={`h-4 w-[1px] shrink-0 ${
-                                isDark ? 'bg-white/15' : 'bg-stone-900/15'
-                            }`}
+                            className={`h-4 w-[1px] shrink-0 ${isDark ? 'bg-white/15' : 'bg-stone-900/15'
+                                }`}
                         />
 
                         <motion.button
@@ -481,11 +467,10 @@ export default function AdminNavbar({
                             whileTap={{ scale: 0.9 }}
                             aria-label={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
                             title={isDark ? 'Mode Terang' : 'Mode Gelap'}
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 sm:h-8.5 sm:w-8.5 ${
-                                isDark
-                                    ? 'border-white/15 bg-[#1f1b18] text-amber-400 hover:border-orange-500/60'
-                                    : 'border-amber-400/55 bg-white text-stone-900 hover:border-orange-500/80 hover:text-orange-600'
-                            }`}
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 sm:h-8.5 sm:w-8.5 ${isDark
+                                ? 'border-white/15 bg-[#1f1b18] text-amber-400 hover:border-orange-500/60'
+                                : 'border-amber-400/55 bg-white text-stone-900 hover:border-orange-500/80 hover:text-orange-600'
+                                }`}
                         >
                             {isDark ? (
                                 <Sun className="h-4 w-4" />
@@ -495,9 +480,8 @@ export default function AdminNavbar({
                         </motion.button>
 
                         <div
-                            className={`h-4 w-[1px] shrink-0 ${
-                                isDark ? 'bg-white/15' : 'bg-stone-900/15'
-                            }`}
+                            className={`h-4 w-[1px] shrink-0 ${isDark ? 'bg-white/15' : 'bg-stone-900/15'
+                                }`}
                         />
 
                         <button
@@ -505,11 +489,10 @@ export default function AdminNavbar({
                             data-studio-profile-trigger
                             onClick={onOpenProfileModal}
                             title="Profil Admin"
-                            className={`flex shrink-0 items-center rounded-full transition-colors active:scale-95 ${
-                                isDark
-                                    ? 'bg-transparent p-0 sm:gap-2 sm:border sm:border-white/15 sm:bg-[#1f1b18] sm:py-0.5 sm:pl-0.5 sm:pr-3 sm:hover:border-orange-500/60'
-                                    : 'bg-transparent p-0 sm:gap-2 sm:border sm:border-amber-400/55 sm:bg-white sm:py-0.5 sm:pl-0.5 sm:pr-3 sm:hover:border-orange-500/80'
-                            }`}
+                            className={`flex shrink-0 items-center rounded-full transition-colors active:scale-95 ${isDark
+                                ? 'bg-transparent p-0 sm:gap-2 sm:border sm:border-white/15 sm:bg-[#1f1b18] sm:py-0.5 sm:pl-0.5 sm:pr-3 sm:hover:border-orange-500/60'
+                                : 'bg-transparent p-0 sm:gap-2 sm:border sm:border-amber-400/55 sm:bg-white sm:py-0.5 sm:pl-0.5 sm:pr-3 sm:hover:border-orange-500/80'
+                                }`}
                         >
                             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full p-[2px] sm:h-7 sm:w-7">
                                 <motion.div
@@ -536,18 +519,16 @@ export default function AdminNavbar({
                                             decoding="async"
                                             onLoad={() => setImageLoaded(true)}
                                             onError={() => setImageError(true)}
-                                            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
-                                                imageLoaded ? 'opacity-100' : 'opacity-0'
-                                            }`}
+                                            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${imageLoaded ? 'opacity-100' : 'opacity-0'
+                                                }`}
                                         />
                                     )}
                                 </div>
                             </div>
 
                             <span
-                                className={`hidden max-w-[100px] truncate text-xs font-semibold capitalize sm:inline ${
-                                    isDark ? 'text-neutral-100' : 'text-stone-900'
-                                }`}
+                                className={`hidden max-w-[100px] truncate text-xs font-semibold capitalize sm:inline ${isDark ? 'text-neutral-100' : 'text-stone-900'
+                                    }`}
                             >
                                 {firstName}
                             </span>

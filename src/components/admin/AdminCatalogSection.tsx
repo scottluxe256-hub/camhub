@@ -152,11 +152,10 @@ function RasterResetIconButton({
             onClick={onClick}
             title={title}
             aria-label={title}
-            className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors active:scale-95 ${
-                isDark
-                    ? 'border-orange-500/35 bg-orange-500/10 text-orange-400 hover:border-orange-500/70 hover:text-orange-300'
-                    : 'border-orange-500/40 bg-orange-500/10 text-orange-600 hover:border-orange-500 hover:text-orange-700'
-            }`}
+            className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors active:scale-95 ${isDark
+                ? 'border-orange-500/35 bg-orange-500/10 text-orange-400 hover:border-orange-500/70 hover:text-orange-300'
+                : 'border-orange-500/40 bg-orange-500/10 text-orange-600 hover:border-orange-500 hover:text-orange-700'
+                }`}
         >
             <span
                 aria-hidden="true"
@@ -204,10 +203,10 @@ export default function AdminCatalogSection({
         typeof inv.isFormOpen === 'boolean'
             ? inv.isFormOpen
             : typeof inv.isModalOpen === 'boolean'
-              ? inv.isModalOpen
-              : typeof inv.modalOpen === 'boolean'
-                ? inv.modalOpen
-                : undefined;
+                ? inv.isModalOpen
+                : typeof inv.modalOpen === 'boolean'
+                    ? inv.modalOpen
+                    : undefined;
 
     const isModalOpen = hookModalOpen ?? localModalOpen;
 
@@ -274,8 +273,8 @@ export default function AdminCatalogSection({
             const inType = (cam.tipe || '').toLowerCase().includes(q);
             const inBundle = Array.isArray(cam.isi_paket)
                 ? cam.isi_paket.some((item) =>
-                      String(item).toLowerCase().includes(q)
-                  )
+                    String(item).toLowerCase().includes(q)
+                )
                 : false;
             return inName || inCode || inType || inBundle;
         });
@@ -346,12 +345,12 @@ export default function AdminCatalogSection({
             upper.includes('paket') || upper.includes('bundling')
                 ? 'PKT'
                 : upper.includes('lensa')
-                  ? 'LNS'
-                  : upper.includes('aksesoris') ||
-                      upper.includes('audio') ||
-                      upper.includes('lighting')
-                    ? 'ACC'
-                    : 'CAM';
+                    ? 'LNS'
+                    : upper.includes('aksesoris') ||
+                        upper.includes('audio') ||
+                        upper.includes('lighting')
+                        ? 'ACC'
+                        : 'CAM';
 
         const existingNums = cameras
             .map((c) => (c.kode_inventaris || '').toUpperCase())
@@ -375,10 +374,10 @@ export default function AdminCatalogSection({
             inv.submitForm ??
             inv.onSubmit) as
             | ((
-                  vals: CameraFormValues,
-                  file: File | null,
-                  editing?: CameraRow | null
-              ) => Promise<boolean | void>)
+                vals: CameraFormValues,
+                file: File | null,
+                editing?: CameraRow | null
+            ) => Promise<boolean | void>)
             | undefined;
 
         if (typeof combinedSave === 'function') {
@@ -393,10 +392,10 @@ export default function AdminCatalogSection({
         if (editingCamera) {
             const updateFn = (inv.updateCamera ?? inv.editCamera) as
                 | ((
-                      id: string,
-                      vals: CameraFormValues,
-                      file: File | null
-                  ) => Promise<boolean | void>)
+                    id: string,
+                    vals: CameraFormValues,
+                    file: File | null
+                ) => Promise<boolean | void>)
                 | undefined;
 
             if (typeof updateFn === 'function') {
@@ -414,9 +413,9 @@ export default function AdminCatalogSection({
         } else {
             const createFn = (inv.createCamera ?? inv.addCamera) as
                 | ((
-                      vals: CameraFormValues,
-                      file: File | null
-                  ) => Promise<boolean | void>)
+                    vals: CameraFormValues,
+                    file: File | null
+                ) => Promise<boolean | void>)
                 | undefined;
 
             if (typeof createFn === 'function') {
@@ -489,10 +488,10 @@ export default function AdminCatalogSection({
 
     const matteGrain = isDark ? MATTE_GRAIN_DARK : MATTE_GRAIN_LIGHT;
 
-    // Matte hitam pekat 88% opacity tanpa blur sama sekali
+    // Matte hitam pekat 88% opacity + tipis orange rim GPU
     const cardSurface = isDark
-        ? 'border-white/10 bg-[#080707]/88 text-neutral-100'
-        : 'border-stone-300/85 bg-[#f7f5f2]/88 text-stone-900';
+        ? 'border-orange-500/20 bg-[#080707]/88 text-neutral-100 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] [transform:translateZ(0)]'
+        : 'border-stone-300/85 bg-[#f7f5f2]/88 text-stone-900 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] [transform:translateZ(0)]';
 
     const sweepGradient = isDark
         ? 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.52) 50%, rgba(255,255,255,0) 100%)'
@@ -503,11 +502,33 @@ export default function AdminCatalogSection({
         []
     );
 
+    const cameraIndexById = useMemo(
+        () => new Map(filteredCameras.map((cam, idx) => [cam.id, idx])),
+        [filteredCameras]
+    );
+
     return (
         <section className="space-y-3.5">
+            <style>{`
+                @keyframes studioSectionEnter {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(0, 18px, 0);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                    }
+                }
+            `}</style>
+
             {/* Kartu Gabungan: Header, Statistik Katalog & Kontrol Filter */}
             <div
-                style={{ backgroundImage: matteGrain }}
+                style={{
+                    backgroundImage: matteGrain,
+                    animation:
+                        'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards',
+                }}
                 className={`rounded-[1.65rem] border p-5 ${cardSurface}`}
             >
                 {/* Baris Judul & Tombol Tambah Alat di Pojok Kanan Atas */}
@@ -521,11 +542,10 @@ export default function AdminCatalogSection({
                                 Katalog Inventaris Studio
                             </h1>
                             <p
-                                className={`mt-0.5 text-xs leading-relaxed ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`mt-0.5 text-xs leading-relaxed ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 Kelola unit kamera, lensa, paket bundling, serta
                                 status kelayakan alat lab.
@@ -545,17 +565,15 @@ export default function AdminCatalogSection({
 
                 {/* Baris Statistik Ringkas dengan Garis Batas Vertikal */}
                 <div
-                    className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${
-                        isDark
-                            ? 'divide-white/10 border-white/8'
-                            : 'divide-stone-300/80 border-stone-300/70'
-                    }`}
+                    className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${isDark
+                        ? 'divide-white/10 border-white/8'
+                        : 'divide-stone-300/80 border-stone-300/70'
+                        }`}
                 >
                     <div className="pr-2">
                         <span
-                            className={`block text-[10px] font-bold tracking-wider uppercase ${
-                                isDark ? 'text-neutral-400' : 'text-stone-500'
-                            }`}
+                            className={`block text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                }`}
                         >
                             TOTAL
                         </span>
@@ -606,15 +624,13 @@ export default function AdminCatalogSection({
 
                 {/* Pembatas Garis Tipis menuju Area Filter */}
                 <div
-                    className={`mt-4 border-t pt-3.5 ${
-                        isDark ? 'border-white/8' : 'border-stone-300/70'
-                    }`}
+                    className={`mt-4 border-t pt-3.5 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                        }`}
                 >
                     {/* Tab Kategori */}
                     <div
-                        className={`custom-scrollbar flex items-center gap-4 overflow-x-auto border-b pb-2.5 ${
-                            isDark ? 'border-white/8' : 'border-stone-300/70'
-                        }`}
+                        className={`custom-scrollbar flex items-center gap-4 overflow-x-auto border-b pb-2.5 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                            }`}
                     >
                         {CATEGORY_TABS.map((tab) => {
                             const active = categoryFilter === tab;
@@ -623,13 +639,12 @@ export default function AdminCatalogSection({
                                     key={tab}
                                     type="button"
                                     onClick={() => setCategoryFilter(tab)}
-                                    className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${
-                                        active
-                                            ? 'text-orange-500'
-                                            : isDark
-                                              ? 'text-neutral-400 hover:text-neutral-200'
-                                              : 'text-stone-500 hover:text-stone-900'
-                                    }`}
+                                    className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${active
+                                        ? 'text-orange-500'
+                                        : isDark
+                                            ? 'text-neutral-400 hover:text-neutral-200'
+                                            : 'text-stone-500 hover:text-stone-900'
+                                        }`}
                                 >
                                     <span>{tab}</span>
                                     {active && (
@@ -644,24 +659,21 @@ export default function AdminCatalogSection({
                     <div className="mt-3 flex items-center gap-2">
                         <div className="relative w-[210px] max-w-full">
                             <Search
-                                className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${
-                                    isDark
-                                        ? 'text-neutral-500'
-                                        : 'text-stone-400'
-                                }`}
+                                className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${isDark
+                                    ? 'text-neutral-500'
+                                    : 'text-stone-400'
+                                    }`}
                             />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Cari nama, kode, isi paket..."
-                                className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${
-                                    searchQuery ? 'pr-7' : 'pr-3.5'
-                                } ${
-                                    isDark
+                                className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${searchQuery ? 'pr-7' : 'pr-3.5'
+                                    } ${isDark
                                         ? 'border-white/10 bg-[#050505]/90 text-neutral-100 placeholder:text-neutral-500'
                                         : 'border-stone-300/80 bg-white/90 text-stone-900 placeholder:text-stone-400'
-                                }`}
+                                    }`}
                             />
                             {searchQuery && (
                                 <button
@@ -695,23 +707,21 @@ export default function AdminCatalogSection({
                                     {idx > 0 && (
                                         <span
                                             aria-hidden="true"
-                                            className={`mx-2.5 h-3 w-[1px] ${
-                                                isDark
-                                                    ? 'bg-white/15'
-                                                    : 'bg-stone-300'
-                                            }`}
+                                            className={`mx-2.5 h-3 w-[1px] ${isDark
+                                                ? 'bg-white/15'
+                                                : 'bg-stone-300'
+                                                }`}
                                         />
                                     )}
                                     <button
                                         type="button"
                                         onClick={() => setStatusFilter(st)}
-                                        className={`inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-bold transition-colors ${
-                                            active
-                                                ? 'text-orange-500'
-                                                : isDark
-                                                  ? 'text-neutral-400 hover:text-neutral-200'
-                                                  : 'text-stone-500 hover:text-stone-900'
-                                        }`}
+                                        className={`inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-bold transition-colors ${active
+                                            ? 'text-orange-500'
+                                            : isDark
+                                                ? 'text-neutral-400 hover:text-neutral-200'
+                                                : 'text-stone-500 hover:text-stone-900'
+                                            }`}
                                     >
                                         {st !== 'Semua' && (
                                             <StatusMicroIcon
@@ -730,31 +740,31 @@ export default function AdminCatalogSection({
 
             {/* Grid Kartu Inventaris */}
             {loading ? (
-                <div className="flex flex-wrap justify-center gap-3.5">
+                <div className="flex flex-wrap justify-center gap-3 sm:gap-3.5">
                     {[1, 2, 3].map((n) => (
                         <div
                             key={n}
-                            style={{ backgroundImage: matteGrain }}
-                            className={`w-full max-w-[320px] animate-pulse rounded-[1.65rem] border p-4 md:w-[calc(25%-11px)] ${cardSurface}`}
+                            style={{
+                                backgroundImage: matteGrain,
+                                animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${90 + (n - 1) * 55}ms backwards`,
+                            }}
+                            className={`w-full max-w-[320px] animate-pulse rounded-[1.4rem] border p-3 sm:rounded-[1.65rem] sm:p-4 md:w-[calc(25%-11px)] ${cardSurface}`}
                         >
                             <div className="flex justify-between">
                                 <div className="h-4 w-20 rounded bg-orange-500/15" />
                                 <div className="h-4 w-24 rounded bg-emerald-500/15" />
                             </div>
                             <div
-                                className={`mt-3 h-36 rounded-2xl ${
-                                    isDark ? 'bg-white/5' : 'bg-stone-200/70'
-                                }`}
+                                className={`mt-2 h-24 rounded-xl sm:mt-3 sm:h-36 sm:rounded-2xl ${isDark ? 'bg-white/5' : 'bg-stone-200/70'
+                                    }`}
                             />
                             <div
-                                className={`mt-3 h-3 w-24 rounded ${
-                                    isDark ? 'bg-white/8' : 'bg-stone-200'
-                                }`}
+                                className={`mt-2 h-3 w-24 rounded sm:mt-3 ${isDark ? 'bg-white/8' : 'bg-stone-200'
+                                    }`}
                             />
                             <div
-                                className={`mt-1.5 h-4 w-40 rounded ${
-                                    isDark ? 'bg-white/10' : 'bg-stone-200'
-                                }`}
+                                className={`mt-1.5 h-4 w-40 rounded ${isDark ? 'bg-white/10' : 'bg-stone-200'
+                                    }`}
                             />
                         </div>
                     ))}
@@ -769,7 +779,11 @@ export default function AdminCatalogSection({
                     getItemKey={(cam) => cam.id}
                     emptyState={
                         <div
-                            style={{ backgroundImage: matteGrain }}
+                            style={{
+                                backgroundImage: matteGrain,
+                                animation:
+                                    'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards',
+                            }}
                             className={`flex flex-col items-center justify-center rounded-[1.65rem] border px-5 py-10 text-center ${cardSurface}`}
                         >
                             <Camera className="h-7 w-7 text-orange-500/75" />
@@ -777,11 +791,10 @@ export default function AdminCatalogSection({
                                 Perangkat tidak ditemukan
                             </p>
                             <p
-                                className={`mt-1 max-w-xs text-xs ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`mt-1 max-w-xs text-xs ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 Tidak ada alat yang cocok dengan filter kategori
                                 atau kata kunci saat ini.
@@ -804,21 +817,25 @@ export default function AdminCatalogSection({
                             ? cam.isi_paket
                             : [];
                         const bundleCount = bundleItems.length;
+                        const cardIdx = cameraIndexById.get(cam.id) ?? 0;
+                        const entranceDelayMs = 90 + Math.min(cardIdx, 11) * 55;
 
                         return (
                             <article
                                 key={renderKey}
-                                style={{ backgroundImage: matteGrain }}
-                                className={`studio-catalog-card relative flex h-full flex-col justify-between overflow-hidden rounded-[1.65rem] border p-4 ${
-                                    isDark
-                                        ? 'border-white/10 bg-[#080707]/88 hover:border-orange-500/40'
-                                        : 'border-stone-300/85 bg-[#f7f5f2]/88 hover:border-orange-500/60'
-                                }`}
+                                style={{
+                                    backgroundImage: matteGrain,
+                                    animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${entranceDelayMs}ms backwards`,
+                                }}
+                                className={`studio-catalog-card relative flex h-full flex-col justify-between overflow-hidden rounded-[1.4rem] border p-3 [transform:translateZ(0)] sm:rounded-[1.65rem] sm:p-4 ${isDark
+                                    ? 'border-orange-500/20 bg-[#080707]/88 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
+                                    : 'border-stone-300/85 bg-[#f7f5f2]/88 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/60'
+                                    }`}
                             >
                                 {/* Kilau Diagonal Lurus Paling Depan */}
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[1.65rem]"
+                                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[1.4rem] sm:rounded-[1.65rem]"
                                 >
                                     <span
                                         style={{
@@ -840,11 +857,10 @@ export default function AdminCatalogSection({
 
                                         <div className="flex items-center gap-1.5">
                                             <span
-                                                className={`font-['Space_Grotesk',sans-serif] text-[11px] font-semibold tabular-nums ${
-                                                    isDark
-                                                        ? 'text-neutral-400'
-                                                        : 'text-stone-500'
-                                                }`}
+                                                className={`font-['Space_Grotesk',sans-serif] text-[11px] font-semibold tabular-nums ${isDark
+                                                    ? 'text-neutral-400'
+                                                    : 'text-stone-500'
+                                                    }`}
                                             >
                                                 {cam.stok ?? 1} Unit
                                             </span>
@@ -866,11 +882,10 @@ export default function AdminCatalogSection({
 
                                     {/* Kotak Gambar Produk */}
                                     <div
-                                        className={`relative mt-3 flex h-36 items-center justify-center overflow-hidden rounded-2xl border p-3 ${
-                                            isDark
-                                                ? 'border-white/8 bg-[#050505]/90'
-                                                : 'border-stone-200/90 bg-white/85'
-                                        }`}
+                                        className={`relative mt-2 flex h-24 items-center justify-center overflow-hidden rounded-xl border p-2 sm:mt-3 sm:h-36 sm:rounded-2xl sm:p-3 ${isDark
+                                            ? 'border-white/8 bg-[#050505]/90'
+                                            : 'border-stone-200/90 bg-white/85'
+                                            }`}
                                     >
                                         <img
                                             src={
@@ -879,7 +894,7 @@ export default function AdminCatalogSection({
                                             alt={cam.nama_barang}
                                             draggable={false}
                                             loading="lazy"
-                                            className="h-28 w-full object-contain"
+                                            className="h-20 w-full object-contain sm:h-28"
                                             onError={(e) => {
                                                 (
                                                     e.currentTarget as HTMLImageElement
@@ -889,11 +904,10 @@ export default function AdminCatalogSection({
 
                                         {bundleCount > 0 && (
                                             <span
-                                                className={`absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 text-[10.5px] font-bold ${
-                                                    isDark
-                                                        ? 'text-neutral-300'
-                                                        : 'text-stone-700'
-                                                }`}
+                                                className={`absolute right-2 bottom-1.5 inline-flex items-center gap-1 text-[10px] font-bold sm:right-2.5 sm:bottom-2.5 sm:text-[10.5px] ${isDark
+                                                    ? 'text-neutral-300'
+                                                    : 'text-stone-700'
+                                                    }`}
                                             >
                                                 <Layers className="h-3 w-3 text-orange-500" />
                                                 <span>
@@ -904,13 +918,12 @@ export default function AdminCatalogSection({
                                     </div>
 
                                     {/* Detail Tipe, Nama & Kondisi */}
-                                    <div className="mt-3">
+                                    <div className="mt-2 sm:mt-3">
                                         <span
-                                            className={`block text-[10px] font-bold tracking-wider uppercase ${
-                                                isDark
-                                                    ? 'text-neutral-400'
-                                                    : 'text-stone-500'
-                                            }`}
+                                            className={`block text-[10px] font-bold tracking-wider uppercase ${isDark
+                                                ? 'text-neutral-400'
+                                                : 'text-stone-500'
+                                                }`}
                                         >
                                             {cam.tipe || 'PERANGKAT STUDIO'}
                                         </span>
@@ -918,11 +931,10 @@ export default function AdminCatalogSection({
                                             {cam.nama_barang}
                                         </h2>
                                         <p
-                                            className={`mt-0.5 truncate text-xs ${
-                                                isDark
-                                                    ? 'text-neutral-400'
-                                                    : 'text-stone-500'
-                                            }`}
+                                            className={`mt-0.5 truncate text-xs ${isDark
+                                                ? 'text-neutral-400'
+                                                : 'text-stone-500'
+                                                }`}
                                         >
                                             Kondisi:{' '}
                                             <span
@@ -939,11 +951,10 @@ export default function AdminCatalogSection({
 
                                         {bundleCount > 0 && (
                                             <p
-                                                className={`mt-1.5 line-clamp-1 text-[11px] ${
-                                                    isDark
-                                                        ? 'text-neutral-500'
-                                                        : 'text-stone-500'
-                                                }`}
+                                                className={`mt-1 line-clamp-1 text-[11px] sm:mt-1.5 ${isDark
+                                                    ? 'text-neutral-500'
+                                                    : 'text-stone-500'
+                                                    }`}
                                             >
                                                 Isi: {bundleItems.join(' • ')}
                                             </p>
@@ -953,11 +964,10 @@ export default function AdminCatalogSection({
 
                                 {/* Baris Tombol Aksi */}
                                 <div
-                                    className={`relative z-10 mt-3.5 flex items-center justify-between gap-2 border-t pt-3 ${
-                                        isDark
-                                            ? 'border-white/8'
-                                            : 'border-stone-300/70'
-                                    }`}
+                                    className={`relative z-10 mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 sm:mt-3.5 sm:pt-3 ${isDark
+                                        ? 'border-white/8'
+                                        : 'border-stone-300/70'
+                                        }`}
                                 >
                                     <button
                                         type="button"
@@ -969,15 +979,14 @@ export default function AdminCatalogSection({
                                             if (consumeWasDragged()) return;
                                             void handleToggleMaintenance(cam);
                                         }}
-                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border bg-transparent px-3 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                                            isMaintenance
-                                                ? isDark
-                                                    ? 'border-emerald-500/40 text-emerald-400 hover:border-emerald-400'
-                                                    : 'border-emerald-500/60 text-emerald-700 hover:border-emerald-600'
-                                                : isDark
-                                                  ? 'border-white/12 text-neutral-200 hover:border-amber-500/40 hover:text-amber-400'
-                                                  : 'border-stone-300 text-stone-700 hover:border-amber-400 hover:text-amber-700'
-                                        }`}
+                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border bg-transparent px-2.5 py-1 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-3 sm:py-1.5 ${isMaintenance
+                                            ? isDark
+                                                ? 'border-emerald-500/40 text-emerald-400 hover:border-emerald-400'
+                                                : 'border-emerald-500/60 text-emerald-700 hover:border-emerald-600'
+                                            : isDark
+                                                ? 'border-white/12 text-neutral-200 hover:border-amber-500/40 hover:text-amber-400'
+                                                : 'border-stone-300 text-stone-700 hover:border-amber-400 hover:text-amber-700'
+                                            }`}
                                     >
                                         <StatusMicroIcon
                                             status={
@@ -1002,11 +1011,10 @@ export default function AdminCatalogSection({
                                                 handleOpenEdit(cam, e);
                                             }}
                                             aria-label={`Edit ${cam.nama_barang}`}
-                                            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
-                                                isDark
-                                                    ? 'border-white/12 text-neutral-300 hover:border-orange-500/50 hover:text-orange-400'
-                                                    : 'border-stone-300 text-stone-600 hover:border-orange-500 hover:text-orange-600'
-                                            }`}
+                                            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-xl border transition-colors sm:h-8 sm:w-8 ${isDark
+                                                ? 'border-white/12 text-neutral-300 hover:border-orange-500/50 hover:text-orange-400'
+                                                : 'border-stone-300 text-stone-600 hover:border-orange-500 hover:text-orange-600'
+                                                }`}
                                         >
                                             <Pencil className="h-3.5 w-3.5" />
                                         </button>
@@ -1028,13 +1036,12 @@ export default function AdminCatalogSection({
                                                     ? 'Klik sekali lagi untuk menghapus'
                                                     : 'Hapus perangkat'
                                             }
-                                            className={`flex h-8 cursor-pointer items-center justify-center rounded-xl border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                                                isConfirmingDelete
-                                                    ? 'border-rose-500 bg-rose-600 px-2.5 text-[11px] font-bold text-white'
-                                                    : isDark
-                                                      ? 'w-8 border-white/12 text-neutral-300 hover:border-rose-500/50 hover:text-rose-400'
-                                                      : 'w-8 border-stone-300 text-stone-600 hover:border-rose-400 hover:text-rose-600'
-                                            }`}
+                                            className={`flex h-7 cursor-pointer items-center justify-center rounded-xl border transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 ${isConfirmingDelete
+                                                ? 'border-rose-500 bg-rose-600 px-2.5 text-[11px] font-bold text-white'
+                                                : isDark
+                                                    ? 'w-7 border-white/12 text-neutral-300 hover:border-rose-500/50 hover:text-rose-400 sm:w-8'
+                                                    : 'w-7 border-stone-300 text-stone-600 hover:border-rose-400 hover:text-rose-600 sm:w-8'
+                                                }`}
                                         >
                                             {isConfirmingDelete ? (
                                                 <span className="inline-flex items-center gap-1">

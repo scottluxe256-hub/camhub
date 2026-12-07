@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import {
     ArrowUpRight,
     Camera,
@@ -63,9 +63,8 @@ function ClearanceStatusText({
     if (status === 'Bawa Gear') {
         return (
             <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold ${
-                    isDark ? 'text-orange-400' : 'text-orange-600'
-                }`}
+                className={`inline-flex items-center gap-1 text-[11px] font-bold ${isDark ? 'text-orange-400' : 'text-orange-600'
+                    }`}
             >
                 <Camera className="h-3 w-3 shrink-0" />
                 <span>Bawa Gear</span>
@@ -75,9 +74,8 @@ function ClearanceStatusText({
     if (status === 'Hold') {
         return (
             <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold ${
-                    isDark ? 'text-rose-400' : 'text-rose-600'
-                }`}
+                className={`inline-flex items-center gap-1 text-[11px] font-bold ${isDark ? 'text-rose-400' : 'text-rose-600'
+                    }`}
             >
                 <ShieldAlert className="h-3 w-3 shrink-0" />
                 <span>Hold</span>
@@ -86,9 +84,8 @@ function ClearanceStatusText({
     }
     return (
         <span
-            className={`inline-flex items-center gap-1 text-[11px] font-bold ${
-                isDark ? 'text-emerald-400' : 'text-emerald-600'
-            }`}
+            className={`inline-flex items-center gap-1 text-[11px] font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'
+                }`}
         >
             <ShieldCheck className="h-3 w-3 shrink-0" />
             <span>Lolos</span>
@@ -167,17 +164,44 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
     };
 
     const cardSurface = isDark
-        ? 'border-white/10 bg-[#080707]/88 text-neutral-100'
-        : 'border-stone-300/85 bg-[#f7f5f2]/88 text-stone-900';
+        ? 'border-orange-500/20 bg-[#080707]/88 text-neutral-100 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] [transform:translateZ(0)]'
+        : 'border-stone-300/85 bg-[#f7f5f2]/88 text-stone-900 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] [transform:translateZ(0)]';
 
     const dividerClass = isDark ? 'border-white/8' : 'border-stone-300/75';
 
+    const memberIndexById = useMemo(
+        () => new Map(members.map((m, idx) => [m.id, idx])),
+        [members]
+    );
+
+    const feedbackIndexById = useMemo(
+        () => new Map(feedbacks.map((fb, idx) => [fb.id, idx])),
+        [feedbacks]
+    );
+
     return (
         <section className="space-y-3.5">
+            <style>{`
+                @keyframes studioSectionEnter {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(0, 18px, 0);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                    }
+                }
+            `}</style>
+
             {/* HEADER SPLIT 2 BLOK */}
             <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
                 {/* Blok Kiri: Judul, Switch Direktori / Feedback, Filter & Searchbar */}
                 <div
+                    style={{
+                        animation:
+                            'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards',
+                    }}
                     className={`rounded-[1.65rem] border p-5 lg:col-span-8 ${cardSurface}`}
                 >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -190,11 +214,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                     Member & Aspirasi Studio
                                 </h1>
                                 <p
-                                    className={`mt-0.5 text-xs leading-relaxed ${
-                                        isDark
-                                            ? 'text-neutral-400'
-                                            : 'text-stone-500'
-                                    }`}
+                                    className={`mt-0.5 text-xs leading-relaxed ${isDark
+                                        ? 'text-neutral-400'
+                                        : 'text-stone-500'
+                                        }`}
                                 >
                                     Direktori siswa peminjam, indeks kedisiplinan
                                     alat, serta kotak masukan fasilitas lab.
@@ -204,22 +227,20 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
 
                         {/* Pemindah Mode: Direktori Member vs Kotak Feedback */}
                         <div
-                            className={`inline-flex shrink-0 self-start rounded-xl border p-1 ${
-                                isDark
-                                    ? 'border-white/10 bg-[#050505]/90'
-                                    : 'border-stone-300/80 bg-white/85'
-                            }`}
+                            className={`inline-flex shrink-0 self-start rounded-xl border p-1 ${isDark
+                                ? 'border-white/10 bg-[#050505]/90'
+                                : 'border-stone-300/80 bg-white/85'
+                                }`}
                         >
                             <button
                                 type="button"
                                 onClick={() => setViewMode('directory')}
-                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
-                                    viewMode === 'directory'
-                                        ? 'bg-orange-600 text-white'
-                                        : isDark
-                                          ? 'text-neutral-400 hover:text-neutral-200'
-                                          : 'text-stone-600 hover:text-stone-900'
-                                }`}
+                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${viewMode === 'directory'
+                                    ? 'bg-orange-600 text-white'
+                                    : isDark
+                                        ? 'text-neutral-400 hover:text-neutral-200'
+                                        : 'text-stone-600 hover:text-stone-900'
+                                    }`}
                             >
                                 <Users className="h-3 w-3" />
                                 <span>Siswa ({stats.totalStudents})</span>
@@ -228,13 +249,12 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                             <button
                                 type="button"
                                 onClick={() => setViewMode('feedbacks')}
-                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
-                                    viewMode === 'feedbacks'
-                                        ? 'bg-orange-600 text-white'
-                                        : isDark
-                                          ? 'text-neutral-400 hover:text-neutral-200'
-                                          : 'text-stone-600 hover:text-stone-900'
-                                }`}
+                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${viewMode === 'feedbacks'
+                                    ? 'bg-orange-600 text-white'
+                                    : isDark
+                                        ? 'text-neutral-400 hover:text-neutral-200'
+                                        : 'text-stone-600 hover:text-stone-900'
+                                    }`}
                             >
                                 <MessageSquareText className="h-3 w-3" />
                                 <span>Feedback ({stats.feedbackCount})</span>
@@ -257,13 +277,12 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                             onClick={() =>
                                                 setGradeFilter(tab.id)
                                             }
-                                            className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${
-                                                active
-                                                    ? 'text-orange-500'
-                                                    : isDark
-                                                      ? 'text-neutral-400 hover:text-neutral-200'
-                                                      : 'text-stone-500 hover:text-stone-900'
-                                            }`}
+                                            className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${active
+                                                ? 'text-orange-500'
+                                                : isDark
+                                                    ? 'text-neutral-400 hover:text-neutral-200'
+                                                    : 'text-stone-500 hover:text-stone-900'
+                                                }`}
                                         >
                                             <span>{tab.label}</span>
                                             {active && (
@@ -279,11 +298,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                             <div className="flex items-center gap-2">
                                 <div className="relative w-[215px] max-w-full">
                                     <Search
-                                        className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${
-                                            isDark
-                                                ? 'text-neutral-500'
-                                                : 'text-stone-400'
-                                        }`}
+                                        className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${isDark
+                                            ? 'text-neutral-500'
+                                            : 'text-stone-400'
+                                            }`}
                                     />
                                     <input
                                         type="text"
@@ -296,13 +314,11 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                                 ? 'Cari nama, NIS, atau kelas...'
                                                 : 'Cari pengirim atau isi pesan...'
                                         }
-                                        className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${
-                                            searchQuery ? 'pr-7' : 'pr-3.5'
-                                        } ${
-                                            isDark
+                                        className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${searchQuery ? 'pr-7' : 'pr-3.5'
+                                            } ${isDark
                                                 ? 'border-white/10 bg-[#050505]/90 text-neutral-100 placeholder:text-neutral-500'
                                                 : 'border-stone-300/80 bg-white/90 text-stone-900 placeholder:text-stone-400'
-                                        }`}
+                                            }`}
                                     />
                                     {searchQuery && (
                                         <button
@@ -322,11 +338,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                         onClick={handleReset}
                                         title="Reset filter"
                                         aria-label="Reset filter"
-                                        className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors active:scale-95 ${
-                                            isDark
-                                                ? 'border-orange-500/35 bg-orange-500/10 text-orange-400 hover:border-orange-500/70'
-                                                : 'border-orange-500/40 bg-orange-500/10 text-orange-600 hover:border-orange-500'
-                                        }`}
+                                        className={`relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors active:scale-95 ${isDark
+                                            ? 'border-orange-500/35 bg-orange-500/10 text-orange-400 hover:border-orange-500/70'
+                                            : 'border-orange-500/40 bg-orange-500/10 text-orange-600 hover:border-orange-500'
+                                            }`}
                                     >
                                         <span
                                             aria-hidden="true"
@@ -349,11 +364,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                                 {idx > 0 && (
                                                     <span
                                                         aria-hidden="true"
-                                                        className={`mx-2.5 h-3 w-[1px] ${
-                                                            isDark
-                                                                ? 'bg-white/15'
-                                                                : 'bg-stone-300'
-                                                        }`}
+                                                        className={`mx-2.5 h-3 w-[1px] ${isDark
+                                                            ? 'bg-white/15'
+                                                            : 'bg-stone-300'
+                                                            }`}
                                                     />
                                                 )}
                                                 <button
@@ -361,13 +375,12 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                                     onClick={() =>
                                                         setStatusFilter(st)
                                                     }
-                                                    className={`inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-bold transition-colors ${
-                                                        active
-                                                            ? 'text-orange-500'
-                                                            : isDark
-                                                              ? 'text-neutral-400 hover:text-neutral-200'
-                                                              : 'text-stone-500 hover:text-stone-900'
-                                                    }`}
+                                                    className={`inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-bold transition-colors ${active
+                                                        ? 'text-orange-500'
+                                                        : isDark
+                                                            ? 'text-neutral-400 hover:text-neutral-200'
+                                                            : 'text-stone-500 hover:text-stone-900'
+                                                        }`}
                                                 >
                                                     {st === 'Lolos' && (
                                                         <ShieldCheck className="h-3 w-3 text-emerald-500" />
@@ -391,16 +404,19 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
 
                 {/* Blok Kanan: Indeks Kedisiplinan & Ringkasan Status */}
                 <div
+                    style={{
+                        animation:
+                            'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 65ms backwards',
+                    }}
                     className={`flex flex-col justify-between rounded-[1.65rem] border p-5 lg:col-span-4 ${cardSurface}`}
                 >
                     <div>
                         <div className="flex items-center justify-between">
                             <span
-                                className={`text-[10px] font-bold tracking-wider uppercase ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`text-[10px] font-bold tracking-wider uppercase ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 INDEKS KEDISIPLINAN SISWA
                             </span>
@@ -410,9 +426,8 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                         </div>
 
                         <div
-                            className={`mt-2 h-1.5 w-full overflow-hidden rounded-full ${
-                                isDark ? 'bg-white/10' : 'bg-stone-300/80'
-                            }`}
+                            className={`mt-2 h-1.5 w-full overflow-hidden rounded-full ${isDark ? 'bg-white/10' : 'bg-stone-300/80'
+                                }`}
                         >
                             <div
                                 style={{ width: `${stats.avgDiscipline}%` }}
@@ -422,11 +437,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                     </div>
 
                     <div
-                        className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${
-                            isDark
-                                ? 'divide-white/10 border-white/8'
-                                : 'divide-stone-300/80 border-stone-300/70'
-                        }`}
+                        className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${isDark
+                            ? 'divide-white/10 border-white/8'
+                            : 'divide-stone-300/80 border-stone-300/70'
+                            }`}
                     >
                         <div className="pr-2">
                             <span className="block text-[9.5px] font-bold tracking-wider text-emerald-500 uppercase">
@@ -457,11 +471,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
 
                         <div className="pl-2">
                             <span
-                                className={`block text-[9.5px] font-bold tracking-wider uppercase ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`block text-[9.5px] font-bold tracking-wider uppercase ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 PESAN
                             </span>
@@ -472,28 +485,28 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                     </div>
                 </div>
             </div>
-
             {/* AREA KONTEN 3x3 (Auto-Center <=9 Kartu, Infinite Marquee >9 Kartu) */}
             {loading ? (
                 <div className="flex flex-wrap justify-center gap-3.5">
                     {[1, 2, 3].map((n) => (
                         <div
                             key={n}
+                            style={{
+                                animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${120 + (n - 1) * 55}ms backwards`,
+                            }}
                             className={`w-full animate-pulse rounded-[1.5rem] border p-4 sm:w-[calc(50%-7px)] md:w-[calc(33.333%-10px)] ${cardSurface}`}
                         >
                             <div className="flex gap-3.5">
                                 <div
-                                    className={`h-20 w-16 rounded-2xl ${
-                                        isDark ? 'bg-white/8' : 'bg-stone-200'
-                                    }`}
+                                    className={`h-20 w-16 rounded-2xl ${isDark ? 'bg-white/8' : 'bg-stone-200'
+                                        }`}
                                 />
                                 <div className="flex-1 space-y-2">
                                     <div
-                                        className={`h-4 w-32 rounded ${
-                                            isDark
-                                                ? 'bg-white/10'
-                                                : 'bg-stone-200'
-                                        }`}
+                                        className={`h-4 w-32 rounded ${isDark
+                                            ? 'bg-white/10'
+                                            : 'bg-stone-200'
+                                            }`}
                                     />
                                     <div className="h-3 w-24 rounded bg-orange-500/15" />
                                 </div>
@@ -511,6 +524,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                     getItemKey={(fb) => fb.id}
                     emptyState={
                         <div
+                            style={{
+                                animation:
+                                    'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards',
+                            }}
                             className={`flex flex-col items-center justify-center rounded-[1.65rem] border px-5 py-10 text-center ${cardSurface}`}
                         >
                             <MessageSquareText className="h-7 w-7 text-orange-500/75" />
@@ -518,11 +535,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                 Belum ada masukan siswa
                             </p>
                             <p
-                                className={`mt-1 max-w-xs text-xs ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`mt-1 max-w-xs text-xs ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 Aspirasi, laporan kendala kamera, atau saran
                                 dari siswa akan muncul di sini.
@@ -531,9 +547,14 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                     }
                     renderItem={(fb, renderKey, consumeWasDragged) => {
                         const isConfirming = confirmDeleteFbId === fb.id;
+                        const fbIdx = feedbackIndexById.get(fb.id) ?? 0;
+                        const entranceDelayMs = 120 + Math.min(fbIdx, 11) * 55;
                         return (
                             <article
                                 key={renderKey}
+                                style={{
+                                    animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${entranceDelayMs}ms backwards`,
+                                }}
                                 className={`flex h-full flex-col justify-between rounded-[1.5rem] border p-4 ${cardSurface}`}
                             >
                                 <div>
@@ -565,11 +586,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                                     {fb.senderName}
                                                 </h2>
                                                 <p
-                                                    className={`truncate font-['Space_Grotesk',sans-serif] text-[10.5px] font-semibold ${
-                                                        isDark
-                                                            ? 'text-neutral-400'
-                                                            : 'text-stone-500'
-                                                    }`}
+                                                    className={`truncate font-['Space_Grotesk',sans-serif] text-[10.5px] font-semibold ${isDark
+                                                        ? 'text-neutral-400'
+                                                        : 'text-stone-500'
+                                                        }`}
                                                 >
                                                     {fb.senderClass} • #
                                                     {fb.senderNis}
@@ -578,11 +598,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                         </div>
 
                                         <span
-                                            className={`shrink-0 font-['Space_Grotesk',sans-serif] text-[10px] font-bold ${
-                                                isDark
-                                                    ? 'text-neutral-400'
-                                                    : 'text-stone-500'
-                                            }`}
+                                            className={`shrink-0 font-['Space_Grotesk',sans-serif] text-[10px] font-bold ${isDark
+                                                ? 'text-neutral-400'
+                                                : 'text-stone-500'
+                                                }`}
                                         >
                                             {fb.createdAtLabel}
                                         </span>
@@ -606,13 +625,12 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                                 consumeWasDragged
                                             )
                                         }
-                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                                            isConfirming
-                                                ? 'border-rose-500 bg-rose-600 text-white'
-                                                : isDark
-                                                  ? 'border-white/12 text-neutral-300 hover:border-rose-500/50 hover:text-rose-400'
-                                                  : 'border-stone-300 text-stone-700 hover:border-rose-400 hover:text-rose-600'
-                                        }`}
+                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition-colors ${isConfirming
+                                            ? 'border-rose-500 bg-rose-600 text-white'
+                                            : isDark
+                                                ? 'border-white/12 text-neutral-300 hover:border-rose-500/50 hover:text-rose-400'
+                                                : 'border-stone-300 text-stone-700 hover:border-rose-400 hover:text-rose-600'
+                                            }`}
                                     >
                                         {isConfirming ? (
                                             <>
@@ -641,6 +659,10 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                     getItemKey={(m) => m.id}
                     emptyState={
                         <div
+                            style={{
+                                animation:
+                                    'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards',
+                            }}
                             className={`flex flex-col items-center justify-center rounded-[1.65rem] border px-5 py-10 text-center ${cardSurface}`}
                         >
                             <Users className="h-7 w-7 text-orange-500/75" />
@@ -648,193 +670,192 @@ export default function AdminCrewSection({ isDark }: AdminCrewSectionProps) {
                                 Data siswa tidak ditemukan
                             </p>
                             <p
-                                className={`mt-1 max-w-xs text-xs ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`mt-1 max-w-xs text-xs ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 Tidak ada siswa yang sesuai dengan filter kelas
                                 atau kata kunci pencarian.
                             </p>
                         </div>
                     }
-                    renderItem={(member, renderKey, consumeWasDragged) => (
-                        <article
-                            key={renderKey}
-                            onClick={(e) =>
-                                handleOpenDetail(member, e, consumeWasDragged)
-                            }
-                            className={`flex h-full cursor-pointer gap-3.5 rounded-[1.55rem] border p-4 transition-colors ${
-                                isDark
-                                    ? 'border-white/10 bg-[#080707]/88 hover:border-orange-500/45'
-                                    : 'border-stone-300/85 bg-[#f7f5f2]/88 hover:border-orange-500/65'
-                            }`}
-                        >
-                            {/* SISI KIRI: Bingkai Foto Vertikal + Nomor Seri NIS */}
-                            <div className="flex w-[68px] shrink-0 flex-col items-center">
-                                <div className="relative flex h-[84px] w-full items-center justify-center overflow-hidden rounded-2xl border border-orange-500/30 bg-orange-500/12 font-['Plus_Jakarta_Sans',sans-serif] text-xl font-extrabold text-orange-500 uppercase">
-                                    <span>{member.fullName.charAt(0)}</span>
-                                    {member.photoUrl && (
-                                        <img
-                                            src={member.photoUrl}
-                                            alt={member.fullName}
-                                            referrerPolicy="no-referrer"
-                                            loading="lazy"
-                                            className="absolute inset-0 h-full w-full object-cover"
-                                            onError={(e) => {
-                                                (
-                                                    e.currentTarget as HTMLImageElement
-                                                ).style.display = 'none';
-                                            }}
-                                        />
-                                    )}
-                                </div>
+                    renderItem={(member, renderKey, consumeWasDragged) => {
+                        const memberIdx = memberIndexById.get(member.id) ?? 0;
+                        const entranceDelayMs =
+                            120 + Math.min(memberIdx, 11) * 55;
+                        return (
+                            <article
+                                key={renderKey}
+                                onClick={(e) =>
+                                    handleOpenDetail(member, e, consumeWasDragged)
+                                }
+                                style={{
+                                    animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${entranceDelayMs}ms backwards`,
+                                }}
+                                className={`flex h-full cursor-pointer gap-3.5 rounded-[1.55rem] border p-4 transition-colors [transform:translateZ(0)] ${isDark
+                                    ? 'border-orange-500/20 bg-[#080707]/88 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
+                                    : 'border-stone-300/85 bg-[#f7f5f2]/88 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/65'
+                                    }`}
+                            >
+                                {/* SISI KIRI: Bingkai Foto Vertikal + Nomor Seri NIS */}
+                                <div className="flex w-[68px] shrink-0 flex-col items-center">
+                                    <div className="relative flex h-[84px] w-full items-center justify-center overflow-hidden rounded-2xl border border-orange-500/30 bg-orange-500/12 font-['Plus_Jakarta_Sans',sans-serif] text-xl font-extrabold text-orange-500 uppercase">
+                                        <span>{member.fullName.charAt(0)}</span>
+                                        {member.photoUrl && (
+                                            <img
+                                                src={member.photoUrl}
+                                                alt={member.fullName}
+                                                referrerPolicy="no-referrer"
+                                                loading="lazy"
+                                                className="absolute inset-0 h-full w-full object-cover"
+                                                onError={(e) => {
+                                                    (
+                                                        e.currentTarget as HTMLImageElement
+                                                    ).style.display = 'none';
+                                                }}
+                                            />
+                                        )}
+                                    </div>
 
-                                <span
-                                    className={`mt-1.5 w-full truncate text-center font-['Space_Grotesk',sans-serif] text-[10px] font-bold tracking-wider uppercase ${
-                                        isDark
+                                    <span
+                                        className={`mt-1.5 w-full truncate text-center font-['Space_Grotesk',sans-serif] text-[10px] font-bold tracking-wider uppercase ${isDark
                                             ? 'text-neutral-400'
                                             : 'text-stone-500'
-                                    }`}
-                                >
-                                    #{member.nis}
-                                </span>
-                            </div>
-
-                            {/* SISI KANAN: Identitas, Statistik Disiplin & Kontrol */}
-                            <div className="flex min-w-0 flex-1 flex-col justify-between">
-                                <div>
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div className="min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <h2 className="truncate font-['Plus_Jakarta_Sans',sans-serif] text-xs font-extrabold tracking-tight sm:text-sm">
-                                                    {member.fullName}
-                                                </h2>
-                                                {member.adminNote && (
-                                                    <FileText
-                                                        className="h-3 w-3 shrink-0 text-orange-500"
-                                                        aria-label="Memiliki catatan admin"
-                                                    />
-                                                )}
-                                            </div>
-                                            <p
-                                                className={`truncate text-[11px] font-semibold ${
-                                                    isDark
-                                                        ? 'text-neutral-400'
-                                                        : 'text-stone-500'
-                                                }`}
-                                            >
-                                                {member.kelas}
-                                            </p>
-                                        </div>
-
-                                        <div className="shrink-0">
-                                            <ClearanceStatusText
-                                                status={member.clearanceStatus}
-                                                isDark={isDark}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Baris Tengah: Total Pinjam vs Skor Disiplin */}
-                                    <div
-                                        className={`mt-2.5 grid grid-cols-2 divide-x border-t pt-2 ${
-                                            isDark
-                                                ? 'divide-white/10 border-white/8'
-                                                : 'divide-stone-300/80 border-stone-300/70'
-                                        }`}
-                                    >
-                                        <div className="pr-2">
-                                            <span
-                                                className={`block text-[9.5px] font-bold uppercase ${
-                                                    isDark
-                                                        ? 'text-neutral-400'
-                                                        : 'text-stone-500'
-                                                }`}
-                                            >
-                                                PINJAM
-                                            </span>
-                                            <span className="font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums">
-                                                {member.totalBorrows}x
-                                            </span>
-                                        </div>
-
-                                        <div className="pl-2.5">
-                                            <span
-                                                className={`block text-[9.5px] font-bold uppercase ${
-                                                    isDark
-                                                        ? 'text-neutral-400'
-                                                        : 'text-stone-500'
-                                                }`}
-                                            >
-                                                DISIPLIN
-                                            </span>
-                                            <span className="font-['Space_Grotesk',sans-serif] text-xs font-extrabold text-emerald-500 tabular-nums">
-                                                {member.disciplineScore}%
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {member.activeGears.length > 0 && (
-                                        <p
-                                            className={`mt-1.5 truncate text-[10.5px] font-semibold ${
-                                                member.hasOverdueGear
-                                                    ? 'text-rose-400'
-                                                    : isDark
-                                                      ? 'text-amber-300/90'
-                                                      : 'text-orange-700'
                                             }`}
-                                        >
-                                            Unit: [
-                                            {member.activeGears[0].gearCode}]{' '}
-                                            {member.activeGears[0].gearName}
-                                        </p>
-                                    )}
+                                    >
+                                        #{member.nis}
+                                    </span>
                                 </div>
 
-                                {/* Baris Bawah: Toggle Hold Cepat & Detail */}
-                                <div
-                                    className={`mt-2.5 flex items-center justify-between border-t pt-2 ${dividerClass}`}
-                                >
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            if (consumeWasDragged()) return;
-                                            toggleManualHold(member.id);
-                                        }}
-                                        className={`inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[10.5px] font-bold transition-colors ${
-                                            member.isManualHold
+                                {/* SISI KANAN: Identitas, Statistik Disiplin & Kontrol */}
+                                <div className="flex min-w-0 flex-1 flex-col justify-between">
+                                    <div>
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-1.5">
+                                                    <h2 className="truncate font-['Plus_Jakarta_Sans',sans-serif] text-xs font-extrabold tracking-tight sm:text-sm">
+                                                        {member.fullName}
+                                                    </h2>
+                                                    {member.adminNote && (
+                                                        <FileText
+                                                            className="h-3 w-3 shrink-0 text-orange-500"
+                                                            aria-label="Memiliki catatan admin"
+                                                        />
+                                                    )}
+                                                </div>
+                                                <p
+                                                    className={`truncate text-[11px] font-semibold ${isDark
+                                                        ? 'text-neutral-400'
+                                                        : 'text-stone-500'
+                                                        }`}
+                                                >
+                                                    {member.kelas}
+                                                </p>
+                                            </div>
+
+                                            <div className="shrink-0">
+                                                <ClearanceStatusText
+                                                    status={member.clearanceStatus}
+                                                    isDark={isDark}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Baris Tengah: Total Pinjam vs Skor Disiplin */}
+                                        <div
+                                            className={`mt-2.5 grid grid-cols-2 divide-x border-t pt-2 ${isDark
+                                                ? 'divide-white/10 border-white/8'
+                                                : 'divide-stone-300/80 border-stone-300/70'
+                                                }`}
+                                        >
+                                            <div className="pr-2">
+                                                <span
+                                                    className={`block text-[9.5px] font-bold uppercase ${isDark
+                                                        ? 'text-neutral-400'
+                                                        : 'text-stone-500'
+                                                        }`}
+                                                >
+                                                    PINJAM
+                                                </span>
+                                                <span className="font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums">
+                                                    {member.totalBorrows}x
+                                                </span>
+                                            </div>
+
+                                            <div className="pl-2.5">
+                                                <span
+                                                    className={`block text-[9.5px] font-bold uppercase ${isDark
+                                                        ? 'text-neutral-400'
+                                                        : 'text-stone-500'
+                                                        }`}
+                                                >
+                                                    DISIPLIN
+                                                </span>
+                                                <span className="font-['Space_Grotesk',sans-serif] text-xs font-extrabold text-emerald-500 tabular-nums">
+                                                    {member.disciplineScore}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {member.activeGears.length > 0 && (
+                                            <p
+                                                className={`mt-1.5 truncate text-[10.5px] font-semibold ${member.hasOverdueGear
+                                                    ? 'text-rose-400'
+                                                    : isDark
+                                                        ? 'text-amber-300/90'
+                                                        : 'text-orange-700'
+                                                    }`}
+                                            >
+                                                Unit: [
+                                                {member.activeGears[0].gearCode}]{' '}
+                                                {member.activeGears[0].gearName}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Baris Bawah: Toggle Hold Cepat & Detail */}
+                                    <div
+                                        className={`mt-2.5 flex items-center justify-between border-t pt-2 ${dividerClass}`}
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (consumeWasDragged()) return;
+                                                toggleManualHold(member.id);
+                                            }}
+                                            className={`inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[10.5px] font-bold transition-colors ${member.isManualHold
                                                 ? isDark
                                                     ? 'border-emerald-500/40 text-emerald-400 hover:border-emerald-400'
                                                     : 'border-emerald-500/60 text-emerald-700'
                                                 : isDark
-                                                  ? 'border-white/12 text-neutral-300 hover:border-rose-500/45 hover:text-rose-400'
-                                                  : 'border-stone-300 text-stone-700 hover:border-rose-400 hover:text-rose-600'
-                                        }`}
-                                    >
-                                        {member.isManualHold ? (
-                                            <>
-                                                <Unlock className="h-3 w-3" />
-                                                <span>Lepas Hold</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Lock className="h-3 w-3" />
-                                                <span>Set Hold</span>
-                                            </>
-                                        )}
-                                    </button>
+                                                    ? 'border-white/12 text-neutral-300 hover:border-rose-500/45 hover:text-rose-400'
+                                                    : 'border-stone-300 text-stone-700 hover:border-rose-400 hover:text-rose-600'
+                                                }`}
+                                        >
+                                            {member.isManualHold ? (
+                                                <>
+                                                    <Unlock className="h-3 w-3" />
+                                                    <span>Lepas Hold</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Lock className="h-3 w-3" />
+                                                    <span>Set Hold</span>
+                                                </>
+                                            )}
+                                        </button>
 
-                                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-orange-500">
-                                        <span>Detail</span>
-                                        <ArrowUpRight className="h-3 w-3" />
-                                    </span>
+                                        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-orange-500">
+                                            <span>Detail</span>
+                                            <ArrowUpRight className="h-3 w-3" />
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
-                        </article>
-                    )}
+                            </article>
+                        );
+                    }}
                 />
             )}
 

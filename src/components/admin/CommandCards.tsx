@@ -188,38 +188,33 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                                 card.onClick();
                             }
                         }}
-                        className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.85rem] border p-4 transition-all duration-300 hover:-translate-y-0.5 sm:p-5 ${
-                            card.onClick ? 'cursor-pointer' : ''
-                        } ${
-                            isDark
-                                ? 'border-white/12 hover:border-orange-500/40'
-                                : 'border-stone-900/12 hover:border-orange-500/45'
-                        }`}
+                        className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.85rem] border p-4 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 [transform:translateZ(0)] sm:p-5 ${card.onClick ? 'cursor-pointer' : ''
+                            } ${isDark
+                                ? 'border-orange-500/20 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
+                                : 'border-stone-300/85 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/50'
+                            }`}
                     >
-                        {/* PERMUKAAN MATTE SEMI-TRANSPARAN (0% BLUR, 60FPS GPU) */}
+                        {/* PERMUKAAN HITAM PEKAT MATTE (0% BLUR, 60FPS GPU) */}
                         <div
                             aria-hidden="true"
-                            className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${
-                                isDark
-                                    ? 'bg-[#141211]/86 ring-1 ring-inset ring-white/10'
+                            className={`pointer-events-none absolute inset-0 rounded-[1.85rem] transition-colors duration-300 ${isDark
+                                    ? 'bg-[#080707]/88 ring-1 ring-inset ring-orange-500/10'
                                     : 'bg-[#f7f5f2]/88 ring-1 ring-inset ring-white/80'
-                            }`}
+                                }`}
                         />
 
                         {/* 1. HEADER: Judul, Subjudul & Wadah Ikon */}
                         <div className="relative z-10 flex items-start justify-between gap-2">
                             <div className="flex min-w-0 flex-col">
                                 <h3
-                                    className={`font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-bold tracking-tight sm:text-sm ${
-                                        isDark ? 'text-neutral-100' : 'text-[#1c1917]'
-                                    }`}
+                                    className={`font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-bold tracking-tight sm:text-sm ${isDark ? 'text-neutral-100' : 'text-[#1c1917]'
+                                        }`}
                                 >
                                     {card.title}
                                 </h3>
                                 <p
-                                    className={`mt-0.5 truncate text-[10px] font-medium sm:text-[11px] ${
-                                        isDark ? 'text-neutral-400' : 'text-stone-600'
-                                    }`}
+                                    className={`mt-0.5 truncate text-[10px] font-medium sm:text-[11px] ${isDark ? 'text-neutral-400' : 'text-stone-600'
+                                        }`}
                                 >
                                     {isLoading ? 'Sinkronisasi...' : card.subtitle}
                                 </p>
@@ -236,25 +231,22 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                         <div className="relative z-10 mt-4 flex items-baseline justify-between gap-2">
                             <div className="flex items-baseline gap-1.5">
                                 <span
-                                    className={`font-['Space_Grotesk',sans-serif] text-3xl font-bold leading-none tracking-tight tabular-nums sm:text-[34px] ${
-                                        isDark ? 'text-white' : 'text-[#1c1917]'
-                                    }`}
+                                    className={`font-['Space_Grotesk',sans-serif] text-3xl font-bold leading-none tracking-tight tabular-nums sm:text-[34px] ${isDark ? 'text-white' : 'text-[#1c1917]'
+                                        }`}
                                 >
                                     {isLoading ? '--' : String(card.value).padStart(2, '0')}
                                 </span>
                                 <span
-                                    className={`font-['Plus_Jakarta_Sans',sans-serif] text-[10px] font-bold uppercase tracking-wider sm:text-[11px] ${
-                                        isDark ? 'text-neutral-400' : 'text-stone-500'
-                                    }`}
+                                    className={`font-['Plus_Jakarta_Sans',sans-serif] text-[10px] font-bold uppercase tracking-wider sm:text-[11px] ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                        }`}
                                 >
                                     {card.unitLabel}
                                 </span>
                             </div>
 
                             <span
-                                className={`font-['Space_Grotesk',sans-serif] text-xs font-semibold tracking-tight tabular-nums ${
-                                    isDark ? 'text-neutral-400' : 'text-stone-500'
-                                }`}
+                                className={`font-['Space_Grotesk',sans-serif] text-xs font-semibold tracking-tight tabular-nums ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                    }`}
                             >
                                 {isLoading ? '--/--' : card.rightFraction}
                             </span>
@@ -267,9 +259,8 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                                     {isLoading ? 'Menghitung...' : card.barLabel}
                                 </span>
                                 <span
-                                    className={`font-['Space_Grotesk',sans-serif] font-bold tabular-nums ${
-                                        isDark ? 'text-neutral-300' : 'text-stone-800'
-                                    }`}
+                                    className={`font-['Space_Grotesk',sans-serif] font-bold tabular-nums ${isDark ? 'text-neutral-300' : 'text-stone-800'
+                                        }`}
                                 >
                                     {isLoading ? '0%' : `${card.ratio}%`}
                                 </span>
@@ -278,11 +269,10 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                             {/* Grooved Track dengan Diagonal Hatch */}
                             <div
                                 style={{ backgroundImage: hatchPattern }}
-                                className={`relative h-2 w-full overflow-hidden rounded-full p-[1.5px] shadow-inner ${
-                                    isDark
+                                className={`relative h-2 w-full overflow-hidden rounded-full p-[1.5px] shadow-inner ${isDark
                                         ? 'bg-neutral-950/45 ring-1 ring-white/10'
                                         : 'bg-stone-900/[0.06] ring-1 ring-stone-900/10'
-                                }`}
+                                    }`}
                             >
                                 <motion.div
                                     initial={{ width: 0 }}
@@ -308,15 +298,14 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
                                     return (
                                         <span
                                             key={tick}
-                                            className={`w-[1px] rounded-full ${
-                                                isMajor
+                                            className={`w-[1px] rounded-full ${isMajor
                                                     ? isDark
                                                         ? 'h-1.5 bg-neutral-600'
                                                         : 'h-1.5 bg-stone-500/80'
                                                     : isDark
                                                         ? 'h-1 bg-neutral-800'
                                                         : 'h-1 bg-stone-400/70'
-                                            }`}
+                                                }`}
                                         />
                                     );
                                 })}
@@ -325,19 +314,16 @@ export default function CommandCards({ isDark, onNavigateTab }: CommandCardsProp
 
                         {/* 4. FOOTER STRIP: MICRO-ICON + TEKS POLOS */}
                         <div
-                            className={`relative z-10 mt-3 flex items-center gap-2 border-t pt-2.5 ${
-                                isDark ? 'border-white/10' : 'border-stone-900/10'
-                            }`}
+                            className={`relative z-10 mt-3 flex items-center gap-2 border-t pt-2.5 ${isDark ? 'border-white/10' : 'border-stone-900/10'
+                                }`}
                         >
                             <FooterIcon
-                                className={`h-3.5 w-3.5 shrink-0 ${card.accent.footerIconColor} ${
-                                    card.pulse ? 'animate-pulse' : ''
-                                }`}
+                                className={`h-3.5 w-3.5 shrink-0 ${card.accent.footerIconColor} ${card.pulse ? 'animate-pulse' : ''
+                                    }`}
                             />
                             <span
-                                className={`truncate text-[11px] font-medium ${
-                                    isDark ? 'text-neutral-300' : 'text-stone-700'
-                                }`}
+                                className={`truncate text-[11px] font-medium ${isDark ? 'text-neutral-300' : 'text-stone-700'
+                                    }`}
                             >
                                 {isLoading ? 'Memuat status...' : card.badge}
                             </span>

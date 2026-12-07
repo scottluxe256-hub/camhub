@@ -5,14 +5,14 @@ export type AdminTheme = 'light' | 'dark';
 const ADMIN_THEME_CACHE_KEY = 'camhub_admin_theme_v1';
 
 function readThemeCache(): AdminTheme {
-    if (typeof window === 'undefined') return 'light';
+    if (typeof window === 'undefined') return 'dark';
     try {
         const saved = localStorage.getItem(ADMIN_THEME_CACHE_KEY);
         if (saved === 'dark' || saved === 'light') return saved;
     } catch {
         // Abaikan jika storage diblokir
     }
-    return 'light';
+    return 'dark';
 }
 
 export function useAdminTheme() {
@@ -21,6 +21,7 @@ export function useAdminTheme() {
     useEffect(() => {
         try {
             localStorage.setItem(ADMIN_THEME_CACHE_KEY, theme);
+            window.dispatchEvent(new Event('camhub:theme-sync'));
         } catch {
             // Abaikan jika storage penuh / private mode
         }

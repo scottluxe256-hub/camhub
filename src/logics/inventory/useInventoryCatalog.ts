@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { CustomSwal, Toast } from '../../lib/CustomSwal';
 import { uploadToCloudinary } from '../../utils/cloudinary';
@@ -84,29 +84,77 @@ export function useInventoryCatalog() {
         }
     }, []);
 
-    useEffect(() => {
-        fetchInventoryData();
+    const syncTimerRef = useRef<number | null>(null);
 
-        const channel = supabase
-            .channel(`admin_inventory_live_${Date.now()}`)
-            .on(
-                'postgres_changes',
-                { event: '*', schema: 'public', table: 'cameras' },
-                () => {
-                    fetchInventoryData();
-                }
-            )
-            .on(
-                'postgres_changes',
-                { event: '*', schema: 'public', table: 'borrow_requests' },
-                () => {
-                    fetchInventoryData();
-                }
-            )
-            .subscribe();
+    useEffect(() => {
+        let isMounted = true;
+        let activeChannel: ReturnType<typeof supabase.channel> | null = null;
+        let reconnectTimer: number | null = null;
+
+        void fetchInventoryData();
+
+        const scheduleSync = () => {
+            if (syncTimerRef.current) {
+                window.clearTimeout(syncTimerRef.current);
+            }
+            syncTimerRef.current = window.setTimeout(() => {
+                if (isMounted) void fetchInventoryData();
+            }, 200);
+        };
+
+        const subscribeRealtime = () => {
+            if (!isMounted) return;
+            if (activeChannel) {
+                void supabase.removeChannel(activeChannel);
+                activeChannel = null;
+            }
+
+            const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            activeChannel = supabase
+                .channel(`admin_inventory_live_${suffix}`)
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'cameras' },
+                    scheduleSync
+                )
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'borrow_requests' },
+                    scheduleSync
+                )
+                .subscribe((status) => {
+                    if (!isMounted) return;
+                    if (
+                        status === 'CHANNEL_ERROR' ||
+                        status === 'TIMED_OUT' ||
+                        status === 'CLOSED'
+                    ) {
+                        if (reconnectTimer) window.clearTimeout(reconnectTimer);
+                        reconnectTimer = window.setTimeout(() => {
+                            subscribeRealtime();
+                            void fetchInventoryData();
+                        }, 2000);
+                    }
+                });
+        };
+
+        subscribeRealtime();
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible' && isMounted) {
+                void fetchInventoryData();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
-            supabase.removeChannel(channel);
+            isMounted = false;
+            if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+            if (reconnectTimer) window.clearTimeout(reconnectTimer);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            if (activeChannel) {
+                void supabase.removeChannel(activeChannel);
+            }
         };
     }, [fetchInventoryData]);
 

@@ -133,7 +133,15 @@ export function useStudioSchedule() {
 
         subscribeRealtime();
 
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible' && isMounted) {
+                void fetchSchedule();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
         return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
             isMounted = false;
             if (reconnectTimer) window.clearTimeout(reconnectTimer);
             if (activeChannel) void supabase.removeChannel(activeChannel);

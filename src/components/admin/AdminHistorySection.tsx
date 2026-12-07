@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import {
     ArrowRight,
     FileDown,
@@ -66,11 +66,10 @@ function RasterResetIconButton({
             onClick={onClick}
             title={title}
             aria-label={title}
-            className={`relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border transition-colors active:scale-95 ${
-                isDark
-                    ? 'border-orange-500/35 bg-orange-500/10 text-orange-400 hover:border-orange-500/70 hover:text-orange-300'
-                    : 'border-orange-500/40 bg-orange-500/10 text-orange-600 hover:border-orange-500 hover:text-orange-700'
-            }`}
+            className={`relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border transition-colors active:scale-95 ${isDark
+                ? 'border-orange-500/35 bg-orange-500/10 text-orange-400 hover:border-orange-500/70 hover:text-orange-300'
+                : 'border-orange-500/40 bg-orange-500/10 text-orange-600 hover:border-orange-500 hover:text-orange-700'
+                }`}
         >
             {/* Sapuan raster sempit terkurung di dalam ikon */}
             <span
@@ -93,11 +92,11 @@ export default function AdminHistorySection({
             : { total: 0, onTime: 0, late: 0, cancelled: 0 };
     const loading = Boolean(historyState?.loading);
     const periodFilter = historyState?.periodFilter ?? 'Semua';
-    const setPeriodFilter = historyState?.setPeriodFilter ?? (() => {});
+    const setPeriodFilter = historyState?.setPeriodFilter ?? (() => { });
     const statusFilter = historyState?.statusFilter ?? 'Semua';
-    const setStatusFilter = historyState?.setStatusFilter ?? (() => {});
+    const setStatusFilter = historyState?.setStatusFilter ?? (() => { });
     const searchQuery = historyState?.searchQuery ?? '';
-    const setSearchQuery = historyState?.setSearchQuery ?? (() => {});
+    const setSearchQuery = historyState?.setSearchQuery ?? (() => { });
     const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
 
     const [selectedEntry, setSelectedEntry] = useState<HistoryLogEntry | null>(
@@ -131,16 +130,38 @@ export default function AdminHistorySection({
 
     const matteGrain = isDark ? MATTE_GRAIN_DARK : MATTE_GRAIN_LIGHT;
 
-    // Matte hitam pekat 88% opacity tanpa blur sama sekali
+    // Matte hitam pekat 88% opacity + tipis orange rim GPU
     const cardSurface = isDark
-        ? 'border-white/10 bg-[#080707]/88 text-neutral-100'
-        : 'border-stone-300/85 bg-[#f7f5f2]/88 text-stone-900';
+        ? 'border-orange-500/20 bg-[#080707]/88 text-neutral-100 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] [transform:translateZ(0)]'
+        : 'border-stone-300/85 bg-[#f7f5f2]/88 text-stone-900 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] [transform:translateZ(0)]';
+
+    const logIndexById = useMemo(
+        () => new Map(logs.map((item, idx) => [item.id, idx])),
+        [logs]
+    );
 
     return (
         <section className="space-y-3.5">
+            <style>{`
+                @keyframes studioSectionEnter {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(0, 18px, 0);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                    }
+                }
+            `}</style>
+
             {/* Kartu Gabungan: Header, Statistik Audit & Kontrol Filter */}
             <div
-                style={{ backgroundImage: matteGrain }}
+                style={{
+                    backgroundImage: matteGrain,
+                    animation:
+                        'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards',
+                }}
                 className={`rounded-[1.65rem] border p-5 ${cardSurface}`}
             >
                 {/* Baris Judul & Tombol Export PDF */}
@@ -154,11 +175,10 @@ export default function AdminHistorySection({
                                 Riwayat & Audit Peminjaman
                             </h1>
                             <p
-                                className={`mt-0.5 text-xs leading-relaxed ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`mt-0.5 text-xs leading-relaxed ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 Arsip pengembalian perangkat, ketepatan waktu
                                 kru, dan rekap laporan lab studio.
@@ -178,17 +198,15 @@ export default function AdminHistorySection({
 
                 {/* Baris Statistik 4 Kolom dengan Garis Batas Tipis */}
                 <div
-                    className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${
-                        isDark
-                            ? 'divide-white/10 border-white/8'
-                            : 'divide-stone-300/80 border-stone-300/70'
-                    }`}
+                    className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${isDark
+                        ? 'divide-white/10 border-white/8'
+                        : 'divide-stone-300/80 border-stone-300/70'
+                        }`}
                 >
                     <div className="pr-2">
                         <span
-                            className={`block text-[10px] font-bold tracking-wider uppercase ${
-                                isDark ? 'text-neutral-400' : 'text-stone-500'
-                            }`}
+                            className={`block text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                }`}
                         >
                             TOTAL LOG
                         </span>
@@ -225,9 +243,8 @@ export default function AdminHistorySection({
 
                     <div className="pl-2.5">
                         <span
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase ${
-                                isDark ? 'text-neutral-400' : 'text-stone-500'
-                            }`}
+                            className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                }`}
                         >
                             <HistoryAuditMicroIcon
                                 status="Dibatalkan"
@@ -243,15 +260,13 @@ export default function AdminHistorySection({
 
                 {/* Pembatas Garis Tipis menuju Area Filter */}
                 <div
-                    className={`mt-4 border-t pt-3.5 ${
-                        isDark ? 'border-white/8' : 'border-stone-300/70'
-                    }`}
+                    className={`mt-4 border-t pt-3.5 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                        }`}
                 >
                     {/* Tab Periode */}
                     <div
-                        className={`custom-scrollbar flex items-center gap-4 overflow-x-auto border-b pb-2.5 ${
-                            isDark ? 'border-white/8' : 'border-stone-300/70'
-                        }`}
+                        className={`custom-scrollbar flex items-center gap-4 overflow-x-auto border-b pb-2.5 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                            }`}
                     >
                         {PERIOD_TABS.map((tab) => {
                             const active = periodFilter === tab;
@@ -262,13 +277,12 @@ export default function AdminHistorySection({
                                     key={tab}
                                     type="button"
                                     onClick={() => setPeriodFilter(tab)}
-                                    className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${
-                                        active
-                                            ? 'text-orange-500'
-                                            : isDark
-                                              ? 'text-neutral-400 hover:text-neutral-200'
-                                              : 'text-stone-500 hover:text-stone-900'
-                                    }`}
+                                    className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${active
+                                        ? 'text-orange-500'
+                                        : isDark
+                                            ? 'text-neutral-400 hover:text-neutral-200'
+                                            : 'text-stone-500 hover:text-stone-900'
+                                        }`}
                                 >
                                     <span>{label}</span>
                                     {active && (
@@ -283,24 +297,21 @@ export default function AdminHistorySection({
                     <div className="mt-3 flex items-center gap-2">
                         <div className="relative w-[215px] max-w-full">
                             <Search
-                                className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${
-                                    isDark
-                                        ? 'text-neutral-500'
-                                        : 'text-stone-400'
-                                }`}
+                                className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${isDark
+                                    ? 'text-neutral-500'
+                                    : 'text-stone-400'
+                                    }`}
                             />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Cari nama, kelas, atau kode..."
-                                className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${
-                                    searchQuery ? 'pr-7' : 'pr-3.5'
-                                } ${
-                                    isDark
+                                className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${searchQuery ? 'pr-7' : 'pr-3.5'
+                                    } ${isDark
                                         ? 'border-white/10 bg-[#050505]/90 text-neutral-100 placeholder:text-neutral-500'
                                         : 'border-stone-300/80 bg-white/90 text-stone-900 placeholder:text-stone-400'
-                                }`}
+                                    }`}
                             />
                             {searchQuery && (
                                 <button
@@ -334,23 +345,21 @@ export default function AdminHistorySection({
                                     {idx > 0 && (
                                         <span
                                             aria-hidden="true"
-                                            className={`mx-2.5 h-3 w-[1px] ${
-                                                isDark
-                                                    ? 'bg-white/15'
-                                                    : 'bg-stone-300'
-                                            }`}
+                                            className={`mx-2.5 h-3 w-[1px] ${isDark
+                                                ? 'bg-white/15'
+                                                : 'bg-stone-300'
+                                                }`}
                                         />
                                     )}
                                     <button
                                         type="button"
                                         onClick={() => setStatusFilter(st)}
-                                        className={`inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-bold transition-colors ${
-                                            active
-                                                ? 'text-orange-500'
-                                                : isDark
-                                                  ? 'text-neutral-400 hover:text-neutral-200'
-                                                  : 'text-stone-500 hover:text-stone-900'
-                                        }`}
+                                        className={`inline-flex cursor-pointer items-center gap-1.5 py-1 text-xs font-bold transition-colors ${active
+                                            ? 'text-orange-500'
+                                            : isDark
+                                                ? 'text-neutral-400 hover:text-neutral-200'
+                                                : 'text-stone-500 hover:text-stone-900'
+                                            }`}
                                     >
                                         {st !== 'Semua' && (
                                             <HistoryAuditMicroIcon
@@ -373,23 +382,24 @@ export default function AdminHistorySection({
                     {[1, 2, 3].map((n) => (
                         <div
                             key={n}
-                            style={{ backgroundImage: matteGrain }}
+                            style={{
+                                backgroundImage: matteGrain,
+                                animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${90 + (n - 1) * 55}ms backwards`,
+                            }}
                             className={`w-full max-w-[400px] animate-pulse rounded-[1.45rem] border p-3.5 sm:w-[calc(50%-7px)] md:w-[calc(33.333%-10px)] ${cardSurface}`}
                         >
                             <div className="flex items-center gap-3">
                                 <div
-                                    className={`h-11 w-11 shrink-0 rounded-xl ${
-                                        isDark ? 'bg-white/6' : 'bg-stone-200/80'
-                                    }`}
+                                    className={`h-11 w-11 shrink-0 rounded-xl ${isDark ? 'bg-white/6' : 'bg-stone-200/80'
+                                        }`}
                                 />
                                 <div className="flex-1 space-y-2">
                                     <div className="h-3 w-28 rounded bg-orange-500/15" />
                                     <div
-                                        className={`h-3.5 w-44 rounded ${
-                                            isDark
-                                                ? 'bg-white/10'
-                                                : 'bg-stone-300/70'
-                                        }`}
+                                        className={`h-3.5 w-44 rounded ${isDark
+                                            ? 'bg-white/10'
+                                            : 'bg-stone-300/70'
+                                            }`}
                                     />
                                 </div>
                             </div>
@@ -406,7 +416,11 @@ export default function AdminHistorySection({
                     getItemKey={(item) => item.id}
                     emptyState={
                         <div
-                            style={{ backgroundImage: matteGrain }}
+                            style={{
+                                backgroundImage: matteGrain,
+                                animation:
+                                    'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards',
+                            }}
                             className={`flex flex-col items-center justify-center rounded-[1.65rem] border px-5 py-10 text-center ${cardSurface}`}
                         >
                             <History className="h-7 w-7 text-orange-500/75" />
@@ -414,11 +428,10 @@ export default function AdminHistorySection({
                                 Belum ada log riwayat
                             </p>
                             <p
-                                className={`mt-1 max-w-xs text-xs ${
-                                    isDark
-                                        ? 'text-neutral-400'
-                                        : 'text-stone-500'
-                                }`}
+                                className={`mt-1 max-w-xs text-xs ${isDark
+                                    ? 'text-neutral-400'
+                                    : 'text-stone-500'
+                                    }`}
                             >
                                 Transaksi yang telah dikembalikan atau
                                 dibatalkan akan tercatat otomatis di sini.
@@ -440,12 +453,15 @@ export default function AdminHistorySection({
                                     ? 'text-emerald-400'
                                     : 'text-emerald-600'
                                 : item.auditStatus === 'Terlambat'
-                                  ? isDark
-                                      ? 'text-amber-400'
-                                      : 'text-amber-600'
-                                  : isDark
-                                    ? 'text-neutral-400'
-                                    : 'text-stone-500';
+                                    ? isDark
+                                        ? 'text-amber-400'
+                                        : 'text-amber-600'
+                                    : isDark
+                                        ? 'text-neutral-400'
+                                        : 'text-stone-500';
+
+                        const logIdx = logIndexById.get(item.id) ?? 0;
+                        const entranceDelayMs = 90 + Math.min(logIdx, 11) * 55;
 
                         return (
                             <article
@@ -453,12 +469,14 @@ export default function AdminHistorySection({
                                 onClick={(e) =>
                                     handleSelectCard(item, e, consumeWasDragged)
                                 }
-                                style={{ backgroundImage: matteGrain }}
-                                className={`flex h-full cursor-pointer flex-col justify-between rounded-[1.5rem] border p-4 transition-colors ${
-                                    isDark
-                                        ? 'border-white/10 bg-[#080707]/88 hover:border-orange-500/45'
-                                        : 'border-stone-300/85 bg-[#f7f5f2]/88 hover:border-orange-500/65'
-                                }`}
+                                style={{
+                                    backgroundImage: matteGrain,
+                                    animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${entranceDelayMs}ms backwards`,
+                                }}
+                                className={`flex h-full cursor-pointer flex-col justify-between rounded-[1.5rem] border p-4 transition-colors [transform:translateZ(0)] ${isDark
+                                        ? 'border-orange-500/20 bg-[#080707]/88 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
+                                        : 'border-stone-300/85 bg-[#f7f5f2]/88 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/65'
+                                    }`}
                             >
                                 {/* Baris Atas: Avatar Siswa, Nama, Kelas & NIS */}
                                 <div className="flex items-start justify-between gap-2.5">
@@ -489,11 +507,10 @@ export default function AdminHistorySection({
                                                 {item.borrowerName}
                                             </h2>
                                             <p
-                                                className={`truncate text-[11px] font-semibold ${
-                                                    isDark
-                                                        ? 'text-neutral-400'
-                                                        : 'text-stone-500'
-                                                }`}
+                                                className={`truncate text-[11px] font-semibold ${isDark
+                                                    ? 'text-neutral-400'
+                                                    : 'text-stone-500'
+                                                    }`}
                                             >
                                                 {item.borrowerClass}
                                             </p>
@@ -501,11 +518,10 @@ export default function AdminHistorySection({
                                     </div>
 
                                     <span
-                                        className={`shrink-0 font-['Space_Grotesk',sans-serif] text-[10.5px] font-bold tracking-wider uppercase ${
-                                            isDark
-                                                ? 'text-neutral-400'
-                                                : 'text-stone-500'
-                                        }`}
+                                        className={`shrink-0 font-['Space_Grotesk',sans-serif] text-[10.5px] font-bold tracking-wider uppercase ${isDark
+                                            ? 'text-neutral-400'
+                                            : 'text-stone-500'
+                                            }`}
                                     >
                                         #{item.borrowerNis}
                                     </span>
@@ -513,11 +529,10 @@ export default function AdminHistorySection({
 
                                 {/* Baris Tengah: Unit Perangkat & Status Audit */}
                                 <div
-                                    className={`mt-3 flex items-center justify-between gap-2 border-t pt-2.5 ${
-                                        isDark
-                                            ? 'border-white/8'
-                                            : 'border-stone-300/70'
-                                    }`}
+                                    className={`mt-3 flex items-center justify-between gap-2 border-t pt-2.5 ${isDark
+                                        ? 'border-white/8'
+                                        : 'border-stone-300/70'
+                                        }`}
                                 >
                                     <div className="flex min-w-0 items-center gap-1.5 text-xs">
                                         <span className="inline-flex shrink-0 items-center gap-1 font-['Space_Grotesk',sans-serif] text-[11px] font-bold text-orange-500">
@@ -538,11 +553,10 @@ export default function AdminHistorySection({
                                             •
                                         </span>
                                         <span
-                                            className={`truncate font-semibold ${
-                                                isDark
-                                                    ? 'text-neutral-200'
-                                                    : 'text-stone-800'
-                                            }`}
+                                            className={`truncate font-semibold ${isDark
+                                                ? 'text-neutral-200'
+                                                : 'text-stone-800'
+                                                }`}
                                         >
                                             {item.gearName}
                                         </span>
@@ -563,11 +577,10 @@ export default function AdminHistorySection({
 
                                 {/* Baris Bawah: Kode Log, Tanggal & Jam Pinjam -> Kembali */}
                                 <div
-                                    className={`mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 font-['Space_Grotesk',sans-serif] text-[11px] font-bold tabular-nums ${
-                                        isDark
-                                            ? 'border-white/8 text-neutral-400'
-                                            : 'border-stone-300/70 text-stone-500'
-                                    }`}
+                                    className={`mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 font-['Space_Grotesk',sans-serif] text-[11px] font-bold tabular-nums ${isDark
+                                        ? 'border-white/8 text-neutral-400'
+                                        : 'border-stone-300/70 text-stone-500'
+                                        }`}
                                 >
                                     <span>
                                         {item.bookingCode} •{' '}
@@ -587,11 +600,10 @@ export default function AdminHistorySection({
 
                                 {item.catatan_admin && (
                                     <p
-                                        className={`mt-2 truncate border-t pt-2 text-[10.5px] ${
-                                            isDark
-                                                ? 'border-white/8 text-neutral-400'
-                                                : 'border-stone-300/70 text-stone-500'
-                                        }`}
+                                        className={`mt-2 truncate border-t pt-2 text-[10.5px] ${isDark
+                                            ? 'border-white/8 text-neutral-400'
+                                            : 'border-stone-300/70 text-stone-500'
+                                            }`}
                                     >
                                         Catatan: {item.catatan_admin}
                                     </p>

@@ -1,118 +1,72 @@
 import type { MouseEvent } from 'react';
 import { motion, type Variants } from 'framer-motion';
 
-const smoothEase = [0.22, 1, 0.36, 1] as const;
 const expoOutEase = [0.16, 1, 0.3, 1] as const;
+const smoothEase = [0.22, 1, 0.36, 1] as const;
 
-const eyebrowWords = ['Ruang', 'Kreativitas', 'Siswa'];
-const titleLineOneWords = ['Abadikan', 'Setiap', 'Karya'];
-const titleLineTwoWords = ['&', 'Momen', 'Terbaik', 'Sekolah'];
-const descriptionWords =
-  'Satu pintu untuk semua kebutuhan produksi visualmu. Pinjam kamera profesional, lensa pilihan, dan perlengkapan liputan sekolah kapan pun inspirasi datang.'.split(
-    ' '
-  );
-
-// 1. Eyebrow: Muncul dari bawah + rotasi tipis per kata (sesuai referensi Alight Motion)
-const eyebrowWordVariants: Variants = {
+// 1. Masked reveal per baris (spontan di awal, mulus di ujung)
+const lineMaskRevealVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 12,
-    rotate: 4.5,
+    y: '110%',
   },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    rotate: 0,
-    transition: {
-      duration: 0.52,
-      delay: 0.02 + i * 0.095,
-      ease: smoothEase,
-    },
-  }),
-};
-
-// 2. Judul Baris 1: Masked reveal vertikal yang tegas per kata
-const titleLineOneVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: '105%',
-  },
-  visible: (i: number) => ({
+  visible: (delay: number) => ({
     opacity: 1,
     y: '0%',
     transition: {
-      duration: 0.58,
-      delay: 0.3 + i * 0.085,
+      duration: 0.46,
+      delay,
       ease: expoOutEase,
     },
   }),
 };
 
-// 3. Judul Baris 2: Soft scale + lift per kata
-const titleLineTwoVariants: Variants = {
+// 2. Lift halus untuk blok deskripsi multi-baris
+const paragraphRevealVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 16,
-    scale: 0.9,
+    y: 14,
   },
-  visible: (i: number) => ({
+  visible: (delay: number) => ({
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
-      duration: 0.56,
-      delay: 0.56 + i * 0.08,
-      ease: smoothEase,
+      duration: 0.44,
+      delay,
+      ease: expoOutEase,
     },
   }),
 };
 
-// 4. Deskripsi: Aliran halus rapat per kata agar tetap nyaman dibaca
-const descriptionWordVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 9,
-  },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.46,
-      delay: 0.88 + i * 0.032,
-      ease: smoothEase,
-    },
-  }),
-};
-
-// 5. Tombol CTA: Masuk bergantian dari kiri
+// 3. Tombol CTA: Masuk ringkas berurutan
 const ctaItemVariants: Variants = {
   hidden: {
     opacity: 0,
-    x: -16,
-  },
-  visible: (i: number) => ({
-    opacity: 1,
-    x: 0,
-    transition: {
-      duration: 0.52,
-      delay: 1.18 + i * 0.14,
-      ease: smoothEase,
-    },
-  }),
-};
-
-// 6. Kartu Statistik Desktop: Muncul berurutan dari kiri ke kanan
-const desktopStatVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 18,
+    y: 12,
   },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.55,
-      delay: 1.42 + i * 0.085,
+      duration: 0.4,
+      delay: 0.31 + i * 0.06,
+      ease: expoOutEase,
+    },
+  }),
+};
+
+// 4. Kartu Statistik Desktop: Muncul cepat serempak dari kiri ke kanan
+const desktopStatVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 16,
+  },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.44,
+      delay: 0.36 + i * 0.055,
       ease: smoothEase,
     },
   }),
@@ -172,7 +126,7 @@ export default function Header() {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-[#fafaf9] via-[#fafaf9]/75 to-transparent sm:h-36"
         />
 
-        {/* KONTEN TEKS UTAMA (Satu timeline sinkron per kata) */}
+        {/* KONTEN TEKS UTAMA (Masked reveal per baris) */}
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -180,70 +134,53 @@ export default function Header() {
           className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-0"
         >
           <div className="max-w-xl text-left">
-            {/* Eyebrow */}
-            <p className="text-xs font-bold tracking-[0.2em] uppercase text-amber-400 sm:text-sm">
-              {eyebrowWords.map((word, idx) => (
-                <motion.span
-                  key={`${word}-${idx}`}
-                  custom={idx}
-                  variants={eyebrowWordVariants}
-                  className="mr-[0.42em] inline-block origin-bottom-left will-change-transform last:mr-0"
-                >
-                  {word}
-                </motion.span>
-              ))}
-            </p>
+            {/* Baris 1: Eyebrow */}
+            <div className="overflow-hidden">
+              <motion.p
+                custom={0.02}
+                variants={lineMaskRevealVariants}
+                className="text-xs font-bold tracking-[0.2em] uppercase text-amber-400 will-change-transform sm:text-sm"
+              >
+                Ruang Kreativitas Siswa
+              </motion.p>
+            </div>
 
             {/* Judul Utama */}
             <h1 className="mt-2.5 font-['Outfit',sans-serif] text-3xl font-black leading-[1.18] tracking-tight sm:text-5xl sm:leading-[1.15]">
-              {/* Baris 1 */}
-              <span className="block text-white drop-shadow-md">
-                {titleLineOneWords.map((word, idx) => (
-                  <span
-                    key={`${word}-${idx}`}
-                    className="mr-[0.26em] -mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom last:mr-0"
-                  >
-                    <motion.span
-                      custom={idx}
-                      variants={titleLineOneVariants}
-                      className="inline-block will-change-transform"
-                    >
-                      {word}
-                    </motion.span>
-                  </span>
-                ))}
+              {/* Baris 2: Judul Baris 1 */}
+              <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em] text-white drop-shadow-md">
+                <motion.span
+                  custom={0.08}
+                  variants={lineMaskRevealVariants}
+                  className="block will-change-transform"
+                >
+                  Abadikan Setiap Karya
+                </motion.span>
               </span>
 
-              {/* Baris 2 */}
-              <span className="mt-1 block drop-shadow-sm">
-                {titleLineTwoWords.map((word, idx) => (
-                  <motion.span
-                    key={`${word}-${idx}`}
-                    custom={idx}
-                    variants={titleLineTwoVariants}
-                    className="mr-[0.26em] inline-block bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200 bg-clip-text text-transparent will-change-transform last:mr-0"
-                  >
-                    {word}
-                  </motion.span>
-                ))}
+              {/* Baris 3: Judul Baris 2 */}
+              <span className="mt-1 -mb-[0.14em] block overflow-hidden pb-[0.14em] drop-shadow-sm">
+                <motion.span
+                  custom={0.15}
+                  variants={lineMaskRevealVariants}
+                  className="block bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200 bg-clip-text text-transparent will-change-transform"
+                >
+                  &amp; Momen Terbaik Sekolah
+                </motion.span>
               </span>
             </h1>
 
-            {/* Deskripsi */}
-            <p className="mt-4 max-w-md text-xs leading-relaxed font-medium text-stone-200 sm:text-sm">
-              {descriptionWords.map((word, idx) => (
-                <motion.span
-                  key={`${word}-${idx}`}
-                  custom={idx}
-                  variants={descriptionWordVariants}
-                  className="mr-[0.3em] inline-block will-change-transform last:mr-0"
-                >
-                  {word}
-                </motion.span>
-              ))}
-            </p>
+            {/* Baris 4: Deskripsi */}
+            <motion.p
+              custom={0.23}
+              variants={paragraphRevealVariants}
+              className="mt-4 max-w-md text-xs leading-relaxed font-medium text-stone-200 will-change-transform sm:text-sm"
+            >
+              Satu pintu untuk semua kebutuhan produksi visualmu. Pinjam kamera profesional, lensa
+              pilihan, dan perlengkapan liputan sekolah kapan pun inspirasi datang.
+            </motion.p>
 
-            {/* Tombol CTA */}
+            {/* Baris 5: Tombol CTA */}
             <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-7">
               <motion.div custom={0} variants={ctaItemVariants}>
                 <a
@@ -306,13 +243,13 @@ export default function Header() {
         {stats.map((item, idx) => (
           <motion.div
             key={item.topLabel}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.1 }}
             transition={{
-              duration: 0.48,
-              delay: 0.15 + idx * 0.08,
-              ease: smoothEase,
+              duration: 0.4,
+              delay: 0.22 + idx * 0.055,
+              ease: expoOutEase,
             }}
             className="flex flex-col items-center justify-center rounded-2xl border border-stone-200/80 bg-white p-3.5 text-center shadow-md shadow-stone-200/60"
           >

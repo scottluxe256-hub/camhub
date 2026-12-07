@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type {
     BorrowRequestItem,
@@ -77,30 +77,87 @@ export function useAdminCrew() {
         }
     }, []);
 
+    const syncTimerRef = useRef<number | null>(null);
+
     useEffect(() => {
+        let isMounted = true;
+        let activeChannel: ReturnType<typeof supabase.channel> | null = null;
+        let reconnectTimer: number | null = null;
+
         void fetchMemberData();
 
-        const channel = supabase
-            .channel('admin-member-realtime')
-            .on(
-                'postgres_changes',
-                { event: '*', schema: 'public', table: 'profiles' },
-                () => void fetchMemberData()
-            )
-            .on(
-                'postgres_changes',
-                { event: '*', schema: 'public', table: 'borrow_requests' },
-                () => void fetchMemberData()
-            )
-            .on(
-                'postgres_changes',
-                { event: '*', schema: 'public', table: 'feedbacks' },
-                () => void fetchMemberData()
-            )
-            .subscribe();
+        const scheduleSync = () => {
+            if (syncTimerRef.current) {
+                window.clearTimeout(syncTimerRef.current);
+            }
+            syncTimerRef.current = window.setTimeout(() => {
+                if (isMounted) void fetchMemberData();
+            }, 180);
+        };
+
+        const subscribeRealtime = () => {
+            if (!isMounted) return;
+            if (activeChannel) {
+                void supabase.removeChannel(activeChannel);
+                activeChannel = null;
+            }
+
+            const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            activeChannel = supabase
+                .channel(`admin-member-realtime-${suffix}`)
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'profiles' },
+                    scheduleSync
+                )
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'borrow_requests' },
+                    scheduleSync
+                )
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'feedbacks' },
+                    scheduleSync
+                )
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'cameras' },
+                    scheduleSync
+                )
+                .subscribe((status) => {
+                    if (!isMounted) return;
+                    if (
+                        status === 'CHANNEL_ERROR' ||
+                        status === 'TIMED_OUT' ||
+                        status === 'CLOSED'
+                    ) {
+                        if (reconnectTimer) window.clearTimeout(reconnectTimer);
+                        reconnectTimer = window.setTimeout(() => {
+                            subscribeRealtime();
+                            void fetchMemberData();
+                        }, 2000);
+                    }
+                });
+        };
+
+        subscribeRealtime();
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible' && isMounted) {
+                void fetchMemberData();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
-            void supabase.removeChannel(channel);
+            isMounted = false;
+            if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+            if (reconnectTimer) window.clearTimeout(reconnectTimer);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            if (activeChannel) {
+                void supabase.removeChannel(activeChannel);
+            }
         };
     }, [fetchMemberData]);
 

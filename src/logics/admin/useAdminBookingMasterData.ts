@@ -8,22 +8,19 @@ import {
     type StudioHoursConfig,
 } from './adminBookingTypes';
 
-const CACHE_TTL_MS = 60_000;
-
 let cachedStudents: LiteStudent[] | null = null;
 let cachedCameras: LiteCamera[] | null = null;
 let cachedStudioHours: StudioHoursConfig | null = null;
-let lastFetchedAt = 0;
 
 export function updateCachedCameraStock(cameraId: string, nextStock: number): void {
     if (!cachedCameras) return;
     cachedCameras = cachedCameras.map((cam) =>
         cam.id === cameraId
             ? {
-                  ...cam,
-                  stok: nextStock,
-                  status: nextStock === 0 ? 'Dipinjam' : 'Tersedia',
-              }
+                ...cam,
+                stok: nextStock,
+                status: nextStock === 0 ? 'Dipinjam' : 'Tersedia',
+            }
             : cam
     );
 }
@@ -45,16 +42,9 @@ export function useAdminBookingMasterData(isOpen: boolean) {
         setStudentQuery('');
         setCameraQuery('');
 
-        const hasFreshCache =
-            Boolean(cachedStudents && cachedCameras && cachedStudioHours) &&
-            Date.now() - lastFetchedAt < CACHE_TTL_MS;
-
-        if (hasFreshCache) {
-            setStudents(cachedStudents!);
-            setCameras(cachedCameras!);
-            setStudioHours(cachedStudioHours!);
-            return;
-        }
+        if (cachedStudents) setStudents(cachedStudents);
+        if (cachedCameras) setCameras(cachedCameras);
+        if (cachedStudioHours) setStudioHours(cachedStudioHours);
 
         let active = true;
         const loadMasterData = async () => {
@@ -104,8 +94,6 @@ export function useAdminBookingMasterData(isOpen: boolean) {
                     };
                     setStudioHours(cachedStudioHours);
                 }
-
-                lastFetchedAt = Date.now();
             } finally {
                 if (active) setIsLoadingData(false);
             }
@@ -151,10 +139,10 @@ export function useAdminBookingMasterData(isOpen: boolean) {
             prev.map((c) =>
                 c.id === cameraId
                     ? {
-                          ...c,
-                          stok: nextStock,
-                          status: nextStock === 0 ? 'Dipinjam' : 'Tersedia',
-                      }
+                        ...c,
+                        stok: nextStock,
+                        status: nextStock === 0 ? 'Dipinjam' : 'Tersedia',
+                    }
                     : c
             )
         );

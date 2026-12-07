@@ -83,8 +83,8 @@ export default function CommandCharts({
     const areaPath =
         histPoints.length > 0
             ? `${splinePath} L ${histPoints[histPoints.length - 1].x.toFixed(1)} ${(
-                  padTop + plotH
-              ).toFixed(1)} L ${histPoints[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
+                padTop + plotH
+            ).toFixed(1)} L ${histPoints[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
             : '';
 
     const activeDayPoint =
@@ -124,11 +124,13 @@ export default function CommandCharts({
             ? radarCategories[hoveredRadarIdx]
             : [...radarCategories].sort((a, b) => b.score - a.score)[0];
 
-    const matteCardClass = isDark ? 'border-white/10' : 'border-stone-300/85';
+    const matteCardClass = isDark
+        ? 'border-orange-500/20 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] [transform:translateZ(0)]'
+        : 'border-stone-300/85 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] [transform:translateZ(0)]';
 
     const matteInnerClass = isDark
-        ? 'bg-[#141211]/88 ring-1 ring-inset ring-white/8'
-        : 'bg-[#f6f5f3]/90 ring-1 ring-inset ring-white/75';
+        ? 'bg-[#080707]/88 ring-1 ring-inset ring-orange-500/10'
+        : 'bg-[#f7f5f2]/88 ring-1 ring-inset ring-white/80';
 
     return (
         <>
@@ -148,29 +150,25 @@ export default function CommandCharts({
 
                 {/* Header */}
                 <div
-                    className={`relative z-10 flex items-start justify-between gap-2 border-b pb-3 ${
-                        isDark ? 'border-white/12' : 'border-stone-900/12'
-                    }`}
+                    className={`relative z-10 flex items-start justify-between gap-2 border-b pb-3 ${isDark ? 'border-white/12' : 'border-stone-900/12'
+                        }`}
                 >
                     <div>
                         <div className="flex items-center gap-1.5">
                             <Aperture
-                                className={`h-3.5 w-3.5 ${
-                                    isDark ? 'text-orange-400' : 'text-orange-600'
-                                }`}
+                                className={`h-3.5 w-3.5 ${isDark ? 'text-orange-400' : 'text-orange-600'
+                                    }`}
                             />
                             <h3
-                                className={`font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-bold tracking-tight sm:text-sm ${
-                                    isDark ? 'text-neutral-100' : 'text-[#1c1917]'
-                                }`}
+                                className={`font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-bold tracking-tight sm:text-sm ${isDark ? 'text-neutral-100' : 'text-[#1c1917]'
+                                    }`}
                             >
                                 Radar Utilitas Alat
                             </h3>
                         </div>
                         <p
-                            className={`mt-0.5 text-[10px] font-medium sm:text-[11px] ${
-                                isDark ? 'text-neutral-400' : 'text-stone-600'
-                            }`}
+                            className={`mt-0.5 text-[10px] font-medium sm:text-[11px] ${isDark ? 'text-neutral-400' : 'text-stone-600'
+                                }`}
                         >
                             {focusedRadar
                                 ? `${focusedRadar.category}: ${focusedRadar.loanCount}x dipinjam (${focusedRadar.unitCount} unit)`
@@ -179,9 +177,8 @@ export default function CommandCharts({
                     </div>
 
                     <span
-                        className={`font-['Space_Grotesk',sans-serif] text-xs font-bold tabular-nums ${
-                            isDark ? 'text-amber-400' : 'text-orange-600'
-                        }`}
+                        className={`font-['Space_Grotesk',sans-serif] text-xs font-bold tabular-nums ${isDark ? 'text-amber-400' : 'text-orange-600'
+                            }`}
                     >
                         {focusedRadar ? `${focusedRadar.score}%` : ''}
                     </span>
@@ -294,8 +291,8 @@ export default function CommandCharts({
                                                     ? '#fde047'
                                                     : '#e11d48'
                                                 : isDark
-                                                  ? '#1c1917'
-                                                  : '#ffffff'
+                                                    ? '#1c1917'
+                                                    : '#ffffff'
                                         }
                                         stroke={isDark ? '#f59e0b' : '#ea580c'}
                                         strokeWidth="1.8"
@@ -305,15 +302,14 @@ export default function CommandCharts({
                                         x={pt.x}
                                         y={histHeight - 5}
                                         textAnchor="middle"
-                                        className={`font-['Space_Grotesk',sans-serif] text-[10.5px] font-bold ${
-                                            isSelected
+                                        className={`font-['Space_Grotesk',sans-serif] text-[10.5px] font-bold ${isSelected
                                                 ? isDark
                                                     ? 'fill-amber-400'
                                                     : 'fill-rose-600'
                                                 : isDark
-                                                  ? 'fill-neutral-400'
-                                                  : 'fill-stone-600'
-                                        }`}
+                                                    ? 'fill-neutral-400'
+                                                    : 'fill-stone-600'
+                                            }`}
                                     >
                                         {pt.dayShort}
                                     </text>
@@ -340,29 +336,25 @@ export default function CommandCharts({
 
                 {/* Header */}
                 <div
-                    className={`relative z-10 flex items-start justify-between gap-2 border-b pb-3 ${
-                        isDark ? 'border-white/12' : 'border-stone-900/12'
-                    }`}
+                    className={`relative z-10 flex items-start justify-between gap-2 border-b pb-3 ${isDark ? 'border-white/12' : 'border-stone-900/12'
+                        }`}
                 >
                     <div>
                         <div className="flex items-center gap-1.5">
                             <AudioWaveform
-                                className={`h-3.5 w-3.5 ${
-                                    isDark ? 'text-amber-400' : 'text-rose-600'
-                                }`}
+                                className={`h-3.5 w-3.5 ${isDark ? 'text-amber-400' : 'text-rose-600'
+                                    }`}
                             />
                             <h3
-                                className={`font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-bold tracking-tight sm:text-sm ${
-                                    isDark ? 'text-neutral-100' : 'text-[#1c1917]'
-                                }`}
+                                className={`font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-bold tracking-tight sm:text-sm ${isDark ? 'text-neutral-100' : 'text-[#1c1917]'
+                                    }`}
                             >
                                 Histogram Beban Lab
                             </h3>
                         </div>
                         <p
-                            className={`mt-0.5 text-[10px] font-medium sm:text-[11px] ${
-                                isDark ? 'text-neutral-400' : 'text-stone-600'
-                            }`}
+                            className={`mt-0.5 text-[10px] font-medium sm:text-[11px] ${isDark ? 'text-neutral-400' : 'text-stone-600'
+                                }`}
                         >
                             {activeDayPoint
                                 ? `${activeDayPoint.dayFull}: ${activeDayPoint.count} sesi peminjaman`
@@ -371,9 +363,8 @@ export default function CommandCharts({
                     </div>
 
                     <span
-                        className={`font-['Space_Grotesk',sans-serif] text-xs font-bold tabular-nums ${
-                            isDark ? 'text-amber-400' : 'text-orange-600'
-                        }`}
+                        className={`font-['Space_Grotesk',sans-serif] text-xs font-bold tabular-nums ${isDark ? 'text-amber-400' : 'text-orange-600'
+                            }`}
                     >
                         {isLoading ? '--' : `${totalWeeklySessions} Sesi`}
                     </span>
@@ -433,15 +424,14 @@ export default function CommandCharts({
                                         x={labelPos.x}
                                         y={labelPos.y + 3}
                                         textAnchor="middle"
-                                        className={`font-['Plus_Jakarta_Sans',sans-serif] text-[9.5px] font-bold transition-colors ${
-                                            isHighlighted
+                                        className={`font-['Plus_Jakarta_Sans',sans-serif] text-[9.5px] font-bold transition-colors ${isHighlighted
                                                 ? isDark
                                                     ? 'fill-amber-400'
                                                     : 'fill-rose-600'
                                                 : isDark
-                                                  ? 'fill-neutral-300'
-                                                  : 'fill-stone-700'
-                                        }`}
+                                                    ? 'fill-neutral-300'
+                                                    : 'fill-stone-700'
+                                            }`}
                                     >
                                         {cat.category}
                                     </text>

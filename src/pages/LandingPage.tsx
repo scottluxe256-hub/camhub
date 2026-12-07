@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Navbar from '../components/layout/Navbar';
 import Header from '../components/home/Header';
 import SessionOne from '../components/home/SessionOne';
@@ -11,22 +11,48 @@ interface LandingPageProps {
   isSplashFinished?: boolean;
 }
 
+const LANDING_THEME_KEY = 'camhub_landing_theme_v1';
+
+function readLandingDarkMode(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return localStorage.getItem(LANDING_THEME_KEY) !== 'light';
+  } catch {
+    return true;
+  }
+}
+
 export default function LandingPage({ isSplashFinished = true }: LandingPageProps) {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isDark, setIsDark] = useState<boolean>(readLandingDarkMode);
 
-  // Fungsi pencegat yang akan diteruskan ke komponen anak
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANDING_THEME_KEY, isDark ? 'dark' : 'light');
+      window.dispatchEvent(new Event('camhub:landing-theme-sync'));
+    } catch {
+      // Abaikan jika storage diblokir
+    }
+  }, [isDark]);
+
+  const toggleTheme = useCallback(() => {
+    setIsDark((prev) => !prev);
+  }, []);
+
   const requireAuth = () => {
-    // Nanti di sini kita pasang logika: 
-    // Jika belum login -> setIsAuthOpen(true)
-    // Jika sudah login -> lanjutkan aksi
-    setIsAuthOpen(true); // Untuk sekarang langsung buka modal aja dulu
+    setIsAuthOpen(true);
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-stone-800 selection:bg-orange-500 selection:text-white">
+    <div
+      className={`min-h-screen transition-colors duration-300 selection:bg-orange-500 selection:text-white ${isDark ? 'bg-[#080707] text-stone-100' : 'bg-[#fafaf9] text-stone-800'
+        }`}
+    >
       <Navbar
         isSplashFinished={isSplashFinished}
         onRequireAuth={requireAuth}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
       />
       <main>
         <Header />

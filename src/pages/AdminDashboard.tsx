@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect } from 'react';
 import AdminNavbar from '../components/admin/AdminNavbar';
 import CommandCards from '../components/admin/CommandCards';
 import CommandBentoGrid from '../components/admin/CommandBentoGrid';
@@ -25,6 +25,23 @@ export default function AdminDashboard() {
         setIsProfileModalOpen,
     } = useAdminNavigation('command');
 
+    // Sinkronkan tema jika diubah dari tombol mode gelap di AdminPinGate
+    useEffect(() => {
+        const syncThemeFromGate = () => {
+            try {
+                const storedDark = localStorage.getItem('camhub_admin_theme_v1') === 'dark';
+                if (storedDark !== isDark) {
+                    toggleTheme();
+                }
+            } catch {
+                // Abaikan jika storage diblokir
+            }
+        };
+
+        window.addEventListener('camhub:theme-sync', syncThemeFromGate);
+        return () => window.removeEventListener('camhub:theme-sync', syncThemeFromGate);
+    }, [isDark, toggleTheme]);
+
     const handleOpenProfile = useCallback(
         () => setIsProfileModalOpen(true),
         [setIsProfileModalOpen]
@@ -42,9 +59,8 @@ export default function AdminDashboard() {
                     ? { minHeight: 'var(--studio-circuit-height, 100dvh)' }
                     : undefined
             }
-            className={`relative min-h-dvh w-full overflow-x-clip transition-colors duration-300 ${
-                isDark ? 'text-neutral-100' : 'text-stone-900'
-            }`}
+            className={`relative min-h-dvh w-full overflow-x-clip transition-colors duration-300 ${isDark ? 'text-neutral-100' : 'text-stone-900'
+                }`}
         >
             <MemoCircuitBackground isDark={isDark} />
 
