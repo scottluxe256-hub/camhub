@@ -851,7 +851,7 @@ export default function AdminCatalogSection({
                                     <div className="flex items-center justify-between gap-2">
                                         <InventoryCodeBadge
                                             code={cam.kode_inventaris}
-                                            tipe={cam.tipe}
+                                            tipe={cam.tipe ?? undefined}
                                             isDark={isDark}
                                         />
 

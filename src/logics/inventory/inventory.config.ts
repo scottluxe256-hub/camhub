@@ -57,7 +57,7 @@ export function matchesInventoryCategory(
             t.includes('lighting')
         );
     }
-    return t.includes(category.toLowerCase());
+    return false;
 }
 
 export function generateNextInventoryCode(

@@ -12,7 +12,7 @@ export const ADMIN_NAV_ITEMS = [
 ];
 
 export interface StudioScheduleData {
-    id?: string | number;
+    id?: number;
     jam_buka: string;
     jam_tutup: string;
     istirahat_mulai: string;
@@ -20,6 +20,8 @@ export interface StudioScheduleData {
     tutup_sementara_tanggal: string | null;
     alasan_tutup: string | null;
 }
+
+export type StudioScheduleConfig = StudioScheduleData;
 
 export interface StudioLiveTelemetry {
     status: 'buka' | 'istirahat' | 'tutup';
@@ -73,7 +75,7 @@ export function useStudioSchedule() {
         if (data) {
             const row = data as Record<string, unknown>;
             setSchedule({
-                id: row.id as string | number | undefined,
+                id: row.id !== undefined && row.id !== null ? Number(row.id) : undefined,
                 jam_buka: String(row.jam_buka || '07:00').slice(0, 5),
                 jam_tutup: String(row.jam_tutup || '15:00').slice(0, 5),
                 istirahat_mulai: String(row.istirahat_mulai || '12:00').slice(0, 5),
@@ -175,7 +177,7 @@ export function useStudioSchedule() {
                     await supabase
                         .from('studio_settings')
                         .update(payload as never)
-                        .eq('id', schedule.id);
+                        .eq('id', Number(schedule.id));
                 } else {
                     await supabase.from('studio_settings').insert(payload as never);
                 }

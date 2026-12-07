@@ -15,9 +15,7 @@ import {
     type HistoryStatusFilter,
 } from '../../logics/admin/useAdminHistory';
 import AdminBoundedCardDeck from './AdminBoundedCardDeck';
-import AdminHistoryDetailModal, {
-    HistoryAuditMicroIcon,
-} from './AdminHistoryDetailModal';
+import { HistoryAuditMicroIcon } from './AdminHistoryDetailModal';
 import AdminPdfExportModal from './AdminPdfExportModal';
 import { InventoryCodeMicroIcon } from './CatalogMicroIcons';
 
@@ -41,15 +39,6 @@ const STATUS_TABS: HistoryStatusFilter[] = [
 
 const MATTE_GRAIN_DARK = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E")`;
 const MATTE_GRAIN_LIGHT = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E")`;
-
-function computeCardAnchorOffset(el: HTMLElement): ModalAnchorOffset {
-    if (typeof window === 'undefined') return { dx: 0, dy: 0 };
-    const rect = el.getBoundingClientRect();
-    return {
-        dx: Math.round(rect.left + rect.width / 2 - window.innerWidth / 2),
-        dy: Math.round(rect.top + rect.height / 2 - window.innerHeight / 2),
-    };
-}
 
 function RasterResetIconButton({
     isDark,
@@ -102,10 +91,6 @@ export default function AdminHistorySection({
     const [selectedEntry, setSelectedEntry] = useState<HistoryLogEntry | null>(
         null
     );
-    const [detailOrigin, setDetailOrigin] = useState<ModalAnchorOffset>({
-        dx: 0,
-        dy: 0,
-    });
 
     const hasActiveFilter =
         periodFilter !== 'Semua' ||
@@ -120,11 +105,10 @@ export default function AdminHistorySection({
 
     const handleSelectCard = (
         entry: HistoryLogEntry,
-        e: MouseEvent<HTMLElement>,
+        _e: MouseEvent<HTMLElement>,
         consumeWasDragged?: () => boolean
     ) => {
         if (consumeWasDragged?.()) return;
-        setDetailOrigin(computeCardAnchorOffset(e.currentTarget));
         setSelectedEntry(entry);
     };
 
@@ -474,8 +458,8 @@ export default function AdminHistorySection({
                                     animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${entranceDelayMs}ms backwards`,
                                 }}
                                 className={`flex h-full cursor-pointer flex-col justify-between rounded-[1.5rem] border p-4 transition-colors [transform:translateZ(0)] ${isDark
-                                        ? 'border-orange-500/20 bg-[#080707]/88 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
-                                        : 'border-stone-300/85 bg-[#f7f5f2]/88 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/65'
+                                    ? 'border-orange-500/20 bg-[#080707]/88 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
+                                    : 'border-stone-300/85 bg-[#f7f5f2]/88 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/65'
                                     }`}
                             >
                                 {/* Baris Atas: Avatar Siswa, Nama, Kelas & NIS */}

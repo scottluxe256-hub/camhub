@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { useKatalogMarquee } from '../../logics/katalog/useKatalogMarquee';
 
 export type BoundedDeckVariant = '4x3' | '3x3';
@@ -63,10 +63,10 @@ export default function AdminBoundedCardDeck<T>({
                 ? 12
                 : 6
             : bp === 'md'
-              ? 9
-              : bp === 'sm'
-                ? 6
-                : 3;
+                ? 9
+                : bp === 'sm'
+                    ? 6
+                    : 3;
 
     const isMarqueeActive = items.length > maxStaticItems;
 
@@ -106,7 +106,7 @@ export default function AdminBoundedCardDeck<T>({
             : 'grid shrink-0 grid-flow-col grid-rows-3 auto-cols-[285px] gap-3.5 sm:auto-cols-[315px] lg:auto-cols-[345px]';
 
     return (
-        <div ref={sectionRef} className="w-full">
+        <div ref={sectionRef as RefObject<HTMLDivElement>} className="w-full">
             {!isMarqueeActive ? (
                 <div className="flex w-full flex-wrap justify-center gap-3.5">
                     {items.map((item) => {
@@ -187,9 +187,8 @@ export default function AdminBoundedCardDeck<T>({
                     </div>
 
                     <p
-                        className={`mt-2 text-center text-[11px] font-medium ${
-                            isDark ? 'text-neutral-500' : 'text-stone-400'
-                        }`}
+                        className={`mt-2 text-center text-[11px] font-medium ${isDark ? 'text-neutral-500' : 'text-stone-400'
+                            }`}
                     >
                         Geser ke samping untuk menelusuri seluruh data ↔
                     </p>
