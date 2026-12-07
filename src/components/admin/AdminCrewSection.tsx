@@ -24,9 +24,7 @@ import {
 } from '../../logics/admin/crew.helpers';
 import { useAdminCrew } from '../../logics/admin/useAdminCrew';
 import AdminBoundedCardDeck from './AdminBoundedCardDeck';
-import AdminHistoryDetailModal, {
-    HistoryAuditMicroIcon,
-} from './AdminHistoryDetailModal';
+import AdminCrewDetailModal from './AdminCrewDetailModal';
 
 interface AdminCrewSectionProps {
     isDark: boolean;
