@@ -66,6 +66,7 @@ export default function LandingPage({ isSplashFinished = true }: LandingPageProp
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         defaultView="login"
+        isDark={isDark}
       />
     </div>
   );

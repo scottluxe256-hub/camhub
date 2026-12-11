@@ -124,7 +124,7 @@ export default function AdminHistorySection({
     );
 
     return (
-        <section className="space-y-3.5">
+        <>
             <style>{`
                 @keyframes studioSectionEnter {
                     0% {
@@ -138,27 +138,29 @@ export default function AdminHistorySection({
                 }
             `}</style>
 
-            {/* Kartu Gabungan: Header, Statistik Audit & Kontrol Filter */}
-            <div
-                style={{
-                    backgroundImage: matteGrain,
-                    animation:
-                        'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards',
-                }}
-                className={`rounded-[1.65rem] border p-5 ${cardSurface}`}
-            >
+            <section className="space-y-1.5 sm:space-y-3">
+                {/* Kartu Gabungan: Header, Statistik Audit & Kontrol Filter */}
+                <div
+                    style={{
+                        backgroundImage: matteGrain,
+                        animation:
+                            'studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards',
+                    }}
+                    className={`rounded-[1.35rem] border p-2.5 sm:rounded-[1.65rem] sm:p-4.5 ${cardSurface}`}
+                >
+
                 {/* Baris Judul & Tombol Export PDF */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="flex items-start gap-2.5">
-                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-orange-500/25 bg-orange-500/12 text-orange-500">
-                            <History className="h-4 w-4" />
+                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                    <div className="flex min-w-0 items-start gap-2 sm:gap-2.5">
+                        <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border border-orange-500/25 bg-orange-500/12 text-orange-500 sm:h-7 sm:w-7">
+                            <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </div>
-                        <div>
-                            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-extrabold tracking-tight sm:text-lg">
+                        <div className="min-w-0">
+                            <h1 className="truncate font-['Plus_Jakarta_Sans',sans-serif] text-xs font-extrabold tracking-tight sm:text-lg">
                                 Riwayat & Audit Peminjaman
                             </h1>
                             <p
-                                className={`mt-0.5 text-xs leading-relaxed ${isDark
+                                className={`mt-0.5 hidden text-xs leading-relaxed sm:block ${isDark
                                     ? 'text-neutral-400'
                                     : 'text-stone-500'
                                     }`}
@@ -172,153 +174,153 @@ export default function AdminHistorySection({
                     <button
                         type="button"
                         onClick={() => setIsPdfModalOpen(true)}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-xl bg-orange-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-orange-500 active:scale-[0.99]"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-orange-600 px-2.5 py-1.5 text-[10.5px] font-bold text-white transition-colors hover:bg-orange-500 active:scale-[0.99] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs"
                     >
-                        <FileDown className="h-3.5 w-3.5 stroke-[2.2]" />
-                        <span>Export Laporan PDF</span>
+                        <FileDown className="h-3 w-3 stroke-[2.2] sm:h-3.5 sm:w-3.5" />
+                        <span>Export PDF</span>
                     </button>
                 </div>
 
                 {/* Baris Statistik 4 Kolom dengan Garis Batas Tipis */}
-                <div
-                    className={`mt-4 grid grid-cols-4 divide-x border-t pt-3.5 ${isDark
-                        ? 'divide-white/10 border-white/8'
-                        : 'divide-stone-300/80 border-stone-300/70'
-                        }`}
-                >
-                    <div className="pr-2">
-                        <span
-                            className={`block text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
-                                }`}
-                        >
-                            TOTAL LOG
-                        </span>
-                        <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
-                            {stats.total} Log
-                        </p>
-                    </div>
-
-                    <div className="px-2.5">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-emerald-500 uppercase">
-                            <HistoryAuditMicroIcon
-                                status="Tepat Waktu"
-                                className="h-2.5 w-2.5 shrink-0"
-                            />
-                            <span>TEPAT</span>
-                        </span>
-                        <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
-                            {stats.onTime}
-                        </p>
-                    </div>
-
-                    <div className="px-2.5">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-500 uppercase">
-                            <HistoryAuditMicroIcon
-                                status="Terlambat"
-                                className="h-2.5 w-2.5 shrink-0"
-                            />
-                            <span>TELAT</span>
-                        </span>
-                        <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
-                            {stats.late}
-                        </p>
-                    </div>
-
-                    <div className="pl-2.5">
-                        <span
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
-                                }`}
-                        >
-                            <HistoryAuditMicroIcon
-                                status="Dibatalkan"
-                                className="h-2.5 w-2.5 shrink-0"
-                            />
-                            <span>BATAL</span>
-                        </span>
-                        <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
-                            {stats.cancelled}
-                        </p>
-                    </div>
-                </div>
-
-                {/* Pembatas Garis Tipis menuju Area Filter */}
-                <div
-                    className={`mt-4 border-t pt-3.5 ${isDark ? 'border-white/8' : 'border-stone-300/70'
-                        }`}
-                >
-                    {/* Tab Periode */}
                     <div
-                        className={`custom-scrollbar flex items-center gap-4 overflow-x-auto border-b pb-2.5 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                        className={`mt-2.5 grid grid-cols-4 divide-x border-t pt-2.5 sm:mt-3.5 sm:pt-3 ${isDark
+                            ? 'divide-white/10 border-white/8'
+                            : 'divide-stone-300/80 border-stone-300/70'
                             }`}
                     >
-                        {PERIOD_TABS.map((tab) => {
-                            const active = periodFilter === tab;
-                            const label =
-                                tab === 'Semua' ? 'Semua Waktu' : tab;
-                            return (
-                                <button
-                                    key={tab}
-                                    type="button"
-                                    onClick={() => setPeriodFilter(tab)}
-                                    className={`relative shrink-0 cursor-pointer pb-1 text-xs font-bold transition-colors ${active
-                                        ? 'text-orange-500'
-                                        : isDark
-                                            ? 'text-neutral-400 hover:text-neutral-200'
-                                            : 'text-stone-500 hover:text-stone-900'
-                                        }`}
-                                >
-                                    <span>{label}</span>
-                                    {active && (
-                                        <span className="absolute right-0 -bottom-[11px] left-0 h-[2px] rounded-full bg-orange-500" />
-                                    )}
-                                </button>
-                            );
-                        })}
+                        <div className="pr-2">
+                            <span
+                                className={`block text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                    }`}
+                            >
+                                TOTAL LOG
+                            </span>
+                            <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
+                                {stats.total} Log
+                            </p>
+                        </div>
+
+                        <div className="px-2.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-emerald-500 uppercase">
+                                <HistoryAuditMicroIcon
+                                    status="Tepat Waktu"
+                                    className="h-2.5 w-2.5 shrink-0"
+                                />
+                                <span>TEPAT</span>
+                            </span>
+                            <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
+                                {stats.onTime}
+                            </p>
+                        </div>
+
+                        <div className="px-2.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-500 uppercase">
+                                <HistoryAuditMicroIcon
+                                    status="Terlambat"
+                                    className="h-2.5 w-2.5 shrink-0"
+                                />
+                                <span>TELAT</span>
+                            </span>
+                            <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
+                                {stats.late}
+                            </p>
+                        </div>
+
+                        <div className="pl-2.5">
+                            <span
+                                className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase ${isDark ? 'text-neutral-400' : 'text-stone-500'
+                                    }`}
+                            >
+                                <HistoryAuditMicroIcon
+                                    status="Dibatalkan"
+                                    className="h-2.5 w-2.5 shrink-0"
+                                />
+                                <span>BATAL</span>
+                            </span>
+                            <p className="mt-0.5 font-['Space_Grotesk',sans-serif] text-xs font-extrabold tabular-nums sm:text-sm">
+                                {stats.cancelled}
+                            </p>
+                        </div>
                     </div>
 
-                    {/* Input Pencarian + Ikon Reset Raster */}
-                    <div className="mt-3 flex items-center gap-2">
-                        <div className="relative w-[215px] max-w-full">
-                            <Search
-                                className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${isDark
-                                    ? 'text-neutral-500'
-                                    : 'text-stone-400'
-                                    }`}
-                            />
-                            <input
-                                type="text"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Cari nama, kelas, atau kode..."
-                                className={`w-full rounded-full border py-1.5 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${searchQuery ? 'pr-7' : 'pr-3.5'
-                                    } ${isDark
-                                        ? 'border-white/10 bg-[#050505]/90 text-neutral-100 placeholder:text-neutral-500'
-                                        : 'border-stone-300/80 bg-white/90 text-stone-900 placeholder:text-stone-400'
-                                    }`}
-                            />
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchQuery('')}
-                                    aria-label="Hapus pencarian"
-                                    className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-neutral-400 hover:text-orange-500"
-                                >
-                                    <X className="h-3.5 w-3.5" />
-                                </button>
+                    {/* Pembatas Garis Tipis menuju Area Filter */}
+                    <div
+                        className={`mt-2.5 border-t pt-2.5 sm:mt-3.5 sm:pt-3 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                            }`}
+                    >
+                        {/* Tab Periode */}
+                        <div
+                            className={`custom-scrollbar flex items-center gap-4 overflow-x-auto border-b pb-2 ${isDark ? 'border-white/8' : 'border-stone-300/70'
+                                }`}
+                        >
+                            {PERIOD_TABS.map((tab) => {
+                                const active = periodFilter === tab;
+                                const label =
+                                    tab === 'Semua' ? 'Semua Waktu' : tab;
+                                return (
+                                    <button
+                                        key={tab}
+                                        type="button"
+                                        onClick={() => setPeriodFilter(tab)}
+                                        className={`relative shrink-0 cursor-pointer pb-0.5 text-xs font-bold transition-colors ${active
+                                            ? 'text-orange-500'
+                                            : isDark
+                                                ? 'text-neutral-400 hover:text-neutral-200'
+                                                : 'text-stone-500 hover:text-stone-900'
+                                            }`}
+                                    >
+                                        <span>{label}</span>
+                                        {active && (
+                                            <span className="absolute right-0 -bottom-[9px] left-0 h-[2px] rounded-full bg-orange-500" />
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Input Pencarian + Ikon Reset Raster */}
+                        <div className="mt-2.5 flex items-center gap-2">
+                            <div className="relative w-[215px] max-w-full">
+                                <Search
+                                    className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${isDark
+                                        ? 'text-neutral-500'
+                                        : 'text-stone-400'
+                                        }`}
+                                />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Cari nama, kelas, atau kode..."
+                                    className={`w-full rounded-full border py-1 pl-8 text-xs font-medium transition-colors focus:border-orange-500 focus:outline-none ${searchQuery ? 'pr-7' : 'pr-3.5'
+                                        } ${isDark
+                                            ? 'border-white/10 bg-[#050505]/90 text-neutral-100 placeholder:text-neutral-500'
+                                            : 'border-stone-300/80 bg-white/90 text-stone-900 placeholder:text-stone-400'
+                                        }`}
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery('')}
+                                        aria-label="Hapus pencarian"
+                                        className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-neutral-400 hover:text-orange-500"
+                                    >
+                                        <X className="h-3.5 w-3.5" />
+                                    </button>
+                                )}
+                            </div>
+
+                            {hasActiveFilter && (
+                                <RasterResetIconButton
+                                    isDark={isDark}
+                                    onClick={handleResetFilters}
+                                />
                             )}
                         </div>
 
-                        {hasActiveFilter && (
-                            <RasterResetIconButton
-                                isDark={isDark}
-                                onClick={handleResetFilters}
-                            />
-                        )}
-                    </div>
-
-                    {/* Filter Status Murni Ikon + Tulisan dengan Garis Batas */}
-                    <div className="mt-3 flex flex-wrap items-center gap-y-1">
-                        {STATUS_TABS.map((st, idx) => {
+                        {/* Filter Status Murni Ikon + Tulisan dengan Garis Batas */}
+                        <div className="mt-2 flex flex-wrap items-center gap-y-0.5">
+                          {STATUS_TABS.map((st, idx) => {
                             const active = statusFilter === st;
                             return (
                                 <div
@@ -456,15 +458,15 @@ export default function AdminHistorySection({
                                     backgroundImage: matteGrain,
                                     animation: `studioSectionEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) ${entranceDelayMs}ms backwards`,
                                 }}
-                                className={`flex h-full cursor-pointer flex-col justify-between rounded-[1.5rem] border p-4 transition-colors [transform:translateZ(0)] ${isDark
+                                className={`flex h-full cursor-pointer flex-col justify-between rounded-[1.35rem] border p-2.5 transition-colors [transform:translateZ(0)] sm:rounded-[1.5rem] sm:p-4 ${isDark
                                     ? 'border-orange-500/20 bg-[#080707]/88 shadow-[0_4px_14px_-3px_rgba(249,115,22,0.22)] hover:border-orange-500/45'
                                     : 'border-stone-300/85 bg-[#f7f5f2]/88 shadow-[0_4px_14px_-3px_rgba(234,88,12,0.13)] hover:border-orange-500/65'
                                     }`}
                             >
                                 {/* Baris Atas: Avatar Siswa, Nama, Kelas & NIS */}
-                                <div className="flex items-start justify-between gap-2.5">
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-orange-500/30 bg-orange-500/12 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-extrabold text-orange-500 uppercase">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                        <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-orange-500/30 bg-orange-500/12 font-['Plus_Jakarta_Sans',sans-serif] text-xs font-extrabold text-orange-500 uppercase sm:h-10 sm:w-10">
                                             <span>
                                                 {item.borrowerName.charAt(0)}
                                             </span>
@@ -490,7 +492,7 @@ export default function AdminHistorySection({
                                                 {item.borrowerName}
                                             </h2>
                                             <p
-                                                className={`truncate text-[11px] font-semibold ${isDark
+                                                className={`truncate text-[10.5px] font-semibold sm:text-[11px] ${isDark
                                                     ? 'text-neutral-400'
                                                     : 'text-stone-500'
                                                     }`}
@@ -501,7 +503,7 @@ export default function AdminHistorySection({
                                     </div>
 
                                     <span
-                                        className={`shrink-0 font-['Space_Grotesk',sans-serif] text-[10.5px] font-bold tracking-wider uppercase ${isDark
+                                        className={`shrink-0 font-['Space_Grotesk',sans-serif] text-[10px] font-bold tracking-wider uppercase sm:text-[10.5px] ${isDark
                                             ? 'text-neutral-400'
                                             : 'text-stone-500'
                                             }`}
@@ -512,11 +514,12 @@ export default function AdminHistorySection({
 
                                 {/* Baris Tengah: Unit Perangkat & Status Audit */}
                                 <div
-                                    className={`mt-3 flex items-center justify-between gap-2 border-t pt-2.5 ${isDark
+                                    className={`mt-2 flex items-center justify-between gap-2 border-t pt-2 sm:mt-3 sm:pt-2.5 ${isDark
                                         ? 'border-white/8'
                                         : 'border-stone-300/70'
                                         }`}
                                 >
+
                                     <div className="flex min-w-0 items-center gap-1.5 text-xs">
                                         <span className="inline-flex shrink-0 items-center gap-1 font-['Space_Grotesk',sans-serif] text-[11px] font-bold text-orange-500">
                                             <InventoryCodeMicroIcon
@@ -603,6 +606,7 @@ export default function AdminHistorySection({
                 onClose={() => setIsPdfModalOpen(false)}
                 isDark={isDark}
             />
-        </section>
+            </section>
+        </>
     );
 }

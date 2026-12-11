@@ -75,17 +75,6 @@ export default function AdminScannerModal({
         }, 310);
     }, [isClosing, onClose]);
 
-    useEffect(() => {
-        if (!isOpen) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') requestClose();
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isOpen, requestClose]);
-
-    const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
-
     const stopCamera = useCallback(() => {
         if (streamRef.current) {
             streamRef.current.getTracks().forEach((track) => track.stop());
@@ -93,6 +82,94 @@ export default function AdminScannerModal({
         }
         setCameraReady(false);
     }, []);
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const forceCloseImmediately = () => {
+            stopCamera();
+            setIsClosing(false);
+            onClose();
+        };
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') requestClose();
+        };
+
+        const onVisibilityChange = () => {
+            if (document.hidden) {
+                forceCloseImmediately();
+            }
+        };
+
+        const isFullScreenGate = (el: HTMLElement) => {
+            if (
+                el.classList.contains('studio-pdf-backdrop') ||
+                el.classList.contains('studio-genie-backdrop') ||
+                el.classList.contains('swal2-container') ||
+                el.closest('.swal2-container')
+            ) {
+                return false;
+            }
+            const style = window.getComputedStyle(el);
+            if (style.position !== 'fixed' || style.pointerEvents === 'none') {
+                return false;
+            }
+            const rect = el.getBoundingClientRect();
+            const coversViewport =
+                rect.width >= window.innerWidth * 0.9 &&
+                rect.height >= window.innerHeight * 0.9;
+            const zIndex = Number.parseInt(style.zIndex || '0', 10);
+            return coversViewport && (Number.isNaN(zIndex) || zIndex >= 40);
+        };
+
+        const observer = new MutationObserver((mutations) => {
+            if (
+                document.body.dataset.studioLocked === 'true' ||
+                document.body.dataset.pinLocked === 'true' ||
+                document.documentElement.dataset.studioLocked === 'true'
+            ) {
+                forceCloseImmediately();
+                return;
+            }
+
+            for (const mutation of mutations) {
+                for (const node of mutation.addedNodes) {
+                    if (!(node instanceof HTMLElement)) continue;
+                    const candidates = [
+                        node,
+                        ...Array.from(node.querySelectorAll<HTMLElement>('*')),
+                    ];
+                    if (candidates.some(isFullScreenGate)) {
+                        forceCloseImmediately();
+                        return;
+                    }
+                }
+            }
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-studio-locked', 'data-pin-locked'],
+        });
+
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('camhub:pin-lock', forceCloseImmediately);
+        window.addEventListener('studio:pin-lock', forceCloseImmediately);
+        document.addEventListener('visibilitychange', onVisibilityChange);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('camhub:pin-lock', forceCloseImmediately);
+            window.removeEventListener('studio:pin-lock', forceCloseImmediately);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [isOpen, requestClose, onClose, stopCamera]);
+
+    const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
 
     const lookupCode = useCallback(async (rawInput: string) => {
         const cleaned = rawInput.trim().replace(/^#/, '');

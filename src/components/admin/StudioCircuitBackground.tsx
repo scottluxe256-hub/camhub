@@ -540,8 +540,8 @@ function paintStaticLayers(
 }
 
 function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
+    const outerRef = useRef<HTMLDivElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
-    const innerWrapperRef = useRef<HTMLDivElement | null>(null);
     const isDarkRef = useRef<boolean>(isDark);
     const updateThemeRef = useRef<((dark: boolean) => void) | null>(null);
 
@@ -673,71 +673,135 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
         };
 
         let lastWidth = 0;
-        let stableViewportH = window.innerHeight;
+        let wasLandscape: boolean | null = null;
         let currentCanvasH = window.innerHeight;
+        let lastAppliedTop = Number.NaN;
 
         const syncScrollPosition = () => {
-            const inner = innerWrapperRef.current;
-            if (!inner) return;
-            // Kelebihan tinggi sirkuit di atas layar (0 di laptop 16:9, >0 di HP lanskap 20:9)
-            const maxNaturalScroll = Math.max(0, currentCanvasH - stableViewportH);
-            // Setelah mencapai batas bawah sirkuit, kunci posisinya agar tidak muncul ruang kosong
-            const pinY = Math.max(0, window.scrollY - maxNaturalScroll);
-            inner.style.transform =
-                pinY > 0 ? `translate3d(0, ${pinY}px, 0)` : 'translate3d(0, 0, 0)';
+            const outer = outerRef.current;
+            if (!outer) return;
+
+            if (!wasLandscape) {
+                if (lastAppliedTop !== 0) {
+                    lastAppliedTop = 0;
+                    outer.style.top = '0px';
+                }
+                return;
+            }
+
+            const visibleH =
+                window.innerHeight || document.documentElement.clientHeight;
+            const maxScroll = Math.max(0, currentCanvasH - visibleH);
+            const clampedTop = Math.max(0, window.scrollY - maxScroll);
+
+            if (clampedTop !== lastAppliedTop) {
+                lastAppliedTop = clampedTop;
+                outer.style.top = `${clampedTop}px`;
+            }
         };
 
         const handleResize = (force = false) => {
+            const outer = outerRef.current;
             const width = window.innerWidth;
-            const height = window.innerHeight;
-            if (!width || !height) return;
+            const viewportH = Math.max(
+                window.innerHeight,
+                document.documentElement.clientHeight
+            );
+            if (!width || !viewportH) return;
 
-            // Abaikan resize kecil akibat address bar browser HP naik-turun saat scroll
-            if (!force && width === lastWidth) return;
-            lastWidth = width;
-            stableViewportH = height;
-
-            const isLandscape = width > height;
+            const isLandscape = width > viewportH;
             const designAspect = 1600 / 900;
 
             if (isLandscape) {
-                const proportionalHeight = Math.round(width / designAspect);
-                currentCanvasH = Math.max(height, proportionalHeight);
+                if (!force && width === lastWidth && wasLandscape === true) {
+                    syncScrollPosition();
+                    return;
+                }
+                lastWidth = width;
+                wasLandscape = true;
 
+                const proportionalHeight = Math.round(width / designAspect);
+                currentCanvasH = Math.max(viewportH, proportionalHeight);
+
+                if (outer) {
+                    outer.style.position = 'absolute';
+                    outer.style.top = '0px';
+                    outer.style.left = '0px';
+                    outer.style.right = '0px';
+                    outer.style.bottom = 'auto';
+                    outer.style.height = `${currentCanvasH}px`;
+                }
+
+                const viewH = 1600 * (currentCanvasH / width);
                 renderer.setSize(width, currentCanvasH);
                 camera.left = 0;
                 camera.right = 1600;
-                camera.top = 900;
-                camera.bottom = 0;
+                camera.top = 450 + viewH / 2;
+                camera.bottom = 450 - viewH / 2;
                 camera.updateProjectionMatrix();
-            } else {
-                currentCanvasH = height;
-                const viewW = 900 * (width / height);
 
-                renderer.setSize(width, currentCanvasH);
-                camera.left = 800 - viewW / 2;
-                camera.right = 800 + viewW / 2;
-                camera.top = 900;
-                camera.bottom = 0;
-                camera.updateProjectionMatrix();
+                document.documentElement.style.setProperty(
+                    '--studio-circuit-height',
+                    `${currentCanvasH}px`
+                );
+                document.documentElement.dataset.studioCircuitHeight =
+                    String(currentCanvasH);
+                window.dispatchEvent(new Event('camhub:circuit-resize'));
+                lastAppliedTop = Number.NaN;
+                syncScrollPosition();
+                return;
             }
 
-            if (innerWrapperRef.current) {
-                innerWrapperRef.current.style.height = `${currentCanvasH}px`;
+            // Mode Potret: penuh 1 layar sampai batas bawah papan
+            if (
+                !force &&
+                width === lastWidth &&
+                wasLandscape === false &&
+                viewportH <= currentCanvasH
+            ) {
+                return;
+            }
+            lastWidth = width;
+            wasLandscape = false;
+            currentCanvasH = viewportH;
+
+            if (outer) {
+                outer.style.position = 'fixed';
+                outer.style.top = '0px';
+                outer.style.left = '0px';
+                outer.style.right = '0px';
+                outer.style.bottom = '0px';
+                outer.style.height = '';
             }
 
+            const viewW = 900 * (width / currentCanvasH);
+            renderer.setSize(width, currentCanvasH);
+            camera.left = 800 - viewW / 2;
+            camera.right = 800 + viewW / 2;
+            camera.top = 900;
+            camera.bottom = 0;
+            camera.updateProjectionMatrix();
+
+            const publishedH = window.innerHeight || currentCanvasH;
             document.documentElement.style.setProperty(
                 '--studio-circuit-height',
-                `${currentCanvasH}px`
+                `${publishedH}px`
             );
-
+            document.documentElement.dataset.studioCircuitHeight =
+                String(publishedH);
+            window.dispatchEvent(new Event('camhub:circuit-resize'));
+            lastAppliedTop = Number.NaN;
             syncScrollPosition();
         };
 
         const onWindowResize = () => handleResize(false);
+        const onOrientationChange = () => {
+            window.setTimeout(() => handleResize(true), 60);
+        };
 
         handleResize(true);
         window.addEventListener('resize', onWindowResize);
+        window.addEventListener('orientationchange', onOrientationChange);
         window.addEventListener('scroll', syncScrollPosition, { passive: true });
 
         let rafId = 0;
@@ -746,9 +810,9 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
 
         const animate = (now: number) => {
             rafId = requestAnimationFrame(animate);
+            syncScrollPosition();
             if (document.hidden) return;
 
-            // Jeda render WebGL saat modal terbuka agar 100% GPU fokus di refresh rate layar (60/120Hz)
             if (document.body.dataset.studioModalOpen === 'true') {
                 if (pausedAt === null) pausedAt = now;
                 return;
@@ -768,8 +832,10 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
         return () => {
             cancelAnimationFrame(rafId);
             window.removeEventListener('resize', onWindowResize);
+            window.removeEventListener('orientationchange', onOrientationChange);
             window.removeEventListener('scroll', syncScrollPosition);
             document.documentElement.style.removeProperty('--studio-circuit-height');
+            delete document.documentElement.dataset.studioCircuitHeight;
             updateThemeRef.current = null;
 
             planeGeo.dispose();
@@ -790,27 +856,22 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
 
     return (
         <div
+            ref={outerRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
-            style={{ backgroundColor: isDark ? '#0c0a09' : '#fafaf9' }}
+            className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+            style={{ backgroundColor: isDark ? '#080707' : '#fafaf9' }}
         >
-            <div
-                ref={innerWrapperRef}
-                className="relative w-full will-change-transform"
-                style={{ height: '100dvh' }}
-            >
-                <div ref={containerRef} className="h-full w-full" />
+            <div ref={containerRef} className="h-full w-full" />
 
-                {/* Vignette halus agar teks dan angka di kartu tetap tajam */}
-                <div
-                    className="absolute inset-0 transition-opacity duration-300"
-                    style={{
-                        background: isDark
-                            ? 'radial-gradient(circle at 50% 48%, rgba(12, 10, 9, 0.24) 0%, rgba(12, 10, 9, 0.04) 68%, rgba(12, 10, 9, 0) 100%)'
-                            : 'radial-gradient(circle at 50% 48%, rgba(250, 250, 249, 0.45) 0%, rgba(250, 250, 249, 0.08) 68%, rgba(250, 250, 249, 0) 100%)',
-                    }}
-                />
-            </div>
+            {/* Vignette halus agar teks dan angka di kartu tetap tajam */}
+            <div
+                className="absolute inset-0 transition-opacity duration-300"
+                style={{
+                    background: isDark
+                        ? 'radial-gradient(circle at 50% 48%, rgba(8, 7, 7, 0.24) 0%, rgba(8, 7, 7, 0.04) 68%, rgba(8, 7, 7, 0) 100%)'
+                        : 'radial-gradient(circle at 50% 48%, rgba(250, 250, 249, 0.45) 0%, rgba(250, 250, 249, 0.08) 68%, rgba(250, 250, 249, 0) 100%)',
+                }}
+            />
         </div>
     );
 }

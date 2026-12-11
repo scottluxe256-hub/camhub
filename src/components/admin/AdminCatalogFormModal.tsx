@@ -95,6 +95,36 @@ export default function AdminCatalogFormModal({
     const modalRef = useRef<HTMLDivElement | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+    // Tutup seketika tanpa animasi tunda jika AdminPinGate mengunci layar
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleImmediateLock = () => {
+            setIsClosing(false);
+            setIsArmed(false);
+            delete document.body.dataset.studioModalOpen;
+            onClose();
+        };
+
+        const handleVisibility = () => {
+            if (document.visibilityState === 'hidden') {
+                handleImmediateLock();
+            }
+        };
+
+        window.addEventListener('camhub:admin-locked', handleImmediateLock);
+        window.addEventListener('camhub:lock-admin', handleImmediateLock);
+        window.addEventListener('pagehide', handleImmediateLock);
+        document.addEventListener('visibilitychange', handleVisibility);
+
+        return () => {
+            window.removeEventListener('camhub:admin-locked', handleImmediateLock);
+            window.removeEventListener('camhub:lock-admin', handleImmediateLock);
+            window.removeEventListener('pagehide', handleImmediateLock);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [isOpen, onClose]);
+
     useLayoutEffect(() => {
         if (!isOpen) {
             setIsArmed(false);
@@ -194,7 +224,13 @@ export default function AdminCatalogFormModal({
         };
     }, [localPreviewUrl]);
 
-    if (!isOpen || typeof document === 'undefined') return null;
+    if (
+        !isOpen ||
+        typeof document === 'undefined' ||
+        document.body.dataset.adminLocked === 'true'
+    ) {
+        return null;
+    }
 
     const triggerAnimatedClose = () => {
         if (isSaving || isClosing) return;

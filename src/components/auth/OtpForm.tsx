@@ -7,12 +7,14 @@ interface OtpFormProps {
   email: string;
   onSwitchView: (view: AuthView) => void;
   onVerified: (client: SupabaseClient) => void;
+  isDark?: boolean;
 }
 
 export default function OtpForm({
   email,
   onSwitchView,
   onVerified,
+  isDark = true,
 }: OtpFormProps) {
   const {
     otp,
@@ -34,36 +36,86 @@ export default function OtpForm({
         type="button"
         onClick={() => onSwitchView('login')}
         disabled={isVerifying || isSendingInitial}
-        className="absolute top-8 left-8 flex items-center gap-1.5 text-[11px] font-bold text-stone-400 uppercase hover:text-stone-700 disabled:opacity-50"
+        className={`absolute top-8 left-8 flex items-center gap-1.5 text-[11px] font-bold uppercase transition disabled:opacity-50 ${
+          isDark
+            ? 'text-stone-400 hover:text-stone-200'
+            : 'text-stone-400 hover:text-stone-700'
+        }`}
       >
         <ArrowLeft size={14} /> Ubah Email
       </button>
 
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-orange-500/20 bg-orange-500/10 p-2.5">
+      <div
+        className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border p-2.5 ${
+          isDark
+            ? 'border-orange-500/30 bg-orange-500/12'
+            : 'border-orange-500/20 bg-orange-500/10'
+        }`}
+      >
         <img src="/logo.webp" alt="Logo" className="h-full w-full object-contain" />
       </div>
-      <h3 className="text-center font-['Playfair_Display',serif] text-2xl font-bold text-[#1c1917] sm:text-3xl">
+      <h3
+        className={`text-center font-['Playfair_Display',serif] text-2xl font-bold sm:text-3xl ${
+          isDark ? 'text-stone-100' : 'text-[#1c1917]'
+        }`}
+      >
         Masukkan OTP
       </h3>
 
       {isSendingInitial ? (
-        <div className="my-8 flex flex-col items-center justify-center rounded-2xl border border-orange-100 bg-orange-50/50 px-5 py-7 text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+        <div
+          className={`my-8 flex flex-col items-center justify-center rounded-2xl border px-5 py-7 text-center ${
+            isDark
+              ? 'border-orange-500/25 bg-orange-500/10'
+              : 'border-orange-100 bg-orange-50/50'
+          }`}
+        >
+          <div
+            className={`mb-3 flex h-11 w-11 items-center justify-center rounded-full ${
+              isDark
+                ? 'bg-orange-500/20 text-orange-400'
+                : 'bg-orange-100 text-orange-600'
+            }`}
+          >
             <Send className="h-5 w-5 animate-pulse" />
           </div>
-          <p className="text-xs font-bold text-stone-800">
+          <p
+            className={`text-xs font-bold ${
+              isDark ? 'text-stone-100' : 'text-stone-800'
+            }`}
+          >
             Mengirim Kode OTP 6 Digit...
           </p>
-          <p className="mt-1 text-[11px] text-stone-500">
+          <p
+            className={`mt-1 text-[11px] ${
+              isDark ? 'text-stone-400' : 'text-stone-500'
+            }`}
+          >
             Sedang mengirim ke{' '}
-            <span className="font-semibold text-stone-700">{email}</span>
+            <span
+              className={`font-semibold ${
+                isDark ? 'text-stone-200' : 'text-stone-700'
+              }`}
+            >
+              {email}
+            </span>
           </p>
         </div>
       ) : (
         <>
-          <p className="mb-6 mt-1.5 text-center text-xs leading-relaxed text-stone-500">
+          <p
+            className={`mb-6 mt-1.5 text-center text-xs leading-relaxed ${
+              isDark ? 'text-stone-400' : 'text-stone-500'
+            }`}
+          >
             Kode 6 digit telah dikirim ke{' '}
-            <span className="font-bold text-stone-800">{email}</span>
+            <span
+              className={`font-bold ${
+                isDark ? 'text-stone-100' : 'text-stone-800'
+              }`}
+            >
+              {email}
+            </span>
           </p>
 
           <form className="space-y-5" onSubmit={handleVerifyOtp}>
@@ -84,7 +136,11 @@ export default function OtpForm({
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                     onPaste={handleOtpPaste}
-                    className="h-12 w-full rounded-2xl border border-stone-200 bg-stone-50/70 text-center font-['Outfit',sans-serif] text-lg font-extrabold text-[#1c1917] outline-none transition focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60 sm:h-13"
+                    className={`h-12 w-full rounded-2xl border text-center font-['Outfit',sans-serif] text-lg font-extrabold outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60 sm:h-13 ${
+                      isDark
+                        ? 'border-white/15 bg-[#141110] text-stone-100 focus:bg-[#181413]'
+                        : 'border-stone-200 bg-stone-50/70 text-[#1c1917] focus:bg-white'
+                    }`}
                   />
                 ))}
               </div>
@@ -94,7 +150,11 @@ export default function OtpForm({
                   type="button"
                   onClick={handleResendOtp}
                   disabled={cooldown > 0 || isResending}
-                  className="flex items-center gap-1.5 text-xs font-bold text-orange-600 transition hover:text-orange-500 disabled:text-stone-400"
+                  className={`flex items-center gap-1.5 text-xs font-bold transition ${
+                    isDark
+                      ? 'text-orange-400 hover:text-orange-300 disabled:text-stone-500'
+                      : 'text-orange-600 hover:text-orange-500 disabled:text-stone-400'
+                  }`}
                 >
                   {isResending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -111,7 +171,11 @@ export default function OtpForm({
             <button
               type="submit"
               disabled={isVerifying || otp.join('').length !== 6}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-orange-600 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-500 active:scale-[0.98] disabled:opacity-60"
+              className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs font-extrabold text-white shadow-lg transition active:scale-[0.98] disabled:opacity-60 ${
+                isDark
+                  ? 'bg-[#f26500] shadow-[#f26500]/25 hover:bg-[#ff7714]'
+                  : 'bg-orange-600 shadow-orange-600/20 hover:bg-orange-500'
+              }`}
             >
               {isVerifying ? (
                 <>

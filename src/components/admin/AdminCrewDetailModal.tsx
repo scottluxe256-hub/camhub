@@ -72,6 +72,36 @@ export default function AdminCrewDetailModal({
         setSavedFeedback(false);
     }, [member]);
 
+    // Tutup seketika saat AdminPinGate mengunci layar atau tab ditinggalkan
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleImmediateLock = () => {
+            setIsClosing(false);
+            setIsArmed(false);
+            delete document.body.dataset.studioModalOpen;
+            onClose();
+        };
+
+        const handleVisibility = () => {
+            if (document.visibilityState === 'hidden') {
+                handleImmediateLock();
+            }
+        };
+
+        window.addEventListener('camhub:admin-locked', handleImmediateLock);
+        window.addEventListener('camhub:lock-admin', handleImmediateLock);
+        window.addEventListener('pagehide', handleImmediateLock);
+        document.addEventListener('visibilitychange', handleVisibility);
+
+        return () => {
+            window.removeEventListener('camhub:admin-locked', handleImmediateLock);
+            window.removeEventListener('camhub:lock-admin', handleImmediateLock);
+            window.removeEventListener('pagehide', handleImmediateLock);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [isOpen, onClose]);
+
     useLayoutEffect(() => {
         if (!isOpen) {
             setIsArmed(false);
@@ -139,7 +169,13 @@ export default function AdminCrewDetailModal({
         return () => window.removeEventListener('keydown', onKeyDown);
     });
 
-    if (!member || typeof document === 'undefined') return null;
+    if (
+        !member ||
+        typeof document === 'undefined' ||
+        document.body.dataset.adminLocked === 'true'
+    ) {
+        return null;
+    }
 
     const triggerClose = () => {
         if (isClosing) return;

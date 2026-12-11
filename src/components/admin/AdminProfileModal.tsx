@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -45,9 +45,14 @@ export default function AdminProfileModal({
     isDark,
 }: AdminProfileModalProps) {
     const [isClosing, setIsClosing] = useState(false);
+    const ignoreSubmodalUntilRef = useRef<number>(0);
+    const isPickingFileRef = useRef<boolean>(false);
 
     useEffect(() => {
-        if (isOpen) setIsClosing(false);
+        if (isOpen) {
+            setIsClosing(false);
+            isPickingFileRef.current = false;
+        }
     }, [isOpen]);
 
         const requestClose = useCallback(() => {
@@ -110,16 +115,126 @@ export default function AdminProfileModal({
     });
 
     useEffect(() => {
+        if (isFrameModalOpen || isPasswordModalOpen) {
+            ignoreSubmodalUntilRef.current = Date.now() + 600;
+        }
+    }, [isFrameModalOpen, isPasswordModalOpen]);
+
+    useEffect(() => {
         if (!isOpen) return;
+
+        const forceCloseImmediately = () => {
+            isPickingFileRef.current = false;
+            setIsAvatarMenuOpen(false);
+            setIsFrameModalOpen(false);
+            setIsPasswordModalOpen(false);
+            if (cropImageSrc) handleCancelCrop();
+            setIsClosing(false);
+            onClose();
+        };
+
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && !isUploadingPhoto) {
                 if (cropImageSrc) handleCancelCrop();
                 else requestClose();
             }
         };
+
+        const onWindowFocus = () => {
+            window.setTimeout(() => {
+                isPickingFileRef.current = false;
+            }, 400);
+        };
+
+        const onVisibilityChange = () => {
+            if (document.hidden && !isPickingFileRef.current) {
+                forceCloseImmediately();
+            }
+        };
+
+        const isFullScreenGate = (el: HTMLElement) => {
+            if (
+                el.classList.contains('studio-profile-backdrop') ||
+                el.closest('.studio-profile-backdrop') ||
+                el.classList.contains('studio-sched-backdrop') ||
+                el.classList.contains('studio-pdf-backdrop') ||
+                el.classList.contains('studio-genie-backdrop') ||
+                el.classList.contains('swal2-container') ||
+                el.closest('.swal2-container')
+            ) {
+                return false;
+            }
+            const style = window.getComputedStyle(el);
+            if (style.position !== 'fixed' || style.pointerEvents === 'none') {
+                return false;
+            }
+            const rect = el.getBoundingClientRect();
+            const coversViewport =
+                rect.width >= window.innerWidth * 0.9 &&
+                rect.height >= window.innerHeight * 0.9;
+            const zIndex = Number.parseInt(style.zIndex || '0', 10);
+            return coversViewport && (Number.isNaN(zIndex) || zIndex >= 40);
+        };
+
+        const observer = new MutationObserver((mutations) => {
+            if (
+                document.body.dataset.studioLocked === 'true' ||
+                document.body.dataset.pinLocked === 'true' ||
+                document.documentElement.dataset.studioLocked === 'true'
+            ) {
+                forceCloseImmediately();
+                return;
+            }
+
+            if (Date.now() < ignoreSubmodalUntilRef.current) return;
+
+            for (const mutation of mutations) {
+                for (const node of mutation.addedNodes) {
+                    if (!(node instanceof HTMLElement)) continue;
+                    const candidates = [
+                        node,
+                        ...Array.from(node.querySelectorAll<HTMLElement>('*')),
+                    ];
+                    if (candidates.some(isFullScreenGate)) {
+                        forceCloseImmediately();
+                        return;
+                    }
+                }
+            }
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-studio-locked', 'data-pin-locked'],
+        });
+
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isOpen, isUploadingPhoto, cropImageSrc, handleCancelCrop, requestClose]);
+        window.addEventListener('focus', onWindowFocus);
+        window.addEventListener('camhub:pin-lock', forceCloseImmediately);
+        window.addEventListener('studio:pin-lock', forceCloseImmediately);
+        document.addEventListener('visibilitychange', onVisibilityChange);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('focus', onWindowFocus);
+            window.removeEventListener('camhub:pin-lock', forceCloseImmediately);
+            window.removeEventListener('studio:pin-lock', forceCloseImmediately);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [
+        isOpen,
+        isUploadingPhoto,
+        cropImageSrc,
+        handleCancelCrop,
+        requestClose,
+        onClose,
+        setIsAvatarMenuOpen,
+        setIsFrameModalOpen,
+        setIsPasswordModalOpen,
+    ]);
 
     if (!isOpen || typeof document === 'undefined') return null;
 
@@ -314,7 +429,8 @@ export default function AdminProfileModal({
                                                         stiffness: 420,
                                                         damping: 24,
                                                     }}
-                                                    onClick={() => {
+                                                        onClick={() => {
+                                                        isPickingFileRef.current = true;
                                                         setIsAvatarMenuOpen(false);
                                                         fileInputRef.current?.click();
                                                     }}

@@ -43,6 +43,8 @@ export function useInventoryCatalog() {
 
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [editingCamera, setEditingCamera] = useState<CameraRow | null>(null);
+    const [statusModalCamera, setStatusModalCamera] =
+        useState<CameraRow | null>(null);
     const [modalOrigin, setModalOrigin] = useState<ModalAnchorOffset>({
         dx: 0,
         dy: -160,
@@ -51,6 +53,33 @@ export function useInventoryCatalog() {
     const [togglingId, setTogglingId] = useState<string | null>(null);
 
     const lastLocalMutationRef = useRef<number>(0);
+
+    // Tutup otomatis semua pop-up saat AdminPinGate mengunci layar / tab ditinggalkan
+    useEffect(() => {
+        const forceCloseAllModals = () => {
+            setIsFormModalOpen(false);
+            setEditingCamera(null);
+            setStatusModalCamera(null);
+        };
+
+        const handleVisibility = () => {
+            if (document.visibilityState === 'hidden') {
+                forceCloseAllModals();
+            }
+        };
+
+        window.addEventListener('camhub:admin-locked', forceCloseAllModals);
+        window.addEventListener('camhub:lock-admin', forceCloseAllModals);
+        window.addEventListener('pagehide', forceCloseAllModals);
+        document.addEventListener('visibilitychange', handleVisibility);
+
+        return () => {
+            window.removeEventListener('camhub:admin-locked', forceCloseAllModals);
+            window.removeEventListener('camhub:lock-admin', forceCloseAllModals);
+            window.removeEventListener('pagehide', forceCloseAllModals);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, []);
 
     const fetchInventoryData = useCallback(async () => {
         try {
@@ -245,6 +274,26 @@ export function useInventoryCatalog() {
         setEditingCamera(null);
     }, [isSaving]);
 
+    const openStatusModal = useCallback(
+        (camera: CameraRow, triggerEl?: HTMLElement | null) => {
+            if (camera.status === 'Dipinjam') {
+                Toast.fire({
+                    icon: 'warning',
+                    title: 'Unit sedang dipinjam siswa, tidak bisa diubah statusnya',
+                });
+                return;
+            }
+            captureOriginFromTrigger(triggerEl);
+            setStatusModalCamera(camera);
+        },
+        []
+    );
+
+    const closeStatusModal = useCallback(() => {
+        if (togglingId) return;
+        setStatusModalCamera(null);
+    }, [togglingId]);
+
     const suggestCode = useCallback(
         (tipe: string) => {
             const codes = cameras
@@ -363,26 +412,39 @@ export function useInventoryCatalog() {
         [cameras, editingCamera, fetchInventoryData]
     );
 
-    const toggleMaintenanceStatus = useCallback(
-        async (camera: CameraRow) => {
+    const confirmStatusAndCondition = useCallback(
+        async (
+            camera: CameraRow,
+            nextStatus: CameraStatus,
+            nextCondition: string
+        ): Promise<boolean> => {
             if (camera.status === 'Dipinjam') {
                 Toast.fire({
                     icon: 'warning',
                     title: 'Unit sedang dipinjam siswa, tidak bisa diubah ke servis',
                 });
-                return;
+                return false;
             }
 
+            const cleanCondition =
+                nextCondition.trim() ||
+                (nextStatus === 'Maintenance'
+                    ? 'Dalam pengecekan & servis'
+                    : 'Mulus & Siap Pakai');
+
             const prevStatus = camera.status;
-            const nextStatus: CameraStatus =
-                prevStatus === 'Maintenance' ? 'Tersedia' : 'Maintenance';
+            const prevCondition = camera.kondisi;
 
             lastLocalMutationRef.current = Date.now();
             setTogglingId(camera.id);
             setCameras((prev) =>
                 prev.map((item) =>
                     item.id === camera.id
-                        ? { ...item, status: nextStatus }
+                        ? {
+                              ...item,
+                              status: nextStatus,
+                              kondisi: cleanCondition,
+                          }
                         : item
                 )
             );
@@ -390,36 +452,63 @@ export function useInventoryCatalog() {
             try {
                 const { error } = await supabase
                     .from('cameras')
-                    .update({ status: nextStatus })
+                    .update({
+                        status: nextStatus,
+                        kondisi: cleanCondition,
+                    })
                     .eq('id', camera.id);
 
                 if (error) throw error;
 
+                setStatusModalCamera(null);
                 Toast.fire({
                     icon: 'success',
                     title:
                         nextStatus === 'Maintenance'
-                            ? `${camera.kode_inventaris} ditandai Maintenance`
+                            ? `${camera.kode_inventaris} ditandai Servis`
                             : `${camera.kode_inventaris} kembali Tersedia`,
                 });
+                return true;
             } catch (err) {
                 setCameras((prev) =>
                     prev.map((item) =>
                         item.id === camera.id
-                            ? { ...item, status: prevStatus }
+                            ? {
+                                  ...item,
+                                  status: prevStatus,
+                                  kondisi: prevCondition,
+                              }
                             : item
                     )
                 );
                 console.error('Gagal ubah status unit:', err);
                 Toast.fire({
                     icon: 'error',
-                    title: 'Gagal mengubah status alat',
+                    title: 'Gagal mengubah status & kondisi alat',
                 });
+                return false;
             } finally {
                 setTogglingId(null);
             }
         },
         []
+    );
+
+    const toggleMaintenanceStatus = useCallback(
+        async (camera: CameraRow) => {
+            const nextStatus: CameraStatus =
+                camera.status === 'Maintenance' ? 'Tersedia' : 'Maintenance';
+            const fallbackCondition =
+                nextStatus === 'Maintenance'
+                    ? 'Dalam pengecekan & servis'
+                    : 'Mulus & Siap Pakai';
+            await confirmStatusAndCondition(
+                camera,
+                nextStatus,
+                fallbackCondition
+            );
+        },
+        [confirmStatusAndCondition]
     );
 
     const deleteCamera = useCallback(
@@ -490,14 +579,18 @@ export function useInventoryCatalog() {
         setSelectedStatus,
         isFormModalOpen,
         editingCamera,
+        statusModalCamera,
         modalOrigin,
         isSaving,
         togglingId,
         openCreateModal,
         openEditModal,
         closeFormModal,
+        openStatusModal,
+        closeStatusModal,
         suggestCode,
         saveCamera,
+        confirmStatusAndCondition,
         toggleMaintenanceStatus,
         deleteCamera,
     };

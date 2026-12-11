@@ -1,4 +1,4 @@
-import { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
     X,
@@ -512,6 +512,7 @@ const StudioDatePopup = memo(function StudioDatePopup({
 
     return (
         <div
+            data-booking-submodal="true"
             onClick={onClose}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4"
         >
@@ -610,17 +611,112 @@ export default function AdminBookingModal({
         }, 310);
     }, [isClosing, onClose]);
 
+    const ignoreSubmodalUntilRef = useRef<number>(0);
+    const booking = useAdminBookingModal({ isOpen, onClose: requestClose });
+    const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
+
+    const handleOpenDatePopup = useCallback(() => {
+        ignoreSubmodalUntilRef.current = Date.now() + 500;
+        booking.setIsDatePopupOpen(true);
+    }, [booking]);
+
+    const handleOpenTimePopup = useCallback(
+        (target: 'start' | 'end') => {
+            ignoreSubmodalUntilRef.current = Date.now() + 500;
+            booking.setActiveTimeTarget(target);
+        },
+        [booking]
+    );
+
     useEffect(() => {
         if (!isOpen) return;
+
+        const forceCloseImmediately = () => {
+            booking.setIsDatePopupOpen(false);
+            booking.setActiveTimeTarget(null);
+            setIsClosing(false);
+            onClose();
+        };
+
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') requestClose();
         };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isOpen, requestClose]);
 
-    const booking = useAdminBookingModal({ isOpen, onClose: requestClose });
-    const genieVars = useGenieModalOrigin(isOpen, 'fab-bottom-right');
+        const onVisibilityChange = () => {
+            if (document.hidden) {
+                forceCloseImmediately();
+            }
+        };
+
+        const isFullScreenGate = (el: HTMLElement) => {
+            if (
+                el.dataset.bookingSubmodal === 'true' ||
+                el.classList.contains('studio-pdf-backdrop') ||
+                el.classList.contains('studio-genie-backdrop') ||
+                el.classList.contains('swal2-container') ||
+                el.closest('.swal2-container')
+            ) {
+                return false;
+            }
+            const style = window.getComputedStyle(el);
+            if (style.position !== 'fixed' || style.pointerEvents === 'none') {
+                return false;
+            }
+            const rect = el.getBoundingClientRect();
+            const coversViewport =
+                rect.width >= window.innerWidth * 0.9 &&
+                rect.height >= window.innerHeight * 0.9;
+            const zIndex = Number.parseInt(style.zIndex || '0', 10);
+            return coversViewport && (Number.isNaN(zIndex) || zIndex >= 40);
+        };
+
+        const observer = new MutationObserver((mutations) => {
+            if (
+                document.body.dataset.studioLocked === 'true' ||
+                document.body.dataset.pinLocked === 'true' ||
+                document.documentElement.dataset.studioLocked === 'true'
+            ) {
+                forceCloseImmediately();
+                return;
+            }
+
+            if (Date.now() < ignoreSubmodalUntilRef.current) return;
+
+            for (const mutation of mutations) {
+                for (const node of mutation.addedNodes) {
+                    if (!(node instanceof HTMLElement)) continue;
+                    const candidates = [
+                        node,
+                        ...Array.from(node.querySelectorAll<HTMLElement>('*')),
+                    ];
+                    if (candidates.some(isFullScreenGate)) {
+                        forceCloseImmediately();
+                        return;
+                    }
+                }
+            }
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-studio-locked', 'data-pin-locked'],
+        });
+
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('camhub:pin-lock', forceCloseImmediately);
+        window.addEventListener('studio:pin-lock', forceCloseImmediately);
+        document.addEventListener('visibilitychange', onVisibilityChange);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('camhub:pin-lock', forceCloseImmediately);
+            window.removeEventListener('studio:pin-lock', forceCloseImmediately);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [isOpen, requestClose, onClose, booking]);
 
     if (!isOpen || typeof document === 'undefined') return null;
 
@@ -740,8 +836,8 @@ export default function AdminBookingModal({
                                 startTime={booking.startTime}
                                 endTime={booking.endTime}
                                 isScheduleSelectionValid={booking.isScheduleSelectionValid}
-                                onOpenDatePopup={() => booking.setIsDatePopupOpen(true)}
-                                onOpenTimePopup={booking.setActiveTimeTarget}
+                                onOpenDatePopup={handleOpenDatePopup}
+                                onOpenTimePopup={handleOpenTimePopup}
                             />
 
                             {/* 4. ALASAN / KEPERLUAN PINJAM */}

@@ -11,6 +11,15 @@ import { useAuth } from './context/AuthContext';
 const ADMIN_PATH = '/studio-hub';
 const ADMIN_REDIRECT_FLAG = 'camhub_admin_redirected';
 
+function readLandingDarkMode(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return localStorage.getItem('camhub_landing_theme_v1') !== 'light';
+  } catch {
+    return true;
+  }
+}
+
 function checkIsRefreshVisit(): boolean {
   if (typeof window === 'undefined') return false;
   if (typeof window.__CAMHUB_IS_REFRESH__ === 'boolean') {
@@ -27,6 +36,18 @@ export default function App() {
   const { user, profile, isAdmin, loadingAuth, refreshProfile } = useAuth();
   const [isRefreshVisit] = useState<boolean>(() => checkIsRefreshVisit());
   const [isSplashFinished, setIsSplashFinished] = useState(false);
+
+  const [isLandingDark, setIsLandingDark] = useState<boolean>(readLandingDarkMode);
+
+  useEffect(() => {
+    const syncTheme = () => setIsLandingDark(readLandingDarkMode());
+    window.addEventListener('camhub:landing-theme-sync', syncTheme);
+    window.addEventListener('storage', syncTheme);
+    return () => {
+      window.removeEventListener('camhub:landing-theme-sync', syncTheme);
+      window.removeEventListener('storage', syncTheme);
+    };
+  }, []);
 
   const pathname =
     typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -161,6 +182,7 @@ export default function App() {
       {isSplashFinished && needsOnboarding && user && (
         <OnboardingModal
           userId={user.id}
+          isDark={isLandingDark}
           onComplete={async () => {
             await refreshProfile();
           }}
