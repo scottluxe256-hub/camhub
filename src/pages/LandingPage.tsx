@@ -55,9 +55,9 @@ export default function LandingPage({ isSplashFinished = true }: LandingPageProp
         onToggleTheme={toggleTheme}
       />
       <main>
-        <Header />
-        <SessionOne />
-        <Katalog onRequireAuth={requireAuth} />
+        <Header isDark={isDark} />
+        <SessionOne isDark={isDark} />
+        <Katalog isDark={isDark} onRequireAuth={requireAuth} />
         <SessionTwo onRequireAuth={requireAuth} />
       </main>
       <Footer />

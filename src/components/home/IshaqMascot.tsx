@@ -94,7 +94,7 @@ export default function IshaqMascot({ className = '', ...urls }: IshaqMascotProp
         gl={{
           alpha: true,
           antialias: false,
-          preserveDrawingBuffer: true,
+          preserveDrawingBuffer: false,
           powerPreference: 'high-performance',
           toneMapping: THREE.NoToneMapping,
         }}

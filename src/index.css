@@ -30,17 +30,17 @@ html {
 @keyframes iconRingPulse {
 
   0%,
-  65% {
+  54% {
     transform: scale(0.95);
     opacity: 0;
   }
 
-  70% {
+  59% {
     transform: scale(1.16);
     opacity: 0.85;
   }
 
-  90%,
+  82%,
   100% {
     transform: scale(1.38);
     opacity: 0;
@@ -50,27 +50,27 @@ html {
 @keyframes iconCirclePop {
 
   0%,
-  65%,
-  94%,
+  54%,
+  86%,
   100% {
     transform: scale(1);
   }
 
-  70% {
-    transform: scale(1.07);
+  59% {
+    transform: scale(1.08);
   }
 }
 
 @keyframes iconGoldOverlayFlash {
 
   0%,
-  65%,
-  94%,
+  54%,
+  86%,
   100% {
     opacity: 0;
   }
 
-  70% {
+  59% {
     opacity: 1;
   }
 }
@@ -78,37 +78,37 @@ html {
 @keyframes iconMicroShake {
 
   0%,
-  65%,
-  91%,
+  54%,
+  84%,
   100% {
     transform: rotate(0deg) translate3d(0, 0, 0);
   }
 
-  68% {
+  57% {
     transform: rotate(-6deg) translate3d(-0.6px, 0, 0);
   }
 
-  71% {
+  60% {
     transform: rotate(6deg) translate3d(0.6px, 0, 0);
   }
 
-  74% {
+  63% {
     transform: rotate(-5deg) translate3d(-0.5px, 0, 0);
   }
 
-  77% {
+  66% {
     transform: rotate(5deg) translate3d(0.5px, 0, 0);
   }
 
-  80% {
+  70% {
     transform: rotate(-3.5deg) translate3d(-0.3px, 0, 0);
   }
 
-  83% {
+  74% {
     transform: rotate(3.5deg) translate3d(0.3px, 0, 0);
   }
 
-  86% {
+  78% {
     transform: rotate(-2deg) translate3d(0, 0, 0);
   }
 }
@@ -116,33 +116,33 @@ html {
 @keyframes bellRingSwing {
 
   0%,
-  65%,
-  95%,
+  54%,
+  88%,
   100% {
     transform: rotate(0deg);
   }
 
-  69% {
+  58% {
     transform: rotate(15deg);
   }
 
-  73% {
+  62% {
     transform: rotate(-13deg);
   }
 
-  77% {
+  66% {
     transform: rotate(10deg);
   }
 
-  81% {
+  70% {
     transform: rotate(-8deg);
   }
 
-  85% {
+  74% {
     transform: rotate(5deg);
   }
 
-  89% {
+  79% {
     transform: rotate(-3deg);
   }
 }
@@ -150,11 +150,11 @@ html {
 @keyframes clockHourToTwelve {
 
   0%,
-  5% {
+  10% {
     transform: rotate(0deg);
   }
 
-  66%,
+  55%,
   100% {
     transform: rotate(360deg);
   }
@@ -163,11 +163,11 @@ html {
 @keyframes clockMinuteToTwelve {
 
   0%,
-  5% {
+  10% {
     transform: rotate(0deg);
   }
 
-  66%,
+  55%,
   100% {
     transform: rotate(720deg);
   }
@@ -485,3 +485,239 @@ body[data-studio-modal-open='true'] .studio-fab-morph-icon {
     font-weight: 700;
   }
 }
+
+/* =========================================================
+   ALIRAN EKOR CAHAYA SESSION ONE (SYNC TEPAT DI BIBIR IKON 55%)
+   ========================================================= */
+
+@keyframes s1BeamHalo {
+  0%,
+  10% {
+    stroke-dashoffset: 13;
+  }
+
+  55% {
+    stroke-dashoffset: -83;
+  }
+
+  78%,
+  100% {
+    stroke-dashoffset: -104;
+  }
+}
+
+@keyframes s1BeamAura {
+  0%,
+  10% {
+    stroke-dashoffset: 17;
+  }
+
+  55% {
+    stroke-dashoffset: -79;
+  }
+
+  78%,
+  100% {
+    stroke-dashoffset: -104;
+  }
+}
+
+@keyframes s1BeamGlow {
+  0%,
+  10% {
+    stroke-dashoffset: 21;
+  }
+
+  55% {
+    stroke-dashoffset: -75;
+  }
+
+  78%,
+  100% {
+    stroke-dashoffset: -104;
+  }
+}
+
+@keyframes s1BeamBody {
+  0%,
+  10% {
+    stroke-dashoffset: 26;
+  }
+
+  55% {
+    stroke-dashoffset: -70;
+  }
+
+  78%,
+  100% {
+    stroke-dashoffset: -108;
+  }
+}
+
+@keyframes s1BeamCore {
+  0%,
+  10% {
+    stroke-dashoffset: 14;
+  }
+
+  55% {
+    stroke-dashoffset: -82;
+  }
+
+  78%,
+  100% {
+    stroke-dashoffset: -104;
+  }
+}
+
+.s1-beam-halo {
+  stroke-dasharray: 11 200;
+  animation: s1BeamHalo 4s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.s1-beam-aura {
+  stroke-dasharray: 15 200;
+  animation: s1BeamAura 4s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.s1-beam-glow {
+  stroke-dasharray: 19 200;
+  animation: s1BeamGlow 4s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.s1-beam-body {
+  stroke-dasharray: 24 2.2 1.8 2.2 0.8 200;
+  animation: s1BeamBody 4s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.s1-beam-core {
+  stroke-dasharray: 12 200;
+  animation: s1BeamCore 4s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+/* Sinkronisasi jarum jam & animasi internal ikon dengan siklus kabel 4 detik */
+.s1-sync-scope [class*="clockHourToTwelve"],
+.s1-sync-scope [class*="clockMinuteToTwelve"],
+.s1-sync-scope [class*="phoneScanBeam"],
+.s1-sync-scope [class*="liveRadarWave"],
+.s1-sync-scope [style*="clockHourToTwelve"],
+.s1-sync-scope [style*="clockMinuteToTwelve"] {
+  animation-delay: var(--s1-sync-delay, 0ms) !important;
+  animation-play-state: var(--s1-play-state, running) !important;
+}
+
+/* =========================================================
+   BACKGROUND PITA CAHAYA MENGALIR SESSION ONE (GPU-ONLY)
+   ========================================================= */
+
+@keyframes s1RibbonFloat1 {
+  0% {
+    transform: translate3d(-3%, -10px, 0) scaleY(0.94);
+  }
+  50% {
+    transform: translate3d(3%, 14px, 0) scaleY(1.08);
+  }
+  100% {
+    transform: translate3d(-2%, 6px, 0) scaleY(0.97);
+  }
+}
+
+@keyframes s1RibbonFloat2 {
+  0% {
+    transform: translate3d(3%, 12px, 0) scaleY(1.06);
+  }
+  50% {
+    transform: translate3d(-3.5%, -12px, 0) scaleY(0.92);
+  }
+  100% {
+    transform: translate3d(2%, -6px, 0) scaleY(1.03);
+  }
+}
+
+@keyframes s1RibbonFloat3 {
+  0% {
+    transform: translate3d(-2.5%, 10px, 0) scaleY(0.95);
+  }
+  50% {
+    transform: translate3d(3.2%, -14px, 0) scaleY(1.09);
+  }
+  100% {
+    transform: translate3d(-1.5%, -4px, 0) scaleY(0.98);
+  }
+}
+
+@keyframes s1RibbonFloat4 {
+  0% {
+    transform: translate3d(2.5%, -10px, 0) scaleY(1.05);
+  }
+  50% {
+    transform: translate3d(-3%, 12px, 0) scaleY(0.93);
+  }
+  100% {
+    transform: translate3d(1.8%, 5px, 0) scaleY(1.02);
+  }
+}
+
+@keyframes s1RibbonSheenSlide {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.s1-silk-wave-1,
+.s1-silk-wave-2,
+.s1-silk-wave-3,
+.s1-silk-wave-4 {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.s1-silk-wave-1 {
+  animation: s1RibbonFloat1 15s ease-in-out infinite alternate;
+}
+
+.s1-silk-wave-2 {
+  animation: s1RibbonFloat2 19s ease-in-out infinite alternate;
+}
+
+.s1-silk-wave-3 {
+  animation: s1RibbonFloat3 24s ease-in-out infinite alternate;
+}
+
+.s1-silk-wave-4 {
+  animation: s1RibbonFloat4 31s ease-in-out infinite alternate;
+}
+
+.s1-silk-sheen-1,
+.s1-silk-sheen-2,
+.s1-silk-sheen-3,
+.s1-silk-sheen-4 {
+  stroke-dasharray: 46 54;
+  will-change: stroke-dashoffset;
+}
+
+.s1-silk-sheen-1 {
+  animation: s1RibbonSheenSlide 11s linear infinite;
+}
+
+.s1-silk-sheen-2 {
+  animation: s1RibbonSheenSlide 14s linear infinite reverse;
+}
+
+.s1-silk-sheen-3 {
+  animation: s1RibbonSheenSlide 17s linear infinite;
+}
+
+.s1-silk-sheen-4 {
+  animation: s1RibbonSheenSlide 21s linear infinite reverse;
+}
+

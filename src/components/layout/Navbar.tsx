@@ -56,12 +56,15 @@ export default function Navbar({
           {/* LAPISAN KACA MATTE / DOFF TIPIS + PANTULAN BIBIR KACA */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[1px] overflow-hidden rounded-full bg-white/[0.14] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),inset_0_-1px_1px_rgba(28,25,23,0.08)] backdrop-blur-[3.5px] backdrop-saturate-[135%]"
+            className={`pointer-events-none absolute inset-[1px] overflow-hidden rounded-full backdrop-blur-[2.5px] [transform:translateZ(0)] transition-colors duration-300 ${isDark
+              ? 'bg-[#080707]/[0.18] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.28),inset_0_-1px_0.5px_rgba(0,0,0,0.45)]'
+              : 'bg-white/[0.10] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75),inset_0_-1px_0.5px_rgba(28,25,23,0.10)]'
+              }`}
           >
-            {/* Tekstur micro-grain etched matte super halus */}
             <div
               style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")`,
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cg fill='%23ffffff'%3E%3Crect x='1' y='2' width='1' height='1' fill-opacity='.14'/%3E%3Crect x='7' y='5' width='1' height='1' fill-opacity='.16'/%3E%3Crect x='12' y='6' width='1' height='1' fill-opacity='.12'/%3E%3Crect x='2' y='10' width='1' height='1' fill-opacity='.15'/%3E%3Crect x='10' y='11' width='1' height='1' fill-opacity='.14'/%3E%3Crect x='4' y='13' width='1' height='1' fill-opacity='.15'/%3E%3C/g%3E%3Cg fill='%23000000'%3E%3Crect x='3' y='1' width='1' height='1' fill-opacity='.12'/%3E%3Crect x='8' y='7' width='1' height='1' fill-opacity='.14'/%3E%3Crect x='15' y='10' width='1' height='1' fill-opacity='.12'/%3E%3Crect x='7' y='12' width='1' height='1' fill-opacity='.14'/%3E%3C/g%3E%3C/svg%3E")`,
+                backgroundSize: '16px 16px',
               }}
               className="h-full w-full"
             />
@@ -100,7 +103,10 @@ export default function Navbar({
               whileTap={{ scale: 0.94 }}
               aria-label={isExpanded ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               title={isExpanded ? 'Tutup Menu' : 'Buka Menu CamHub'}
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/75 shadow-2xs ring-1 ring-orange-500/25 transition-colors duration-300 hover:bg-white sm:h-10 sm:w-10"
+              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 sm:h-10 sm:w-10 ${isDark
+                ? 'border-orange-500/25 bg-[#080707]/88 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.24)] hover:border-orange-500/55 hover:bg-stone-900'
+                : 'border-orange-500/25 bg-white/75 shadow-2xs hover:bg-white'
+                }`}
             >
               <motion.img
                 src="/logo.webp"
@@ -158,14 +164,21 @@ export default function Navbar({
                                 ease: 'easeOut',
                               },
                             }}
-                            className={`relative whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold transition-colors duration-200 sm:px-2.5 sm:text-xs ${isActive ? 'text-orange-600' : 'text-transparent'
+                            className={`relative whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold transition-colors duration-200 sm:px-2.5 sm:text-xs ${isActive
+                                ? isDark
+                                  ? 'text-orange-400'
+                                  : 'text-orange-600'
+                                : 'text-transparent'
                               }`}
                           >
                             {isActive && (
                               <motion.span
                                 layoutId="dynamic-island-active-pill"
                                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                                className="absolute inset-0 -z-10 rounded-full bg-white/85 shadow-2xs ring-1 ring-orange-500/30"
+                                className={`absolute inset-0 -z-10 rounded-full ring-1 ${isDark
+                                    ? 'bg-[#080707]/88 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.24)] ring-orange-500/35'
+                                    : 'bg-white/85 shadow-2xs ring-orange-500/30'
+                                  }`}
                               />
                             )}
                             {item.name}
@@ -201,15 +214,15 @@ export default function Navbar({
                           onClick={onToggleTheme}
                           aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
                           title={isDark ? 'Mode Terang' : 'Mode Gelap'}
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition active:scale-90 sm:h-8 sm:w-8 ${isDark
-                              ? 'border-orange-500/25 bg-[#080707]/88 text-amber-300 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.24)] hover:border-orange-500/55 hover:bg-stone-900'
-                              : 'border-amber-400/55 bg-white/75 text-[#1c1917] shadow-[0_2px_8px_rgba(234,88,12,0.12)] backdrop-blur-xs hover:border-orange-500/80 hover:text-orange-600'
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition active:scale-90 sm:h-8.5 sm:w-8.5 ${isDark
+                            ? 'border-orange-500/25 bg-[#080707]/88 text-amber-300 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.24)] hover:border-orange-500/55 hover:bg-stone-900'
+                            : 'border-amber-400/55 bg-white/85 text-[#1c1917] shadow-[0_2px_8px_rgba(234,88,12,0.12)] hover:border-orange-500/80 hover:text-orange-600'
                             }`}
                         >
                           {isDark ? (
-                            <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <Sun className="h-4 w-4" />
                           ) : (
-                            <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <Moon className="h-4 w-4" />
                           )}
                         </button>
                       )}
@@ -226,20 +239,20 @@ export default function Navbar({
                         type="button"
                         onClick={userEmail ? () => setIsProfileModalOpen(true) : onRequireAuth}
                         className={`flex shrink-0 items-center rounded-full transition active:scale-95 ${isDark
-                            ? userEmail
-                              ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-orange-500/25 sm:bg-[#080707]/88 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_10px_-2px_rgba(249,115,22,0.22)] sm:hover:border-orange-500/55 sm:hover:bg-stone-900'
-                              : 'gap-1.5 border border-orange-500/25 bg-[#080707]/88 py-0.5 pl-1 pr-2.5 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.22)] hover:border-orange-500/55 hover:bg-stone-900'
-                            : userEmail
-                              ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-amber-400/55 sm:bg-white/75 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_8px_rgba(234,88,12,0.12)] sm:backdrop-blur-xs sm:hover:border-orange-500/80'
-                              : 'gap-1.5 border border-amber-400/55 bg-white/65 py-0.5 pl-1 pr-2.5 shadow-[0_2px_8px_rgba(234,88,12,0.12)] backdrop-blur-xs hover:border-orange-500/80'
+                          ? userEmail
+                            ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-orange-500/25 sm:bg-[#080707]/88 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_10px_-2px_rgba(249,115,22,0.22)] sm:hover:border-orange-500/55 sm:hover:bg-stone-900'
+                            : 'gap-1.5 border border-orange-500/25 bg-[#080707]/88 py-0.5 pl-1 pr-2.5 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.22)] hover:border-orange-500/55 hover:bg-stone-900'
+                          : userEmail
+                            ? 'bg-transparent p-0 sm:gap-1.5 sm:border sm:border-amber-400/55 sm:bg-white/85 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 sm:shadow-[0_2px_8px_rgba(234,88,12,0.12)] sm:hover:border-orange-500/80'
+                            : 'gap-1.5 border border-amber-400/55 bg-white/85 py-0.5 pl-1 pr-2.5 shadow-[0_2px_8px_rgba(234,88,12,0.12)] hover:border-orange-500/80'
                           }`}
                       >
                         {userEmail ? (
                           <>
                             <div
                               className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full p-[2px] sm:h-7 sm:w-7 sm:shadow-none ${isDark
-                                  ? 'shadow-[0_2px_10px_-2px_rgba(249,115,22,0.28)]'
-                                  : 'shadow-[0_2px_8px_rgba(234,88,12,0.16)]'
+                                ? 'shadow-[0_2px_10px_-2px_rgba(249,115,22,0.28)]'
+                                : 'shadow-[0_2px_8px_rgba(234,88,12,0.16)]'
                                 }`}
                             >
                               <motion.div
@@ -255,8 +268,8 @@ export default function Navbar({
 
                               <div
                                 className={`relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full text-[11px] font-bold uppercase sm:text-xs ${isDark
-                                    ? 'bg-orange-500/15 text-orange-300'
-                                    : 'bg-orange-100 text-orange-700'
+                                  ? 'bg-orange-500/15 text-orange-300'
+                                  : 'bg-orange-100 text-orange-700'
                                   }`}
                               >
                                 <span>
@@ -289,8 +302,8 @@ export default function Navbar({
                           <>
                             <div
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1 ring-orange-500/30 ${isDark
-                                  ? 'bg-orange-500/15 text-orange-400'
-                                  : 'bg-stone-100 text-stone-600'
+                                ? 'bg-orange-500/15 text-orange-400'
+                                : 'bg-stone-100 text-stone-600'
                                 }`}
                             >
                               <User className="h-3.5 w-3.5" />
@@ -314,74 +327,58 @@ export default function Navbar({
       </div>
 
       {/* LAYER TEKS ADAPTIF 1-BIT */}
-      {isSplashFinished && isExpanded && !isAnimating &&
-        (
-          [
-            { key: 'diff', blend: 'mix-blend-difference', color: '#ffffff' },
-            { key: 'mono', blend: 'mix-blend-color', color: '#ffffff' },
-            { key: 'dodge', blend: 'mix-blend-color-dodge', color: '#737373' },
-            { key: 'burn', blend: 'mix-blend-color-burn', color: '#d4d4d4' },
-          ] as const
-        ).map((layer) => (
-          <div
-            key={layer.key}
-            aria-hidden="true"
-            style={{ color: layer.color }}
-            className={`pointer-events-none fixed inset-x-0 top-3.5 z-40 flex justify-center px-3 sm:top-4 ${layer.blend}`}
-          >
-            <div className="flex h-[48px] max-w-[96vw] items-center rounded-full p-[6px] sm:h-[54px] sm:p-[7px]">
-              {/* SPACER LOGO */}
-              <div className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
+      {isSplashFinished && isExpanded && !isAnimating && (
+        <div
+          aria-hidden="true"
+          style={{ color: '#ffffff' }}
+          className="pointer-events-none fixed inset-x-0 top-3.5 z-40 flex justify-center px-3 mix-blend-difference [transform:translateZ(0)] sm:top-4"
+        >
+          <div className="flex h-[48px] max-w-[96vw] items-center rounded-full p-[6px] sm:h-[54px] sm:p-[7px]">
+            <div className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
 
-              <div className="flex items-center gap-1.5 pl-2 pr-1 sm:gap-2.5 sm:pl-3 sm:pr-1.5">
-                {/* TEKS MENU */}
-                <div className="flex items-center gap-0.5 sm:gap-1.5">
-                  {navItems.map((item) => {
-                    const isActive = activeSection === item.id;
-                    return (
-                      <span
-                        key={item.name}
-                        className={`whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${isActive ? 'opacity-0' : ''
-                          }`}
-                      >
-                        {item.name}
-                      </span>
-                    );
-                  })}
-                </div>
+            <div className="flex items-center gap-1.5 pl-2 pr-1 sm:gap-2.5 sm:pl-3 sm:pr-1.5">
+              <div className="flex items-center gap-0.5 sm:gap-1.5">
+                {navItems.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <span
+                      key={item.name}
+                      className={`whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${isActive ? 'opacity-0' : ''
+                        }`}
+                    >
+                      {item.name}
+                    </span>
+                  );
+                })}
+              </div>
 
-                {/* PEMBATAS TIPIS */}
-                <div
-                  style={{ backgroundColor: layer.color }}
-                  className="h-4 w-[1px] shrink-0"
-                />
+              <div className="h-4 w-[1px] shrink-0 bg-white" />
 
-                {/* SPACER TEMA, LONCENG & PROFIL AGAR POSISI TEKS TERKUNCI 1:1 */}
-                <div className="flex items-center gap-1.5 opacity-0 sm:gap-2">
-                  {onToggleTheme && <div className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />}
-                  <div className="h-8 w-8 shrink-0 sm:h-8.5 sm:w-8.5" />
-                  {userEmail ? (
-                    <div className="flex shrink-0 items-center sm:gap-1.5 sm:py-0.5 sm:pl-0.5 sm:pr-2.5">
-                      <div className="h-8 w-8 shrink-0 sm:h-7 sm:w-7" />
-                      <span className="hidden max-w-[90px] truncate text-xs font-semibold capitalize sm:inline">
-                        {profileData?.nama_lengkap
-                          ? profileData.nama_lengkap.split(' ')[0]
-                          : userEmail.split('@')[0]}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex shrink-0 items-center gap-1.5 py-0.5 pl-1 pr-2.5">
-                      <div className="h-6 w-6 shrink-0" />
-                      <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">
-                        Masuk
-                      </span>
-                    </div>
-                  )}
-                </div>
+              <div className="flex items-center gap-1.5 opacity-0 sm:gap-2">
+                {onToggleTheme && <div className="h-8 w-8 shrink-0 sm:h-8.5 sm:w-8.5" />}
+                <div className="h-8 w-8 shrink-0 sm:h-8.5 sm:w-8.5" />
+                {userEmail ? (
+                  <div className="flex shrink-0 items-center sm:gap-1.5 sm:py-0.5 sm:pl-0.5 sm:pr-2.5">
+                    <div className="h-8 w-8 shrink-0 sm:h-7 sm:w-7" />
+                    <span className="hidden max-w-[90px] truncate text-xs font-semibold capitalize sm:inline">
+                      {profileData?.nama_lengkap
+                        ? profileData.nama_lengkap.split(' ')[0]
+                        : userEmail.split('@')[0]}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex shrink-0 items-center gap-1.5 py-0.5 pl-1 pr-2.5">
+                    <div className="h-6 w-6 shrink-0" />
+                    <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">
+                      Masuk
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        ))}
+        </div>
+      )}
 
       {/* POP-UP PROFIL & CROP FOTO TERPISAH */}
       <ProfileView

@@ -20,15 +20,86 @@ import { useKatalogData } from '../../logics/katalog/useKatalogData';
 import { useKatalogMarquee } from '../../logics/katalog/useKatalogMarquee';
 
 interface KatalogProps {
+  isDark?: boolean;
   onRequireAuth?: () => void;
 }
 
-export default function Katalog({ onRequireAuth }: KatalogProps) {
+interface FloatingProductWithSweepProps {
+  src: string;
+  alt: string;
+  sweepGradient: string;
+  syncDelay: string;
+  paused: boolean;
+}
+
+function FloatingProductWithSweep({
+  src,
+  alt,
+  sweepGradient,
+  syncDelay,
+  paused,
+}: FloatingProductWithSweepProps) {
+  const [resolvedSrc, setResolvedSrc] = useState(src || '/kamera.webp');
+
+  useEffect(() => {
+    setResolvedSrc(src || '/kamera.webp');
+  }, [src]);
+
+  return (
+    <>
+      {/* Foto Produk Melayang */}
+      <div className="pointer-events-none absolute -top-11 left-1/2 z-20 h-28 w-28 -translate-x-1/2 sm:-top-16 sm:h-44 sm:w-44">
+        <img
+          src={resolvedSrc}
+          alt={alt}
+          draggable={false}
+          className="h-full w-full object-contain"
+          onError={() => {
+            if (resolvedSrc !== '/kamera.webp') {
+              setResolvedSrc('/kamera.webp');
+            }
+          }}
+        />
+      </div>
+
+      {/* Sweep Ter-masking Hanya di Bentuk Fisik Alat & Sejajar 100% dengan Kartu */}
+      <div
+        aria-hidden="true"
+        style={{
+          WebkitMaskImage: `url("${resolvedSrc}")`,
+          maskImage: `url("${resolvedSrc}")`,
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskPosition: 'center top',
+          maskPosition: 'center top',
+        }}
+        className="pointer-events-none absolute inset-x-0 -top-11 bottom-0 z-20 overflow-hidden [--cam-mask:7rem_7rem] [mask-size:var(--cam-mask)] [-webkit-mask-size:var(--cam-mask)] sm:-top-16 sm:[--cam-mask:11rem_11rem]"
+      >
+        <span
+          style={{
+            background: sweepGradient,
+            animation:
+              'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
+            animationDelay: syncDelay,
+            animationPlayState: paused ? 'paused' : 'running',
+          }}
+          className="absolute top-1/2 left-1/2 h-[600px] w-[104px]"
+        />
+      </div>
+    </>
+  );
+}
+
+export default function Katalog({
+  isDark = true,
+  onRequireAuth,
+}: KatalogProps) {
   const { cameras, queuedCameraIds, loading, refreshQueue } = useKatalogData();
 
   const [activeFilter, setActiveFilter] = useState<string>('Semua Alat');
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [selectedCamera, setSelectedCamera] = useState<CameraItem | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, true>>({});
   const [isDesktopMd, setIsDesktopMd] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : false
   );
@@ -62,6 +133,15 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
     resetKey: `${activeFilter}-${filteredCameras.length}-${isDesktopMd}`,
   });
 
+  const sweepGradient = isDark
+    ? 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.52) 50%, rgba(255,255,255,0) 100%)'
+    : 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.88) 50%, rgba(255,255,255,0) 100%)';
+
+  const syncDelay = useMemo(
+    () => `-${((Date.now() % 5500) / 1000).toFixed(3)}s`,
+    []
+  );
+
   const handleOpenBooking = async (item: CameraItem) => {
     if (consumeWasDragged()) return;
 
@@ -86,19 +166,33 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
     const isMaintenance = item.status === 'Maintenance';
     const hasQueueToday = queuedCameraIds.has(item.id);
 
+    const imgSrc = failedImages[item.id]
+      ? '/kamera.webp'
+      : item.image_url || '/kamera.webp';
+
     return (
       <div
         key={keyId}
-        className={`relative flex flex-col justify-between rounded-3xl bg-white p-3.5 pt-16 shadow-md shadow-stone-200/70 transition-transform duration-300 hover:-translate-y-1 sm:rounded-[2rem] sm:p-6 sm:pt-24 ${extraClass}`}
+        className={`relative flex flex-col justify-between rounded-3xl p-3.5 pt-16 [backface-visibility:hidden] [transform:translateZ(0)] transition-transform duration-300 hover:-translate-y-1 sm:rounded-[2rem] sm:p-6 sm:pt-24 ${
+          isDark
+            ? 'border border-orange-500/20 bg-[#080707]/92 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.10)] hover:border-orange-500/45'
+            : 'bg-white shadow-md shadow-stone-200/70'
+        } ${extraClass}`}
       >
         {/* Badge Status */}
         <div
           className={`absolute top-3 left-3 z-10 flex h-7 w-7 items-center justify-center rounded-xl border sm:top-4 sm:left-4 sm:h-9 sm:w-9 sm:rounded-2xl ${
             isMaintenance
-              ? 'border-amber-200 bg-amber-50 text-amber-600'
+              ? isDark
+                ? 'border-amber-500/30 bg-amber-500/12 text-amber-400'
+                : 'border-amber-200 bg-amber-50 text-amber-600'
               : hasQueueToday
-                ? 'border-blue-200 bg-blue-50 text-blue-600'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-600'
+                ? isDark
+                  ? 'border-sky-500/30 bg-sky-500/12 text-sky-400'
+                  : 'border-blue-200 bg-blue-50 text-blue-600'
+                : isDark
+                  ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-400'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-600'
           }`}
           title={
             isMaintenance
@@ -118,22 +212,56 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
         </div>
 
         {/* Jumlah Stok Unit */}
-        <span className="absolute top-3.5 right-3.5 z-10 rounded-full bg-stone-100/90 px-2 py-0.5 text-[9px] font-bold text-stone-500 sm:top-5 sm:right-5 sm:px-2.5 sm:text-[10px]">
+        <span
+          className={`absolute top-3.5 right-3.5 z-10 rounded-full px-2 py-0.5 text-[9px] font-bold sm:top-5 sm:right-5 sm:px-2.5 sm:text-[10px] ${
+            isDark
+              ? 'border border-white/10 bg-white/[0.06] text-stone-300'
+              : 'bg-stone-100/90 text-stone-500'
+          }`}
+        >
           {Math.max(1, item.stok ?? 1)} Unit
         </span>
 
-        {/* Foto Produk Melayang */}
-        <div className="pointer-events-none absolute -top-11 left-1/2 z-10 h-28 w-28 -translate-x-1/2 sm:-top-16 sm:h-44 sm:w-44">
+        {/* Foto Produk Melayang + Sweep Ter-masking Hanya di Bentuk Fisik Alat */}
+        <div className="pointer-events-none absolute -top-11 left-1/2 z-20 h-28 w-28 -translate-x-1/2 sm:-top-16 sm:h-44 sm:w-44">
           <img
-            src={item.image_url || '/kamera.webp'}
+            src={imgSrc}
             alt={item.nama_barang}
             draggable={false}
-            decoding="async"
             className="h-full w-full object-contain"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = '/kamera.webp';
+            onError={() => {
+              if (!failedImages[item.id]) {
+                setFailedImages((prev) => ({ ...prev, [item.id]: true }));
+              }
             }}
           />
+
+          {/* Lapisan Sweep Khusus Siluet Alat (Area Transparan Tetap Bersih) */}
+          <div
+            aria-hidden="true"
+            style={{
+              WebkitMaskImage: `url("${imgSrc}")`,
+              maskImage: `url("${imgSrc}")`,
+              WebkitMaskSize: 'contain',
+              maskSize: 'contain',
+              WebkitMaskRepeat: 'no-repeat',
+              maskRepeat: 'no-repeat',
+              WebkitMaskPosition: 'center',
+              maskPosition: 'center',
+            }}
+            className="absolute inset-0 overflow-hidden"
+          >
+            <span
+              style={{
+                background: sweepGradient,
+                animation:
+                  'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
+                animationDelay: syncDelay,
+                animationPlayState: isBookingModalOpen ? 'paused' : 'running',
+              }}
+              className="absolute top-[calc(50%+75px)] left-1/2 h-[600px] w-[96px] sm:top-[calc(50%+100px)]"
+            />
+          </div>
         </div>
 
         {/* Nama & Kategori Alat */}
@@ -141,7 +269,11 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
           <span className="line-clamp-1 text-[9px] font-bold tracking-widest text-stone-400 uppercase sm:text-[10px]">
             {item.tipe || 'Peralatan Lab'}
           </span>
-          <h3 className="mt-1 line-clamp-1 font-['Playfair_Display',serif] text-sm font-bold leading-tight text-[#1c1917] sm:mt-1.5 sm:text-lg">
+          <h3
+            className={`mt-1 line-clamp-1 font-['Playfair_Display',serif] text-sm font-bold leading-tight sm:mt-1.5 sm:text-lg ${
+              isDark ? 'text-stone-100' : 'text-[#1c1917]'
+            }`}
+          >
             {item.nama_barang}
           </h3>
         </div>
@@ -151,40 +283,53 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
           {isMaintenance ? (
             <button
               disabled
-              className="flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-[10.5px] font-bold text-amber-600 opacity-80 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs"
+              className={`flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+                isDark
+                  ? 'border-amber-500/25 bg-amber-500/10 text-amber-400/90'
+                  : 'border-amber-200 bg-amber-50 text-amber-600 opacity-80'
+              }`}
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Perbaikan
             </button>
           ) : hasQueueToday ? (
             <button
               onClick={() => handleOpenBooking(item)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-2 text-[10.5px] font-bold text-orange-600 transition hover:border-orange-300 hover:bg-orange-100 active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs"
+              className={`flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+                isDark
+                  ? 'border-[#f26500]/35 bg-[#f26500]/12 text-[#ff9e3d] hover:border-[#ff881a]/55 hover:bg-[#f26500]/20'
+                  : 'border-orange-200 bg-orange-50 text-orange-600 hover:border-orange-300 hover:bg-orange-100'
+              }`}
             >
               <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Lihat Antrian
             </button>
           ) : (
             <button
               onClick={() => handleOpenBooking(item)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-full bg-orange-600 px-3 py-2 text-[10.5px] font-bold text-white shadow-md shadow-orange-600/25 transition hover:bg-orange-500 active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs"
+              className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10.5px] font-bold text-white shadow-md transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+                isDark
+                  ? 'bg-[#f26500] shadow-[#f26500]/30 hover:bg-[#ff7714]'
+                  : 'bg-orange-600 shadow-orange-600/25 hover:bg-orange-500'
+              }`}
             >
               <Zap className="h-3.5 w-3.5 shrink-0 fill-white/20 sm:h-4 sm:w-4" /> Pinjam
             </button>
           )}
         </div>
 
-        {/* Light Sweep Putih Polos 45° (Kiri Atas -> Kanan Bawah, perlahan & smooth serentak) */}
+        {/* Sweep Cahaya Khusus Badan Kartu (Persis Inventory Admin) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-11 bottom-0 z-20 overflow-hidden rounded-3xl sm:-top-16 sm:rounded-[2rem]"
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-3xl sm:rounded-[2rem]"
         >
           <span
             style={{
-              background:
-                'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 18%, rgba(255,255,255,0.62) 36%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0.62) 64%, rgba(255,255,255,0.18) 82%, rgba(255,255,255,0) 100%)',
+              background: sweepGradient,
               animation:
                 'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
+              animationDelay: syncDelay,
+              animationPlayState: isBookingModalOpen ? 'paused' : 'running',
             }}
-            className="absolute top-1/2 left-1/2 h-[600px] w-[115px] will-change-transform"
+            className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
           />
         </div>
       </div>
@@ -195,7 +340,13 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
     'grid shrink-0 grid-flow-col grid-rows-2 auto-cols-[164px] gap-x-3.5 gap-y-14 sm:auto-cols-[220px] sm:gap-x-5 sm:gap-y-20 md:auto-cols-[260px] lg:auto-cols-[288px] lg:gap-x-6';
 
   return (
-    <section ref={sectionRef} id="katalog" className="bg-[#fafaf9] py-16 sm:py-24">
+    <section
+      ref={sectionRef}
+      id="katalog"
+      className={`relative overflow-hidden py-16 transition-colors duration-300 sm:py-24 ${
+        isDark ? 'bg-[#080707]' : 'bg-[#fafaf9]'
+      }`}
+    >
       <style>{`
         @keyframes katalogLightSweep {
           0% {
@@ -214,20 +365,79 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
         }
       `}</style>
 
+      {/* =========================================================
+          STUDIO SOFTBOX LIGHT SHAFTS (100% CSS STATIS, 0 BLUR GPU)
+         ========================================================= */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      >
+        {/* Garis tipis bibir softbox melebar tepat di bawah foto SessionOne */}
+        {isDark && (
+          <div
+            className="absolute inset-x-0 top-0 h-[1px]"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 4%, rgba(255, 255, 255, 0.2) 50%, transparent 96%)',
+            }}
+          />
+        )}
+
+        {/* Pendaran Softbox Utama Lebar & Memanjang Sampai Bawah Kartu */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isDark
+              ? 'radial-gradient(ellipse 120% 96% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.055) 46%, rgba(255, 255, 255, 0.018) 76%, rgba(8, 7, 7, 0) 98%)'
+              : 'radial-gradient(ellipse 120% 96% at 50% 0%, rgba(255, 255, 255, 0.8) 0%, rgba(250, 250, 249, 0) 85%)',
+          }}
+        />
+
+        {/* Sorot Softbox Membuka Lebar ke Kiri Bawah */}
+        <div
+          style={{
+            background: isDark
+              ? 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.025) 22%, rgba(255, 255, 255, 0.068) 50%, rgba(255, 255, 255, 0.025) 78%, transparent 100%)'
+              : 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.65) 62%, transparent 98%)',
+            maskImage:
+              'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.65) 62%, transparent 98%)',
+          }}
+          className="absolute -top-12 left-[24%] h-[108%] w-[280px] origin-top rotate-[20deg] sm:left-[34%] sm:w-[460px]"
+        />
+
+        {/* Sorot Softbox Membuka Lebar ke Kanan Bawah */}
+        <div
+          style={{
+            background: isDark
+              ? 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.025) 22%, rgba(255, 255, 255, 0.068) 50%, rgba(255, 255, 255, 0.025) 78%, transparent 100%)'
+              : 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.65) 62%, transparent 98%)',
+            maskImage:
+              'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.65) 62%, transparent 98%)',
+          }}
+          className="absolute -top-12 right-[24%] h-[108%] w-[280px] origin-top -rotate-[20deg] sm:right-[34%] sm:w-[460px]"
+        />
+      </div>
+
       <BookingModal
         isOpen={isBookingModalOpen}
         onClose={handleCloseBookingModal}
         camera={selectedCamera}
       />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
         <div className="text-center">
           <motion.h2
             initial={{ opacity: 0, y: -20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.15 }}
             transition={{ duration: 0.6 }}
-            className="font-['Playfair_Display',serif] text-3xl font-bold text-[#1c1917] sm:text-4xl"
+            className={`font-['Playfair_Display',serif] text-3xl font-bold sm:text-4xl ${
+              isDark ? 'text-stone-100' : 'text-[#1c1917]'
+            }`}
           >
             Katalog Inventaris
           </motion.h2>
@@ -236,7 +446,9 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.15 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-3 text-sm text-stone-500"
+            className={`mt-3 text-sm ${
+              isDark ? 'text-stone-400' : 'text-stone-500'
+            }`}
           >
             Pilih dan pinjam peralatan produksi yang kamu butuhkan untuk proyek multimedia-mu.
           </motion.p>
@@ -261,14 +473,22 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
               whileTap={{ scale: 0.95 }}
               transition={{ type: 'spring', stiffness: 400, damping: 17 }}
               className={`relative pb-2 text-xs font-semibold outline-none transition-colors duration-200 sm:text-sm ${
-                activeFilter === filter ? 'text-orange-600' : 'text-stone-400 hover:text-stone-700'
+                activeFilter === filter
+                  ? isDark
+                    ? 'text-[#ff881a]'
+                    : 'text-orange-600'
+                  : isDark
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-400 hover:text-stone-700'
               }`}
             >
               <span>{filter}</span>
               {activeFilter === filter && (
                 <motion.div
                   layoutId="underline-filter"
-                  className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-orange-600"
+                  className={`absolute bottom-0 left-0 h-0.5 w-full rounded-full ${
+                    isDark ? 'bg-[#f26500]' : 'bg-orange-600'
+                  }`}
                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 />
               )}
@@ -278,7 +498,11 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
 
         {loading ? (
           <div className="flex h-64 flex-col items-center justify-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+            <Loader2
+              className={`h-8 w-8 animate-spin ${
+                isDark ? 'text-[#f26500]' : 'text-orange-600'
+              }`}
+            />
             <span className="text-xs font-medium text-stone-400">
               Memuat inventaris dari database...
             </span>
@@ -324,8 +548,9 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
               <div
                 aria-hidden="true"
                 style={{
-                  background:
-                    'linear-gradient(to right, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(255,255,255,0.45) 64%, rgba(250,250,249,0) 100%)',
+                  background: isDark
+                    ? 'linear-gradient(to right, #080707 0%, rgba(8,7,7,0.92) 28%, rgba(8,7,7,0.45) 64%, rgba(8,7,7,0) 100%)'
+                    : 'linear-gradient(to right, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(255,255,255,0.45) 64%, rgba(250,250,249,0) 100%)',
                 }}
                 className="pointer-events-none absolute inset-y-0 left-0 z-30 w-8 sm:w-14"
               />
@@ -334,8 +559,9 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
               <div
                 aria-hidden="true"
                 style={{
-                  background:
-                    'linear-gradient(to left, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(255,255,255,0.45) 64%, rgba(250,250,249,0) 100%)',
+                  background: isDark
+                    ? 'linear-gradient(to left, #080707 0%, rgba(8,7,7,0.92) 28%, rgba(8,7,7,0.45) 64%, rgba(8,7,7,0) 100%)'
+                    : 'linear-gradient(to left, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(255,255,255,0.45) 64%, rgba(250,250,249,0) 100%)',
                 }}
                 className="pointer-events-none absolute inset-y-0 right-0 z-30 w-8 sm:w-14"
               />
@@ -362,7 +588,11 @@ export default function Katalog({ onRequireAuth }: KatalogProps) {
               </div>
             </div>
 
-            <p className="mt-2 text-center text-[11px] font-medium text-stone-400">
+            <p
+              className={`mt-2 text-center text-[11px] font-medium ${
+                isDark ? 'text-stone-500' : 'text-stone-400'
+              }`}
+            >
               Sentuh & geser untuk menjelajahi inventaris secara manual ↔
             </p>
           </motion.div>

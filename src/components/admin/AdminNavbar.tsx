@@ -408,13 +408,8 @@ export default function AdminNavbar({
                             : 'border-stone-300/90 bg-[#f7f5f2]/90'
                             }`}
                     >
-                        <button
-                            type="button"
-                            data-studio-schedule-right-trigger
-                            onClick={() => openScheduleFrom('schedule-top-right')}
-                            title="Klik untuk ubah jadwal operasional lab"
-                            className="flex items-center gap-1.5 pl-2 pr-0.5 text-left opacity-90 transition-opacity hover:opacity-100"
-                        >
+                        {/* Indikator Statis Status & Jam Real-Time */}
+                        <div className="flex select-none items-center gap-1.5 pl-2 pr-0.5 text-left">
                             {telemetry.status === 'buka' && (
                                 <DoorOpen className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                             )}
@@ -454,7 +449,7 @@ export default function AdminNavbar({
                                     {telemetry.clockText}
                                 </span>
                             </div>
-                        </button>
+                        </div>
 
                         <div
                             className={`h-4 w-[1px] shrink-0 ${isDark ? 'bg-white/15' : 'bg-stone-900/15'
