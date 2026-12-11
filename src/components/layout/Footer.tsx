@@ -2,14 +2,16 @@ import { Mail, ShieldCheck, Camera, CheckCircle2, Zap } from 'lucide-react';
 import { FaInstagram, FaTiktok, FaTelegram, FaWhatsapp } from 'react-icons/fa6';
 import { motion, type Variants } from 'framer-motion';
 
+interface FooterProps {
+  isDark?: boolean;
+}
+
 const HIGHLIGHTS = [
   { icon: ShieldCheck, label: 'Verifikasi NIS Valid' },
   { icon: Camera, label: 'QC Sensor & Baterai' },
   { icon: CheckCircle2, label: 'Khusus Internal Sekolah' },
   { icon: Zap, label: 'Slot Booking 5 Hari' },
 ] as const;
-
-const GLASS_GRAIN_BG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")`;
 
 const barContainerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -51,25 +53,42 @@ const columnItemVariants: Variants = {
   },
 };
 
-export default function Footer() {
+export default function Footer({ isDark = true }: FooterProps) {
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-stone-800 bg-stone-950 font-['Outfit',sans-serif] text-white">
-      {/* BACKGROUND GAMBAR 100% OPACITY (0 SCALE & 0 BACKDROP-BLUR AGAR 60FPS) */}
+    <footer
+      className={`relative z-10 overflow-hidden border-t font-['Outfit',sans-serif] text-white transition-colors duration-300 ${
+        isDark ? 'border-white/15 bg-[#080707]' : 'border-stone-800 bg-stone-950'
+      }`}
+    >
+      {/* BACKGROUND GAMBAR (0 SCALE & 0 BACKDROP-BLUR AGAR 60FPS) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <img
           src="/footer.avif"
           alt=""
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover opacity-100"
+          style={{ opacity: isDark ? 0.78 : 1 }}
+          className="h-full w-full object-cover transition-opacity duration-300"
         />
         {/* Vignette ringan agar foto tetap jelas tembus di balik kaca namun teks tetap terbaca */}
-        <div className="absolute inset-0 bg-gradient-to-b from-stone-950/45 via-stone-950/35 to-stone-950/60" />
+        <div
+          className={`absolute inset-0 bg-gradient-to-b ${
+            isDark
+              ? 'from-[#080707]/60 via-[#080707]/35 to-[#080707]/65'
+              : 'from-stone-950/45 via-stone-950/35 to-stone-950/60'
+          }`}
+        />
       </div>
 
       <div className="relative z-10">
         {/* VALUE PROPOSITION BAR (GLASS STRIP TANPA BLUR) */}
-        <div className="border-b border-white/20 bg-stone-950/45 bg-gradient-to-r from-white/[0.1] via-white/[0.04] to-white/[0.1] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+        <div
+          className={`border-b px-4 py-4 ${
+            isDark
+              ? 'border-white/15 bg-[#0c0a09]/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+              : 'border-white/20 bg-stone-950/45 bg-gradient-to-r from-white/[0.1] via-white/[0.04] to-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+          }`}
+        >
           <motion.div
             variants={barContainerVariants}
             initial="hidden"
@@ -93,23 +112,25 @@ export default function Footer() {
           </motion.div>
         </div>
 
-        {/* KONTEN UTAMA FOOTER (GLASSMORPHISM ALA NAVBAR TANPA BLUR) */}
+        {/* KONTEN UTAMA FOOTER (KARTU GLASS POLOS ALA SESSION ONE & TWO TANPA BLUR) */}
         <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
           <motion.div
             variants={cardContainerVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.1 }}
-            style={{ willChange: 'transform, opacity' }}
-            className="relative overflow-hidden rounded-[2rem] border-t border-l border-white/40 border-r border-b border-white/15 bg-stone-950/35 bg-gradient-to-br from-white/[0.18] via-white/[0.08] to-white/[0.03] p-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),inset_0_-1px_1px_rgba(0,0,0,0.25),0_20px_45px_rgba(0,0,0,0.4)] sm:p-12"
+            style={{
+              willChange: 'transform, opacity',
+              backgroundImage: isDark
+                ? 'linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 55%, rgba(0, 0, 0, 0.24) 100%)'
+                : 'linear-gradient(145deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 52%, rgba(255, 255, 255, 0.02) 100%)',
+            }}
+            className={`relative overflow-hidden rounded-[2rem] border p-6 sm:p-12 ${
+              isDark
+                ? 'border-white/18 bg-[#0c0a09]/[0.76] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_34px_rgba(0,0,0,0.62)]'
+                : 'border-white/35 bg-stone-950/[0.50] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.22),0_14px_30px_rgba(0,0,0,0.32)]'
+            }`}
           >
-            {/* Tekstur micro-grain etched matte statis ala Navbar */}
-            <div
-              aria-hidden="true"
-              style={{ backgroundImage: GLASS_GRAIN_BG }}
-              className="pointer-events-none absolute inset-0"
-            />
-
             <div className="relative z-10 mb-10 flex justify-center sm:mb-12">
               <div className="grid w-full max-w-5xl grid-cols-2 gap-x-5 gap-y-8 sm:gap-8 md:grid-cols-4">
                 {/* KOLOM 1: IDENTITAS LAB */}
@@ -122,14 +143,14 @@ export default function Footer() {
                   <p className="text-[11px] font-normal leading-relaxed text-stone-100/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
                     Sistem informasi reservasi peralatan laboratorium multimedia. Dikelola terpusat untuk kelancaran tugas praktik, dokumentasi kegiatan, dan proyek Ujikom.
                   </p>
-                  <p className="text-[10.5px] font-semibold text-orange-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-[11px]">
+                  <p className="text-[10.5px] font-semibold text-orange-400 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-[11px]">
                     Lokasi: Ruang Studio Multimedia Lt. 2
                   </p>
                 </motion.div>
 
                 {/* KOLOM 2: FOKUS LAYANAN */}
                 <motion.div variants={columnItemVariants} className="space-y-2.5 sm:space-y-3">
-                  <h3 className="text-[11px] font-black tracking-wider text-orange-300 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
+                  <h3 className="text-[11px] font-black tracking-wider text-orange-400 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
                     Fokus Layanan
                   </h3>
                   <ul className="space-y-2 text-[11px] font-medium text-stone-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
@@ -154,7 +175,7 @@ export default function Footer() {
 
                 {/* KOLOM 3: KETENTUAN LAB */}
                 <motion.div variants={columnItemVariants} className="space-y-2.5 sm:space-y-3">
-                  <h3 className="text-[11px] font-black tracking-wider text-orange-300 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
+                  <h3 className="text-[11px] font-black tracking-wider text-orange-400 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
                     Ketentuan Lab
                   </h3>
                   <ul className="space-y-2 text-[11px] font-medium text-stone-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
@@ -179,7 +200,7 @@ export default function Footer() {
 
                 {/* KOLOM 4: JAM OPERASIONAL STUDIO */}
                 <motion.div variants={columnItemVariants} className="space-y-2.5 sm:space-y-3">
-                  <h3 className="text-[11px] font-black tracking-wider text-orange-300 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
+                  <h3 className="text-[11px] font-black tracking-wider text-orange-400 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-xs">
                     Jam Operasional
                   </h3>
                   <ul className="space-y-2 text-[11px] font-medium text-stone-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:space-y-2.5 sm:text-xs">
@@ -193,7 +214,7 @@ export default function Footer() {
                     </li>
                     <li className="flex items-center justify-between gap-2">
                       <span>Sabtu – Minggu</span>
-                      <span className="font-bold text-orange-300">Libur / Tutup</span>
+                      <span className="font-bold text-orange-400">Libur / Tutup</span>
                     </li>
                   </ul>
                 </motion.div>
@@ -213,7 +234,7 @@ export default function Footer() {
 
               <div className="flex flex-1 justify-center text-center">
                 <p>
-                  © {new Date().getFullYear()} <span className="font-bold text-white">CamHub</span>. Proyek Ujikom oleh <span className="font-bold text-orange-300">Ishaq Nirwasita</span>.
+                  © {new Date().getFullYear()} <span className="font-bold text-white">CamHub</span>. Proyek Ujikom oleh <span className="font-bold text-orange-400">Ishaq Nirwasita</span>.
                 </p>
               </div>
 

@@ -44,7 +44,7 @@ const FeatureCircleIcon = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={`relative flex shrink-0 items-center justify-center ${dim}`}
+      className={`relative flex shrink-0 items-center justify-center [contain:layout_style] ${dim}`}
     >
       <span
         aria-hidden="true"
@@ -52,12 +52,12 @@ const FeatureCircleIcon = React.forwardRef<
           ...syncedAnimStyle,
           visibility: paused ? 'hidden' : 'visible',
         }}
-        className="pointer-events-none absolute inset-0 rounded-full border-[1.5px] border-amber-400 animate-[iconRingPulse_4s_ease-out_infinite] will-change-transform"
+        className="pointer-events-none absolute inset-0 rounded-full border-[1.5px] border-amber-400 animate-[iconRingPulse_4s_ease-out_infinite]"
       />
 
       <div
         style={syncedAnimStyle}
-        className={`relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full animate-[iconCirclePop_4s_ease-out_infinite] will-change-transform ${
+        className={`relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full animate-[iconCirclePop_4s_ease-out_infinite] ${
           isDark
             ? 'bg-[#141110] text-orange-400 ring-1 ring-orange-500/45 shadow-[0_0_18px_rgba(249,115,22,0.28)]'
             : 'bg-orange-50 text-orange-600 ring-1 ring-orange-300/80'
@@ -69,7 +69,7 @@ const FeatureCircleIcon = React.forwardRef<
             ...syncedAnimStyle,
             visibility: paused ? 'hidden' : 'visible',
           }}
-          className={`pointer-events-none absolute inset-0 rounded-full border animate-[iconGoldOverlayFlash_4s_ease-out_infinite] will-change-opacity ${
+          className={`pointer-events-none absolute inset-0 rounded-full border animate-[iconGoldOverlayFlash_4s_ease-out_infinite] ${
             isDark
               ? 'border-amber-400/75 bg-amber-500/25'
               : 'border-yellow-500/85 bg-amber-200'
@@ -80,8 +80,8 @@ const FeatureCircleIcon = React.forwardRef<
           style={innerSyncStyle}
           className={
             isBell
-              ? 's1-sync-scope relative z-10 origin-top animate-[bellRingSwing_4s_ease-in-out_infinite] will-change-transform'
-              : 's1-sync-scope relative z-10 animate-[iconMicroShake_4s_ease-in-out_infinite] will-change-transform'
+              ? 's1-sync-scope relative z-10 origin-top animate-[bellRingSwing_4s_ease-in-out_infinite]'
+              : 's1-sync-scope relative z-10 animate-[iconMicroShake_4s_ease-in-out_infinite]'
           }
         >
           {icon}
@@ -125,7 +125,7 @@ function SessionOneCircuitSvg({
     <svg
       aria-hidden="true"
       viewBox={`0 0 ${layout.width} ${layout.height}`}
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible [backface-visibility:hidden] [contain:layout_style_paint] [transform:translateZ(0)]"
     >
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {layout.traces.map((t) => (
@@ -138,7 +138,12 @@ function SessionOneCircuitSvg({
         ))}
       </g>
 
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        shapeRendering="optimizeSpeed"
+      >
         {layout.traces.map((t) => (
           <g key={t.id}>
             <path
@@ -238,6 +243,16 @@ export default function SessionOne({ isDark = true }: SessionOneProps) {
     setIconRef,
   } = useSessionOne();
 
+  const [isMascotTransitioning, setIsMascotTransitioning] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMascotTransitioning(true);
+    const timer = window.setTimeout(() => {
+      setIsMascotTransitioning(false);
+    }, 580);
+    return () => window.clearTimeout(timer);
+  }, [mascotVisible]);
+
   const paused = !inView || !circuitLayout;
   const hasLayout = Boolean(circuitLayout);
   const syncDelay = React.useMemo(
@@ -258,7 +273,7 @@ export default function SessionOne({ isDark = true }: SessionOneProps) {
       <div className="relative w-full">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-44 bottom-0 z-[5] overflow-hidden [--s1-cy:58%] [transform:translateZ(0)] sm:-top-36 md:[--s1-cy:54%]"
+          className="pointer-events-none absolute inset-x-0 -top-44 bottom-0 z-[5] overflow-hidden [--s1-cy:58%] [backface-visibility:hidden] [contain:paint] [transform:translateZ(0)] sm:-top-36 md:[--s1-cy:54%]"
         >
           {isDark && (
             <>
@@ -281,7 +296,7 @@ export default function SessionOne({ isDark = true }: SessionOneProps) {
                   maskImage:
                     'radial-gradient(56% 48% at 50% var(--s1-cy), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 44%, rgba(0, 0, 0, 0.14) 72%, transparent 94%)',
                 }}
-                className="absolute inset-0"
+                className="absolute inset-0 [backface-visibility:hidden] [contain:paint]"
               />
 
               {/* 3. Pendar Studio Daylight di Bibir Atas /sessions1.avif (Dipanjangkan Sedikit) */}
@@ -416,26 +431,20 @@ export default function SessionOne({ isDark = true }: SessionOneProps) {
                   ref={mascotRef}
                   className="pointer-events-none relative -mx-7 flex h-[396px] w-[228px] shrink-0 items-center justify-center sm:-mx-6 sm:h-[440px] sm:w-[252px]"
                 >
-                  <motion.div
-                    initial={false}
-                    animate={{
-                      opacity: mascotVisible ? 1 : 0,
-                      y: mascotVisible ? 0 : scrollDir === 'down' ? 16 : -16,
-                    }}
-                    transition={{
-                      duration: mascotVisible ? 0.55 : 0.25,
-                      ease: 'easeOut',
-                    }}
-                    transformTemplate={(_, generated) =>
-                      generated === 'none'
+                  <div
+                    style={{
+                      transform: mascotVisible
                         ? 'translate3d(0, 0, 0)'
-                        : `${generated} translate3d(0, 0, 0)`
-                    }
-                    style={{ willChange: 'transform, opacity' }}
-                    className="relative z-20 h-full w-full"
+                        : `translate3d(0, ${scrollDir === 'down' ? '16px' : '-16px'}, 0)`,
+                      opacity: mascotVisible ? 1 : 0,
+                      willChange: isMascotTransitioning ? 'transform, opacity' : 'auto',
+                    }}
+                    className={`relative z-20 h-full w-full [backface-visibility:hidden] [contain:layout_style] transition-[transform,opacity] ease-out ${
+                      mascotVisible ? 'duration-[550ms]' : 'duration-[250ms]'
+                    }`}
                   >
                     <IshaqMascot className="relative top-[18px] z-20 h-full w-full sm:top-[22px]" />
-                  </motion.div>
+                  </div>
                 </div>
 
                 <motion.div
@@ -529,26 +538,20 @@ export default function SessionOne({ isDark = true }: SessionOneProps) {
                 ref={mascotRef}
                 className="pointer-events-none relative z-10 col-start-2 row-span-3 row-start-1 -mx-6 flex h-[675px] w-[380px] shrink-0 items-end justify-center self-end lg:-mx-10 lg:h-[1000px] lg:w-[562px]"
               >
-                <motion.div
-                  initial={false}
-                  animate={{
-                    opacity: mascotVisible ? 1 : 0,
-                    y: mascotVisible ? 0 : scrollDir === 'down' ? 18 : -18,
-                  }}
-                  transition={{
-                    duration: mascotVisible ? 0.6 : 0.25,
-                    ease: 'easeOut',
-                  }}
-                  transformTemplate={(_, generated) =>
-                    generated === 'none'
+                <div
+                  style={{
+                    transform: mascotVisible
                       ? 'translate3d(0, 0, 0)'
-                      : `${generated} translate3d(0, 0, 0)`
-                  }
-                  style={{ willChange: 'transform, opacity' }}
-                  className="relative z-20 h-full w-full"
+                      : `translate3d(0, ${scrollDir === 'down' ? '18px' : '-18px'}, 0)`,
+                    opacity: mascotVisible ? 1 : 0,
+                    willChange: isMascotTransitioning ? 'transform, opacity' : 'auto',
+                  }}
+                  className={`relative z-20 h-full w-full [backface-visibility:hidden] [contain:layout_style] transition-[transform,opacity] ease-out ${
+                    mascotVisible ? 'duration-[600ms]' : 'duration-[250ms]'
+                  }`}
                 >
                   <IshaqMascot className="relative top-[15px] z-20 h-full w-full lg:top-[21px]" />
-                </motion.div>
+                </div>
               </div>
 
               {DESKTOP_ROWS.map(({ leftIdx, rightIdx }, rowIndex) => {

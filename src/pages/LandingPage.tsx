@@ -58,9 +58,9 @@ export default function LandingPage({ isSplashFinished = true }: LandingPageProp
         <Header isDark={isDark} />
         <SessionOne isDark={isDark} />
         <Katalog isDark={isDark} onRequireAuth={requireAuth} />
-        <SessionTwo onRequireAuth={requireAuth} />
+        <SessionTwo isDark={isDark} onRequireAuth={requireAuth} />
       </main>
-      <Footer />
+      <Footer isDark={isDark} />
 
       <AuthModal
         isOpen={isAuthOpen}

@@ -173,9 +173,17 @@ export default function Katalog({
     return (
       <div
         key={keyId}
-        className={`relative flex flex-col justify-between rounded-3xl p-3.5 pt-16 [backface-visibility:hidden] [transform:translateZ(0)] transition-transform duration-300 hover:-translate-y-1 sm:rounded-[2rem] sm:p-6 sm:pt-24 ${
+        style={
           isDark
-            ? 'border border-orange-500/20 bg-[#080707]/92 shadow-[0_2px_10px_-2px_rgba(249,115,22,0.10)] hover:border-orange-500/45'
+            ? {
+                backgroundImage:
+                  'linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(251, 146, 60, 0.03) 38%, rgba(8, 7, 7, 0) 75%)',
+              }
+            : undefined
+        }
+        className={`relative flex flex-col justify-between rounded-3xl p-3.5 pt-16 [backface-visibility:hidden] [transform:translateZ(0)] transition-[transform,border-color] duration-300 hover:-translate-y-1 sm:rounded-[2rem] sm:p-6 sm:pt-24 ${
+          isDark
+            ? 'border border-orange-400/40 bg-[#080707]/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_0_0_1px_rgba(251,146,60,0.12)] hover:border-orange-300/65'
             : 'bg-white shadow-md shadow-stone-200/70'
         } ${extraClass}`}
       >
