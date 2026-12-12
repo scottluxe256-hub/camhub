@@ -134,6 +134,7 @@ export default function AdminBoundedCardDeck<T>({
 
     const marqueeGridStyle = {
         gridTemplateColumns: `repeat(${colCount}, ${cardColWidth})`,
+        gridAutoRows: '1fr',
     };
 
     return (
@@ -145,7 +146,7 @@ export default function AdminBoundedCardDeck<T>({
                         return (
                             <div
                                 key={key}
-                                className={`flex flex-col ${getStaticCardWidthClass()}`}
+                                className={`flex min-h-0 flex-col [contain:layout] ${getStaticCardWidthClass()}`}
                             >
                                 {renderItem(item, key, consumeWasDragged)}
                             </div>
@@ -181,7 +182,7 @@ export default function AdminBoundedCardDeck<T>({
                                     return (
                                         <div
                                             key={`setA-${key}`}
-                                            className="flex flex-col"
+                                            className="flex min-h-0 flex-col [contain:layout]"
                                         >
                                             {renderItem(
                                                 item,
@@ -205,7 +206,7 @@ export default function AdminBoundedCardDeck<T>({
                                     return (
                                         <div
                                             key={`setB-${key}`}
-                                            className="flex flex-col"
+                                            className="flex min-h-0 flex-col [contain:layout]"
                                         >
                                             {renderItem(
                                                 item,
