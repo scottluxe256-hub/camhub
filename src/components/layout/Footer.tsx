@@ -234,24 +234,24 @@ export default function Footer({ isDark = true }: FooterProps) {
 
               <div className="flex flex-1 justify-center text-center">
                 <p>
-                  © {new Date().getFullYear()} <span className="font-bold text-white">CamHub</span>. Proyek Ujikom oleh <span className="font-bold text-orange-400">Ishaq Nirwasita</span>.
+                  © {new Date().getFullYear()} <span className="font-bold text-white">CamHub</span>. Proyek Ujikom oleh <span className="font-bold text-orange-400">Syahril Nursidik</span>.
                 </p>
               </div>
 
               <div className="flex flex-1 items-center justify-center space-x-5 text-stone-200 md:justify-end">
-                <a href="#" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="Instagram">
+                <a href="https://www.instagram.com/ishaqnirwasita256?lqvp=ZDFlamdsdDdwaHFr" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="Instagram">
                   <FaInstagram size={17} />
                 </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="TikTok">
+                <a href="https://www.tiktok.com/@scottbukansecott?_r=1&_t=ZS-9C9h1zzQxKn" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="TikTok">
                   <FaTiktok size={16} />
                 </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="WhatsApp">
+                <a href="https://wa.me/6281323228806?text=Halo%20Admin%20CamHub%2C%20saya%20ingin%20bertanya%20terkait%20peminjaman%20alat%20studio." target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="WhatsApp">
                   <FaWhatsapp size={17} />
                 </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="Telegram">
+                <a href="https://t.me/ishaqnirwasita256" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="Telegram">
                   <FaTelegram size={17} />
                 </a>
-                <a href="#" className="transition-colors hover:text-orange-400" aria-label="Email Studio">
+                <a href="syahrilking8@gmail.com" className="transition-colors hover:text-orange-400" aria-label="Email Studio">
                   <Mail size={17} />
                 </a>
               </div>
