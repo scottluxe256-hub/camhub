@@ -388,6 +388,7 @@ export default function Navbar({
         userEmail={userEmail}
         profileData={profileData}
         onProfileUpdate={handleProfileUpdate}
+        isDark={isDark}
       />
     </>
   );

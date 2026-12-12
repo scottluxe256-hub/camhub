@@ -51,15 +51,6 @@ interface ProfileViewProps {
   isDark?: boolean;
 }
 
-function readLandingDarkMode(): boolean {
-  if (typeof window === 'undefined') return true;
-  try {
-    return localStorage.getItem('camhub_landing_theme_v1') !== 'light';
-  } catch {
-    return true;
-  }
-}
-
 export default function ProfileView({
   isOpen,
   onClose,
@@ -67,24 +58,9 @@ export default function ProfileView({
   userEmail,
   profileData,
   onProfileUpdate,
-  isDark,
+  isDark = true,
 }: ProfileViewProps) {
   const { user: authUser, profile: authProfile, refreshProfile } = useAuth();
-  const [syncedDark, setSyncedDark] = useState<boolean>(readLandingDarkMode);
-
-  useEffect(() => {
-    const syncTheme = () => setSyncedDark(readLandingDarkMode());
-    syncTheme();
-    window.addEventListener('camhub:landing-theme-sync', syncTheme);
-    window.addEventListener('storage', syncTheme);
-    return () => {
-      window.removeEventListener('camhub:landing-theme-sync', syncTheme);
-      window.removeEventListener('storage', syncTheme);
-    };
-  }, [isOpen]);
-
-  const effectiveIsDark = isDark ?? syncedDark;
-
   // Prioritaskan state global RAM, fallback ke props lama agar LandingPage tetap aman
   const effectiveUserId = authUser?.id ?? userId ?? null;
   const effectiveUserEmail = authUser?.email ?? userEmail ?? null;
@@ -493,7 +469,7 @@ export default function ProfileView({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             className={`relative flex max-h-[85vh] w-full max-w-[400px] flex-col overflow-hidden rounded-[2rem] shadow-2xl ${
-              effectiveIsDark
+              isDark
                 ? 'border border-white/15 bg-[#12100f] text-stone-100'
                 : 'bg-white text-[#1c1917]'
             }`}
@@ -509,18 +485,18 @@ export default function ProfileView({
 
             <div
               className={`flex shrink-0 items-center justify-between border-b px-6 py-4 ${
-                effectiveIsDark
+                isDark
                   ? 'border-white/10 bg-[#181513]'
                   : 'border-stone-100 bg-[#fafaf9]'
               }`}
             >
               <span
                 className={`font-['Outfit',sans-serif] text-base font-bold ${
-                  effectiveIsDark ? 'text-stone-100' : 'text-[#1c1917]'
+                  isDark ? 'text-stone-100' : 'text-[#1c1917]'
                 }`}
               >
                 Profil{' '}
-                <span className={effectiveIsDark ? 'text-orange-400' : 'text-orange-600'}>
+                <span className={isDark ? 'text-orange-400' : 'text-orange-600'}>
                   Saya
                 </span>
               </span>
@@ -528,7 +504,7 @@ export default function ProfileView({
                 type="button"
                 onClick={onClose}
                 className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
-                  effectiveIsDark
+                  isDark
                     ? 'bg-white/10 text-stone-300 hover:bg-white/15 hover:text-white'
                     : 'bg-stone-200/50 text-stone-500 hover:bg-stone-200'
                 }`}
@@ -539,7 +515,7 @@ export default function ProfileView({
 
             <div
               className={`flex shrink-0 grid-cols-2 gap-1 border-b p-2 ${
-                effectiveIsDark ? 'border-white/10 bg-[#141110]/70' : 'border-stone-100'
+                isDark ? 'border-white/10 bg-[#141110]/70' : 'border-stone-100'
               }`}
             >
               <button
@@ -547,10 +523,10 @@ export default function ProfileView({
                 onClick={() => setActiveTab('profile')}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-all ${
                   activeTab === 'profile'
-                    ? effectiveIsDark
+                    ? isDark
                       ? 'bg-white/10 text-white'
                       : 'bg-stone-100 text-stone-800'
-                    : effectiveIsDark
+                    : isDark
                       ? 'text-stone-400 hover:bg-white/[0.05] hover:text-stone-200'
                       : 'text-stone-400 hover:bg-stone-50'
                 }`}
@@ -562,10 +538,10 @@ export default function ProfileView({
                 onClick={() => setActiveTab('history')}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-all ${
                   activeTab === 'history'
-                    ? effectiveIsDark
+                    ? isDark
                       ? 'bg-white/10 text-white'
                       : 'bg-stone-100 text-stone-800'
-                    : effectiveIsDark
+                    : isDark
                       ? 'text-stone-400 hover:bg-white/[0.05] hover:text-stone-200'
                       : 'text-stone-400 hover:bg-stone-50'
                 }`}
@@ -574,7 +550,7 @@ export default function ProfileView({
                 {historyCount > 0 && (
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                      effectiveIsDark
+                      isDark
                         ? 'bg-orange-500/20 text-orange-400'
                         : 'bg-orange-100 text-orange-600'
                     }`}
@@ -610,7 +586,7 @@ export default function ProfileView({
                         />
                         <div
                           className={`relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full text-3xl font-black uppercase ring-2 ${
-                            effectiveIsDark
+                            isDark
                               ? 'bg-orange-500/15 text-orange-400 ring-[#12100f]'
                               : 'bg-orange-100 text-orange-700 ring-white'
                           }`}
@@ -647,7 +623,7 @@ export default function ProfileView({
                                 fileInputRef.current?.click();
                               }}
                               className={`absolute bottom-0.5 right-0.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-lg ring-1 transition-colors active:scale-90 ${
-                                effectiveIsDark
+                                isDark
                                   ? 'border-[#12100f] bg-[#1e1a18] text-orange-400 ring-orange-500/35 hover:bg-[#28221f]'
                                   : 'border-white bg-white text-orange-600 ring-orange-200 hover:bg-orange-50'
                               }`}
@@ -672,7 +648,7 @@ export default function ProfileView({
                                 setIsFrameModalOpen(true);
                               }}
                               className={`absolute bottom-0.5 right-0.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-lg ring-1 transition-colors active:scale-90 ${
-                                effectiveIsDark
+                                isDark
                                   ? 'border-[#12100f] bg-[#1e1a18] text-stone-200 ring-white/15 hover:bg-[#28221f]'
                                   : 'border-white bg-white text-stone-800 ring-stone-200 hover:bg-stone-100'
                               }`}
@@ -690,10 +666,10 @@ export default function ProfileView({
                         transition={{ duration: 0.2 }}
                         onClick={() => setIsAvatarMenuOpen((prev) => !prev)}
                         className={`absolute bottom-0.5 right-0.5 z-30 flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-md transition-colors active:scale-95 ${
-                          effectiveIsDark ? 'border-[#12100f]' : 'border-white'
+                          isDark ? 'border-[#12100f]' : 'border-white'
                         } ${
                           isAvatarMenuOpen
-                            ? effectiveIsDark
+                            ? isDark
                               ? 'bg-stone-700 text-white'
                               : 'bg-stone-900 text-white'
                             : 'bg-orange-600 text-white hover:bg-orange-500'
@@ -718,7 +694,7 @@ export default function ProfileView({
                         }}
                         placeholder="Masukkan nama..."
                         className={`w-full rounded-xl border px-7 py-1.5 text-center font-['Outfit',sans-serif] text-base font-bold outline-none transition ${
-                          effectiveIsDark
+                          isDark
                             ? 'border-white/12 bg-white/[0.05] text-stone-100 placeholder:text-stone-500 focus:border-orange-500 focus:bg-[#1a1614] focus:ring-1 focus:ring-orange-500/25'
                             : 'border-stone-200/70 bg-stone-50/60 text-[#1c1917] focus:border-orange-500 focus:bg-white focus:ring-1 focus:ring-orange-500/20'
                         }`}
@@ -728,7 +704,7 @@ export default function ProfileView({
 
                     <span
                       className={`mt-2 flex items-center gap-1 text-xs font-medium ${
-                        effectiveIsDark ? 'text-stone-400' : 'text-stone-500'
+                        isDark ? 'text-stone-400' : 'text-stone-500'
                       }`}
                     >
                       <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Siswa Aktif
@@ -742,7 +718,7 @@ export default function ProfileView({
                       </label>
                       <div
                         className={`mt-1 flex cursor-not-allowed items-center gap-3 rounded-xl border px-4 py-2.5 opacity-90 ${
-                          effectiveIsDark
+                          isDark
                             ? 'border-white/10 bg-white/[0.04]'
                             : 'border-stone-200/80 bg-stone-50'
                         }`}
@@ -750,7 +726,7 @@ export default function ProfileView({
                         <Mail className="h-4 w-4 shrink-0 text-stone-400" />
                         <span
                           className={`truncate text-sm font-medium ${
-                            effectiveIsDark ? 'text-stone-200' : 'text-stone-600'
+                            isDark ? 'text-stone-200' : 'text-stone-600'
                           }`}
                         >
                           {effectiveUserEmail}
@@ -764,7 +740,7 @@ export default function ProfileView({
                         </label>
                         <div
                           className={`mt-1 flex cursor-not-allowed items-center gap-2 rounded-xl border px-3 py-2.5 opacity-90 ${
-                            effectiveIsDark
+                            isDark
                               ? 'border-white/10 bg-white/[0.04]'
                               : 'border-stone-200/80 bg-stone-50'
                           }`}
@@ -772,7 +748,7 @@ export default function ProfileView({
                           <CreditCard className="h-4 w-4 shrink-0 text-stone-400" />
                           <span
                             className={`truncate text-sm font-medium ${
-                              effectiveIsDark ? 'text-stone-200' : 'text-stone-600'
+                              isDark ? 'text-stone-200' : 'text-stone-600'
                             }`}
                           >
                             {effectiveProfile?.nis || '-'}
@@ -785,7 +761,7 @@ export default function ProfileView({
                         </label>
                         <div
                           className={`mt-1 flex cursor-not-allowed items-center gap-2 rounded-xl border px-3 py-2.5 opacity-90 ${
-                            effectiveIsDark
+                            isDark
                               ? 'border-white/10 bg-white/[0.04]'
                               : 'border-stone-200/80 bg-stone-50'
                           }`}
@@ -793,7 +769,7 @@ export default function ProfileView({
                           <GraduationCap className="h-4 w-4 shrink-0 text-stone-400" />
                           <span
                             className={`truncate text-sm font-medium ${
-                              effectiveIsDark ? 'text-stone-200' : 'text-stone-600'
+                              isDark ? 'text-stone-200' : 'text-stone-600'
                             }`}
                           >
                             {effectiveProfile?.kelas || '-'}
@@ -812,14 +788,14 @@ export default function ProfileView({
                 profileData={effectiveProfile}
                 onHistoryCountChange={setHistoryCount}
                 onDownloadingChange={setIsDownloadingStruk}
-                isDark={effectiveIsDark}
+                isDark={isDark}
               />
             </div>
 
             {activeTab === 'profile' && (
               <div
                 className={`shrink-0 space-y-2.5 border-t p-6 ${
-                  effectiveIsDark ? 'border-white/10' : 'border-stone-100'
+                  isDark ? 'border-white/10' : 'border-stone-100'
                 }`}
               >
                 {canResetPassword && (
@@ -828,7 +804,7 @@ export default function ProfileView({
                     onClick={handleStartPasswordReset}
                     disabled={isSendingResetOtp}
                     className={`flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition active:scale-95 disabled:opacity-60 ${
-                      effectiveIsDark
+                      isDark
                         ? 'border border-orange-500/25 bg-orange-500/12 text-orange-400 hover:bg-orange-500/20'
                         : 'bg-orange-50 text-orange-600 hover:bg-orange-100'
                     }`}
@@ -848,7 +824,7 @@ export default function ProfileView({
                   type="button"
                   onClick={handleLogout}
                   className={`flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition active:scale-95 ${
-                    effectiveIsDark
+                    isDark
                       ? 'border border-red-500/25 bg-red-500/12 text-red-400 hover:bg-red-500/20'
                       : 'bg-red-50 text-red-600 hover:bg-red-100'
                   }`}
@@ -868,15 +844,16 @@ export default function ProfileView({
           avatarUrl={effectiveProfile?.foto_url}
           avatarInitial={avatarInitial}
           imageError={imageError}
-          isDark={effectiveIsDark}
+          isDark={isDark}
         />
 
         <ChangePasswordModal
           isOpen={isPasswordModalOpen}
           onClose={() => setIsPasswordModalOpen(false)}
           email={effectiveUserEmail || ''}
-          isDark={effectiveIsDark}
+          isDark={isDark}
         />
+      </div>
     </AnimatePresence>
   );
 }
