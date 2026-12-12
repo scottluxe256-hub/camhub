@@ -40,6 +40,7 @@ export default function LoginForm({
     buttonOverlayRef,
     handleFallbackClick,
   } = useGoogleIdAuth({
+    mode: 'login',
     onSuccess: onClose,
     errorTitle: 'Gagal Masuk dengan Google',
   });

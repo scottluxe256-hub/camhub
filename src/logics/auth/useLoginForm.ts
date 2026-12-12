@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import OneSignal from 'react-onesignal';
 import { supabase } from '../../lib/supabase';
 import { Toast } from '../../lib/CustomSwal';
-import { isValidEmail } from './auth.config';
+import { getAuthErrorMessage, isValidEmail } from './auth.config';
 
 interface UseLoginFormParams {
   onClose: () => void;
@@ -26,6 +26,7 @@ export function useLoginForm({ onClose, onGoToOtp }: UseLoginFormParams) {
   const handleEmailChange = (value: string) => {
     setEmail(value);
     if (emailCallbackError) setEmailCallbackError('');
+    if (errorMsg) setErrorMsg('');
   };
 
   const handleLogin = async (e: FormEvent) => {
@@ -34,13 +35,25 @@ export function useLoginForm({ onClose, onGoToOtp }: UseLoginFormParams) {
     setErrorMsg('');
     setEmailCallbackError('');
 
+    // 1. Cek jalur registrasi awal email ini
+    const { data: providerStatus } = await supabase.rpc('check_auth_provider', {
+      p_email: trimmedEmail,
+    });
+
+    if (providerStatus === 'google' || providerStatus === 'none') {
+      setErrorMsg('Akun tidak ditemukan.');
+      setLoading(false);
+      return;
+    }
+
+    // 2. Jika memang terdaftar via email manual, verifikasi kata sandinya
     const { error } = await supabase.auth.signInWithPassword({
       email: trimmedEmail,
       password,
     });
 
     if (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getAuthErrorMessage(error, 'Kata sandi yang kamu masukkan salah.'));
       setLoading(false);
       return;
     }
@@ -59,7 +72,7 @@ export function useLoginForm({ onClose, onGoToOtp }: UseLoginFormParams) {
     });
   };
 
-  const handleForgotPassword = () => {
+  const handleForgotPassword = async () => {
     if (loading) return;
 
     if (!isEmailReady) {
@@ -68,6 +81,17 @@ export function useLoginForm({ onClose, onGoToOtp }: UseLoginFormParams) {
           ? 'Isi alamat email di atas terlebih dahulu sebelum reset sandi!'
           : 'Format email di atas belum valid!'
       );
+      setShakeEmail((prev) => prev + 1);
+      emailInputRef.current?.focus();
+      return;
+    }
+
+    const { data: providerStatus } = await supabase.rpc('check_auth_provider', {
+      p_email: trimmedEmail,
+    });
+
+    if (providerStatus === 'google' || providerStatus === 'none') {
+      setEmailCallbackError('Akun tidak ditemukan.');
       setShakeEmail((prev) => prev + 1);
       emailInputRef.current?.focus();
       return;

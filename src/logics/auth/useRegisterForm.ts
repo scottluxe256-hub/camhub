@@ -19,6 +19,7 @@ export function useRegisterForm({ onClose }: UseRegisterFormParams) {
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (errorMsg) setErrorMsg('');
   };
 
   const handleRegister = async (e: FormEvent) => {
@@ -26,9 +27,30 @@ export function useRegisterForm({ onClose }: UseRegisterFormParams) {
     setLoading(true);
     setErrorMsg('');
 
+    const cleanEmail = formData.email.trim().toLowerCase();
+
     try {
+      const { data: providerStatus } = await supabase.rpc(
+        'check_auth_provider',
+        { p_email: cleanEmail }
+      );
+
+      if (providerStatus === 'google') {
+        setErrorMsg(
+          'Email ini sudah terdaftar melalui Google. Silakan masuk lewat tombol Google.'
+        );
+        setLoading(false);
+        return;
+      }
+
+      if (providerStatus === 'email') {
+        setErrorMsg('Email ini sudah terdaftar. Silakan langsung masuk.');
+        setLoading(false);
+        return;
+      }
+
       const { error: authError } = await supabase.auth.signUp({
-        email: formData.email.trim(),
+        email: cleanEmail,
         password: formData.password,
       });
 

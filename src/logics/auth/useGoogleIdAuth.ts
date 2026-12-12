@@ -47,6 +47,22 @@ declare global {
 const GSI_SCRIPT_ID = 'google-identity-services-script';
 const GSI_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
 
+function extractEmailFromGoogleJwt(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(
+      base64.length + ((4 - (base64.length % 4)) % 4),
+      '='
+    );
+    const payload = JSON.parse(atob(padded)) as { email?: string };
+    return payload.email ? payload.email.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 function loadGoogleIdentityScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -78,11 +94,13 @@ function loadGoogleIdentityScript(): Promise<void> {
 }
 
 interface UseGoogleIdAuthParams {
+  mode?: 'login' | 'register';
   onSuccess: () => void;
   errorTitle?: string;
 }
 
 export function useGoogleIdAuth({
+  mode = 'login',
   onSuccess,
   errorTitle = 'Gagal Masuk dengan Google',
 }: UseGoogleIdAuthParams) {
@@ -90,8 +108,10 @@ export function useGoogleIdAuth({
   const [googleReady, setGoogleReady] = useState(false);
 
   const buttonOverlayRef = useRef<HTMLDivElement | null>(null);
+  const modeRef = useRef(mode);
   const onSuccessRef = useRef(onSuccess);
   const errorTitleRef = useRef(errorTitle);
+  modeRef.current = mode;
   onSuccessRef.current = onSuccess;
   errorTitleRef.current = errorTitle;
 
@@ -111,12 +131,48 @@ export function useGoogleIdAuth({
 
       setGoogleLoading(true);
       try {
-        const { error } = await supabase.auth.signInWithIdToken({
+        // 1. Cek apakah email Google ini sebenarnya terdaftar lewat jalur Email Manual
+        const googleEmail = extractEmailFromGoogleJwt(response.credential);
+        if (googleEmail) {
+          const { data: providerStatus } = await supabase.rpc(
+            'check_auth_provider',
+            { p_email: googleEmail }
+          );
+
+          if (providerStatus === 'email') {
+            CustomSwal.fire({
+              icon: 'error',
+              title: 'Akun Tidak Ditemukan',
+              text:
+                modeRef.current === 'register'
+                  ? 'Email ini sudah terdaftar menggunakan kata sandi manual. Silakan masuk lewat form Email.'
+                  : 'Akun tidak ditemukan pada jalur Google. Akun ini terdaftar menggunakan email & kata sandi manual.',
+            });
+            return;
+          }
+        }
+
+        // 2. Lanjut autentikasi Google ke Supabase
+        const { data, error } = await supabase.auth.signInWithIdToken({
           provider: 'google',
           token: response.credential,
         });
 
         if (error) throw error;
+
+        // 3. Pengaman cadangan jika identitas email terdeteksi setelah sesi terbentuk
+        const hasEmailProvider = data.user?.identities?.some(
+          (id) => id.provider === 'email'
+        );
+        if (hasEmailProvider) {
+          await supabase.auth.signOut();
+          CustomSwal.fire({
+            icon: 'error',
+            title: 'Akun Tidak Ditemukan',
+            text: 'Akun tidak ditemukan pada jalur Google. Silakan masuk menggunakan email & kata sandi manual.',
+          });
+          return;
+        }
 
         try {
           await OneSignal.Notifications.requestPermission();

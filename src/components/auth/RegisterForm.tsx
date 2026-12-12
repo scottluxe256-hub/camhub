@@ -30,6 +30,7 @@ export default function RegisterForm({
     buttonOverlayRef,
     handleFallbackClick,
   } = useGoogleIdAuth({
+    mode: 'register',
     onSuccess: onClose,
     errorTitle: 'Gagal Daftar dengan Google',
   });

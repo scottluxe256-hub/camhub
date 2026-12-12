@@ -204,6 +204,12 @@ export interface Database {
         Args: Record<string, never>
         Returns: undefined
       }
+      check_auth_provider: {
+        Args: {
+          p_email: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
