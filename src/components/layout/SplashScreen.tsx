@@ -274,7 +274,7 @@ export default function SplashScreen({ onComplete, isRefresh = false }: SplashSc
         initial={{ opacity: 1 }}
         animate={{ opacity: isRefreshClosing ? 0 : 1 }}
         transition={{ duration: 0.24, ease: 'easeOut' }}
-        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-[#fafaf9]/88 backdrop-blur-sm"
+        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/88 backdrop-blur-sm"
       >
         <motion.div
           initial={{ scale: 1, opacity: 1 }}
@@ -283,10 +283,10 @@ export default function SplashScreen({ onComplete, isRefresh = false }: SplashSc
             opacity: isRefreshClosing ? 0 : 1,
           }}
           transition={{ duration: 0.24, ease: 'easeOut' }}
-          className="flex items-center gap-2.5 rounded-full border border-orange-500/20 bg-white px-5 py-2.5 shadow-[0_8px_24px_rgba(234,88,12,0.12),0_2px_8px_rgba(0,0,0,0.06)]"
+          className="flex items-center gap-2.5 rounded-full border border-white/15 bg-[#080707] px-5 py-2.5 shadow-[0_8px_28px_rgba(0,0,0,0.7),0_0_18px_rgba(255,255,255,0.08)]"
         >
-          <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-orange-200 border-t-orange-600" />
-          <span className="text-[13px] font-semibold tracking-[0.01em] text-[#1c1917]">
+          <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/20 border-t-white shadow-[0_0_8px_rgba(255,255,255,0.45)]" />
+          <span className="text-[13px] font-semibold tracking-[0.01em] text-white [text-shadow:0_0_10px_rgba(255,255,255,0.55)]">
             Memuat CamHub...
           </span>
         </motion.div>
@@ -300,14 +300,14 @@ export default function SplashScreen({ onComplete, isRefresh = false }: SplashSc
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
     >
-      {/* BACKGROUND PUTIH SPLASH YANG MEMUDAR SAAT LOGO MELUNCUR KE ATAS */}
+      {/* BACKGROUND HITAM PEKAT SPLASH YANG MEMUDAR SAAT LOGO MELUNCUR KE ATAS */}
       <motion.div
         initial={{ opacity: 1 }}
         animate={backdropControls}
-        className="absolute inset-0 bg-white"
+        className="absolute inset-0 bg-black"
       />
 
-      {/* FASE 0: INDIKATOR LOADING KEDIP + PERSENTASE 0-100% (JARAK RAPAT 6PX) */}
+      {/* FASE 0: INDIKATOR LOADING KEDIP + PERSENTASE 0-100% (PUTIH BERCAHAYA) */}
       {(phase === 'counting' || phase === 'implode') && (
         <div className="absolute inset-0 z-10 flex items-center justify-center">
           <motion.div
@@ -316,32 +316,32 @@ export default function SplashScreen({ onComplete, isRefresh = false }: SplashSc
             className="flex flex-col items-center justify-center gap-1.5 select-none"
           >
             <motion.span
-              animate={{ opacity: [1, 0.15, 1] }}
-              transition={{ duration: 0.52, repeat: Infinity, ease: 'easeInOut' }}
-              className="text-[15px] leading-[20px] font-semibold tracking-[0.04em] text-black"
+              animate={{ opacity: [1, 0.25, 1] }}
+              transition={{ duration: 0.55, repeat: Infinity, ease: 'easeInOut' }}
+              className="text-[15px] leading-[20px] font-semibold tracking-[0.06em] text-white [text-shadow:0_0_10px_rgba(255,255,255,0.85),0_0_22px_rgba(255,255,255,0.45)]"
             >
               Loading
             </motion.span>
-            <span className="text-[16px] leading-[22px] font-semibold tabular-nums text-black">
+            <span className="text-[16px] leading-[22px] font-semibold tabular-nums text-white [text-shadow:0_0_10px_rgba(255,255,255,0.8),0_0_20px_rgba(255,255,255,0.38)]">
               {percent}%
             </span>
           </motion.div>
         </div>
       )}
 
-    {/* FASE 1 - 2: KAPSUL LOGO CAMHUB (SIMETRIS PRESISI 4 SISI — ANGKA GENAP BULAT) */}
+      {/* FASE 1 - 2: KAPSUL LOGO CAMHUB (SIMETRIS PRESISI 4 SISI — ANGKA GENAP BULAT) */}
       <div className="fixed inset-0 z-20 flex items-center justify-center">
         <motion.div
           ref={circleRef}
           initial={{ scale: 0, opacity: 0, x: 0, y: 0 }}
           animate={circleControls}
           style={{ transformOrigin: 'center center' }}
-          className="relative flex h-[108px] w-[108px] items-center justify-center rounded-full shadow-[0_8px_28px_rgba(234,88,12,0.18),0_2px_12px_rgba(0,0,0,0.12)] sm:h-[120px] sm:w-[120px]"
+          className="relative flex h-[108px] w-[108px] items-center justify-center rounded-full shadow-[0_8px_28px_rgba(234,88,12,0.22),0_2px_12px_rgba(0,0,0,0.45)] sm:h-[120px] sm:w-[120px]"
         >
-          {/* LAPISAN KACA MATTE / DOFF TIPIS (SINKRON 1:1 DENGAN NAVBAR) */}
+          {/* LAPISAN KACA MATTE / DOFF GELAP (SINKRON 1:1 DENGAN NAVBAR DARK) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-full bg-white/[0.14] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),inset_0_-1px_1px_rgba(28,25,23,0.08)] backdrop-blur-[3.5px] backdrop-saturate-[135%]"
+            className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-full bg-[#080707]/[0.28] shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(0,0,0,0.45)] backdrop-blur-[3.5px] backdrop-saturate-[135%]"
           >
             <div
               style={{
@@ -373,8 +373,8 @@ export default function SplashScreen({ onComplete, isRefresh = false }: SplashSc
             />
           </div>
 
-          {/* LINGKARAN DALAM PUTIH + LOGO CAMHUB (GENAP 80PX & 62PX) */}
-          <div className="relative z-10 flex h-[80px] w-[80px] items-center justify-center rounded-full bg-white/75 shadow-2xs ring-1 ring-orange-500/25 sm:h-[88px] sm:w-[88px]">
+          {/* LINGKARAN DALAM GELAP + LOGO CAMHUB (GENAP 80PX & 62PX) */}
+          <div className="relative z-10 flex h-[80px] w-[80px] items-center justify-center rounded-full border border-orange-500/25 bg-[#080707]/90 shadow-[0_2px_14px_-2px_rgba(249,115,22,0.28)] sm:h-[88px] sm:w-[88px]">
             <motion.img
               src="/logo.webp"
               alt="Logo CamHub"
@@ -386,17 +386,17 @@ export default function SplashScreen({ onComplete, isRefresh = false }: SplashSc
         </motion.div>
       </div>
 
-      {/* TIPOGRAFI CAM (HITAM) & HUB (ORANYE) DI BAWAH LOGO */}
+      {/* TIPOGRAFI CAM (PUTIH BERCAHAYA) & HUB (ORANYE) DI BAWAH LOGO */}
       <div className="absolute inset-0 z-10 flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 12, scale: 0.94 }}
           animate={brandTextControls}
           className="mt-[165px] flex items-center gap-2 select-none sm:mt-[185px]"
         >
-          <span className="text-2xl font-black tracking-wider text-black sm:text-3xl">
+          <span className="text-2xl font-black tracking-wider text-white [text-shadow:0_0_14px_rgba(255,255,255,0.45)] sm:text-3xl">
             CAM
           </span>
-          <span className="text-2xl font-black tracking-wider text-[#ea580c] sm:text-3xl">
+          <span className="text-2xl font-black tracking-wider text-[#ea580c] [text-shadow:0_0_16px_rgba(234,88,12,0.35)] sm:text-3xl">
             HUB
           </span>
         </motion.div>
