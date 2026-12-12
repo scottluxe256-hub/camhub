@@ -251,7 +251,8 @@ export default function Footer({ isDark = true }: FooterProps) {
                 <a href="https://t.me/ishaqnirwasita256" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-orange-400" aria-label="Telegram">
                   <FaTelegram size={17} />
                 </a>
-                <a href="syahrilking8@gmail.com" className="transition-colors hover:text-orange-400" aria-label="Email Studio">
+                <a
+                   href="mailto:syahrilking8@gmail.com?subject=Bantuan%20CamHub%20Studio" className="transition-colors hover:text-orange-400" aria-label="Email Studio">
                   <Mail size={17} />
                 </a>
               </div>
