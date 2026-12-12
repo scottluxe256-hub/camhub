@@ -38,7 +38,7 @@ function CatalogCardSweep({
     return (
         <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[1.4rem] sm:rounded-[1.65rem]"
+            className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[1.4rem] [contain:strict] sm:rounded-[1.65rem]"
         >
             <span
                 key={syncEpoch}
@@ -46,7 +46,7 @@ function CatalogCardSweep({
                     background: sweepGradient,
                     animationDelay: delay,
                 }}
-                className="studio-catalog-light-sweep absolute top-1/2 left-1/2 h-[580px] w-[96px]"
+                className="studio-catalog-light-sweep absolute top-1/2 left-1/2 h-[340px] w-[96px] sm:h-[460px]"
             />
         </div>
     );
