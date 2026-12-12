@@ -267,9 +267,7 @@ html {
 }
 
 .studio-catalog-card {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 330px;
-  contain: layout paint;
+  contain: layout paint style;
 }
 
 @keyframes studioTallyPulse {
