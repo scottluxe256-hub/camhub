@@ -104,7 +104,6 @@ export default function Katalog({
     activeFilter,
     filteredCameras.length,
     isDesktopMd,
-    isMarqueeActive,
     isDark,
     failedImages,
     syncSweepAnimations,
@@ -162,13 +161,9 @@ export default function Katalog({
   const renderCameraCard = (
     item: CameraItem,
     keyId: string,
-    options: {
-      animateReveal?: boolean;
-      index?: number;
-      extraClass?: string;
-    } = {}
+    index: number,
+    extraClass = ''
   ) => {
-    const { animateReveal = false, index = 0, extraClass = '' } = options;
     const isMaintenance = item.status === 'Maintenance';
     const hasQueueToday = queuedCameraIds.has(item.id);
 
@@ -176,198 +171,16 @@ export default function Katalog({
       ? '/kamera.webp'
       : item.image_url || '/kamera.webp';
 
-    const cardBody = (
-      <div
-        style={
-          isDark
-            ? {
-                backgroundImage:
-                  'linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(251, 146, 60, 0.03) 38%, rgba(8, 7, 7, 0) 75%)',
-              }
-            : undefined
-        }
-        className={`relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-3.5 [backface-visibility:hidden] transition-colors duration-300 sm:rounded-[2rem] sm:p-5 ${
-          isDark
-            ? 'border border-orange-400/40 bg-[#080707]/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_0_0_1px_rgba(251,146,60,0.12)] hover:border-orange-300/65'
-            : 'border border-stone-300/75 bg-white shadow-[0_2px_8px_rgba(28,25,23,0.035)] hover:border-orange-400/75'
-        }`}
-      >
-        {/* Baris Atas: Badge Status & Jumlah Stok Unit */}
-        <div className="relative z-10 flex w-full items-center justify-between gap-2">
-          <div
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border sm:h-9 sm:w-9 sm:rounded-2xl ${
-              isMaintenance
-                ? isDark
-                  ? 'border-amber-500/30 bg-amber-500/12 text-amber-400'
-                  : 'border-amber-200 bg-amber-50 text-amber-600'
-                : hasQueueToday
-                  ? isDark
-                    ? 'border-sky-500/30 bg-sky-500/12 text-sky-400'
-                    : 'border-blue-200 bg-blue-50 text-blue-600'
-                  : isDark
-                    ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-400'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-600'
-            }`}
-            title={
-              isMaintenance
-                ? 'Status: Perbaikan'
-                : hasQueueToday
-                  ? 'Ada antrian jadwal aktif'
-                  : 'Jadwal hari ini masih kosong'
-            }
-          >
-            {isMaintenance ? (
-              <Hammer className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" />
-            ) : hasQueueToday ? (
-              <Timer className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" />
-            ) : (
-              <Aperture className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" />
-            )}
-          </div>
-
-          <span
-            className={`rounded-full px-2 py-0.5 text-[9px] font-bold sm:px-2.5 sm:text-[10px] ${
-              isDark
-                ? 'border border-white/10 bg-white/[0.06] text-stone-300'
-                : 'border border-stone-200/80 bg-stone-100/90 text-stone-600'
-            }`}
-          >
-            {Math.max(1, item.stok ?? 1)} Unit
-          </span>
-        </div>
-
-        {/* Foto Produk di Dalam Kartu + Sweep Ter-masking di Bentuk Fisik Alat */}
-        <div className="pointer-events-none relative z-10 mx-auto mt-2 flex h-20 w-24 items-center justify-center sm:mt-3 sm:h-28 sm:w-32">
-          <img
-            src={imgSrc}
-            alt={item.nama_barang}
-            draggable={false}
-            className="h-full w-full object-contain"
-            onError={() => {
-              if (!failedImages[item.id]) {
-                setFailedImages((prev) => ({ ...prev, [item.id]: true }));
-              }
-            }}
-          />
-
-          {/* Lapisan Sweep Khusus Siluet Alat */}
-          <div
-            aria-hidden="true"
-            style={{
-              WebkitMaskImage: `url("${imgSrc}")`,
-              maskImage: `url("${imgSrc}")`,
-              WebkitMaskSize: 'contain',
-              maskSize: 'contain',
-              WebkitMaskRepeat: 'no-repeat',
-              maskRepeat: 'no-repeat',
-              WebkitMaskPosition: 'center',
-              maskPosition: 'center',
-            }}
-            className="absolute inset-0 overflow-hidden"
-          >
-            <span
-              style={{
-                background: sweepGradient,
-                animation:
-                  'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
-                animationDelay: '0s',
-                animationPlayState: isBookingModalOpen ? 'paused' : 'running',
-              }}
-              className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
-            />
-          </div>
-        </div>
-
-        {/* Nama & Kategori Alat */}
-        <div className="relative z-10 mt-2.5 flex w-full flex-col items-center text-center sm:mt-3">
-          <span className="line-clamp-1 text-[9px] font-bold tracking-widest text-stone-400 uppercase sm:text-[10px]">
-            {item.tipe || 'Peralatan Lab'}
-          </span>
-          <h3
-            className={`mt-1 line-clamp-1 font-['Playfair_Display',serif] text-sm font-bold leading-tight sm:mt-1.5 sm:text-lg ${
-              isDark ? 'text-stone-100' : 'text-[#1c1917]'
-            }`}
-          >
-            {item.nama_barang}
-          </h3>
-        </div>
-
-        {/* Tombol Aksi */}
-        <div className="relative z-10 mt-3.5 flex w-full justify-center sm:mt-5">
-          {isMaintenance ? (
-            <button
-              disabled
-              className={`flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
-                isDark
-                  ? 'border-amber-500/25 bg-amber-500/10 text-amber-400/90'
-                  : 'border-amber-200 bg-amber-50 text-amber-600 opacity-80'
-              }`}
-            >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Perbaikan
-            </button>
-          ) : hasQueueToday ? (
-            <button
-              onClick={() => handleOpenBooking(item)}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
-                isDark
-                  ? 'border-[#f26500]/35 bg-[#f26500]/12 text-[#ff9e3d] hover:border-[#ff881a]/55 hover:bg-[#f26500]/20'
-                  : 'border-orange-200 bg-orange-50 text-orange-600 hover:border-orange-300 hover:bg-orange-100'
-              }`}
-            >
-              <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Lihat Antrian
-            </button>
-          ) : (
-            <button
-              onClick={() => handleOpenBooking(item)}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10.5px] font-bold text-white transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
-                isDark
-                  ? 'bg-[#f26500] shadow-md shadow-[#f26500]/30 hover:bg-[#ff7714]'
-                  : 'bg-orange-600 shadow-xs shadow-orange-600/20 hover:bg-orange-500'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5 shrink-0 fill-white/20 sm:h-4 sm:w-4" /> Pinjam
-            </button>
-          )}
-        </div>
-
-        {/* Sweep Cahaya Khusus Badan Kartu */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-3xl sm:rounded-[2rem]"
-        >
-          <span
-            style={{
-              background: sweepGradient,
-              animation:
-                'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
-              animationDelay: '0s',
-              animationPlayState: isBookingModalOpen ? 'paused' : 'running',
-            }}
-            className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
-          />
-        </div>
-      </div>
-    );
-
-    if (!animateReveal) {
-      return (
-        <div
-          key={`${activeFilter}-${keyId}`}
-          className={`overflow-hidden rounded-3xl transition-transform duration-300 hover:-translate-y-1 sm:rounded-[2rem] ${extraClass}`}
-        >
-          {cardBody}
-        </div>
-      );
-    }
-
     return (
+      /* Outer Mask Wrapper: margin horizontal 100000px agar hanya merespons scroll vertikal */
       <motion.div
         key={`${activeFilter}-${keyId}`}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.08 }}
+        viewport={{ once: false, amount: 0.02, margin: '0px 100000px 0px 100000px' }}
         className={`overflow-hidden rounded-3xl transition-transform duration-300 hover:-translate-y-1 sm:rounded-[2rem] ${extraClass}`}
       >
+        {/* Inner Card yang Meluncur Naik Halus Seperti Masked Text Reveal */}
         <motion.div
           variants={{
             hidden: { y: '42%', scale: 0.98, opacity: 0 },
@@ -387,9 +200,174 @@ export default function Katalog({
               },
             },
           }}
-          className="h-full"
+          style={
+            isDark
+              ? {
+                  backgroundImage:
+                    'linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(251, 146, 60, 0.03) 38%, rgba(8, 7, 7, 0) 75%)',
+                }
+              : undefined
+          }
+          className={`relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-3.5 [backface-visibility:hidden] transition-colors duration-300 sm:rounded-[2rem] sm:p-5 ${
+            isDark
+              ? 'border border-orange-400/40 bg-[#080707]/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_0_0_1px_rgba(251,146,60,0.12)] hover:border-orange-300/65'
+              : 'border border-stone-300/80 bg-white shadow-[0_2px_8px_rgba(28,25,23,0.035)] hover:border-orange-400/80'
+          }`}
         >
-          {cardBody}
+          {/* Baris Atas: Badge Status & Jumlah Stok Unit */}
+          <div className="relative z-10 flex w-full items-center justify-between gap-2">
+            <div
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border sm:h-9 sm:w-9 sm:rounded-2xl ${
+                isMaintenance
+                  ? isDark
+                    ? 'border-amber-500/30 bg-amber-500/12 text-amber-400'
+                    : 'border-amber-200 bg-amber-50 text-amber-600'
+                  : hasQueueToday
+                    ? isDark
+                      ? 'border-sky-500/30 bg-sky-500/12 text-sky-400'
+                      : 'border-blue-200 bg-blue-50 text-blue-600'
+                    : isDark
+                      ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-400'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-600'
+              }`}
+              title={
+                isMaintenance
+                  ? 'Status: Perbaikan'
+                  : hasQueueToday
+                    ? 'Ada antrian jadwal aktif'
+                    : 'Jadwal hari ini masih kosong'
+              }
+            >
+              {isMaintenance ? (
+                <Hammer className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" />
+              ) : hasQueueToday ? (
+                <Timer className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" />
+              ) : (
+                <Aperture className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" />
+              )}
+            </div>
+
+            <span
+              className={`rounded-full px-2 py-0.5 text-[9px] font-bold sm:px-2.5 sm:text-[10px] ${
+                isDark
+                  ? 'border border-white/10 bg-white/[0.06] text-stone-300'
+                  : 'border border-stone-200/80 bg-stone-100/90 text-stone-600'
+              }`}
+            >
+              {Math.max(1, item.stok ?? 1)} Unit
+            </span>
+          </div>
+
+          {/* Foto Produk di Dalam Kartu + Sweep Ter-masking di Bentuk Fisik Alat */}
+          <div className="pointer-events-none relative z-10 mx-auto mt-2 flex h-20 w-24 items-center justify-center sm:mt-3 sm:h-28 sm:w-32">
+            <img
+              src={imgSrc}
+              alt={item.nama_barang}
+              draggable={false}
+              className="h-full w-full object-contain"
+              onError={() => {
+                if (!failedImages[item.id]) {
+                  setFailedImages((prev) => ({ ...prev, [item.id]: true }));
+                }
+              }}
+            />
+
+            {/* Lapisan Sweep Khusus Siluet Alat */}
+            <div
+              aria-hidden="true"
+              style={{
+                WebkitMaskImage: `url("${imgSrc}")`,
+                maskImage: `url("${imgSrc}")`,
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+              }}
+              className="absolute inset-0 overflow-hidden"
+            >
+              <span
+                style={{
+                  background: sweepGradient,
+                  animation:
+                    'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
+                  animationDelay: '0s',
+                  animationPlayState: isBookingModalOpen ? 'paused' : 'running',
+                }}
+                className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
+              />
+            </div>
+          </div>
+
+          {/* Nama & Kategori Alat */}
+          <div className="relative z-10 mt-2.5 flex w-full flex-col items-center text-center sm:mt-3">
+            <span className="line-clamp-1 text-[9px] font-bold tracking-widest text-stone-400 uppercase sm:text-[10px]">
+              {item.tipe || 'Peralatan Lab'}
+            </span>
+            <h3
+              className={`mt-1 line-clamp-1 font-['Playfair_Display',serif] text-sm font-bold leading-tight sm:mt-1.5 sm:text-lg ${
+                isDark ? 'text-stone-100' : 'text-[#1c1917]'
+              }`}
+            >
+              {item.nama_barang}
+            </h3>
+          </div>
+
+          {/* Tombol Aksi */}
+          <div className="relative z-10 mt-3.5 flex w-full justify-center sm:mt-5">
+            {isMaintenance ? (
+              <button
+                disabled
+                className={`flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+                  isDark
+                    ? 'border-amber-500/25 bg-amber-500/10 text-amber-400/90'
+                    : 'border-amber-200 bg-amber-50 text-amber-600 opacity-80'
+                }`}
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Perbaikan
+              </button>
+            ) : hasQueueToday ? (
+              <button
+                onClick={() => handleOpenBooking(item)}
+                className={`flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+                  isDark
+                    ? 'border-[#f26500]/35 bg-[#f26500]/12 text-[#ff9e3d] hover:border-[#ff881a]/55 hover:bg-[#f26500]/20'
+                    : 'border-orange-200 bg-orange-50 text-orange-600 hover:border-orange-300 hover:bg-orange-100'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Lihat Antrian
+              </button>
+            ) : (
+              <button
+                onClick={() => handleOpenBooking(item)}
+                className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10.5px] font-bold text-white transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+                  isDark
+                    ? 'bg-[#f26500] shadow-md shadow-[#f26500]/30 hover:bg-[#ff7714]'
+                    : 'bg-orange-600 shadow-xs shadow-orange-600/20 hover:bg-orange-500'
+                }`}
+              >
+                <Zap className="h-3.5 w-3.5 shrink-0 fill-white/20 sm:h-4 sm:w-4" /> Pinjam
+              </button>
+            )}
+          </div>
+
+          {/* Sweep Cahaya Khusus Badan Kartu */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-3xl sm:rounded-[2rem]"
+          >
+            <span
+              style={{
+                background: sweepGradient,
+                animation:
+                  'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
+                animationDelay: '0s',
+                animationPlayState: isBookingModalOpen ? 'paused' : 'running',
+              }}
+              className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
+            />
+          </div>
         </motion.div>
       </motion.div>
     );
@@ -579,26 +557,19 @@ export default function Katalog({
               }`}
             >
               {filteredCameras.map((item, idx) =>
-                renderCameraCard(item, item.id, {
-                  animateReveal: true,
-                  index: idx,
-                  extraClass:
-                    filteredCameras.length === 3
-                      ? 'w-[calc(50%-7px)] sm:w-[calc(50%-10px)]'
-                      : 'w-[calc(50%-7px)] sm:w-[calc(50%-10px)] md:w-[calc(25%-18px)]',
-                })
+                renderCameraCard(
+                  item,
+                  item.id,
+                  idx,
+                  filteredCameras.length === 3
+                    ? 'w-[calc(50%-7px)] sm:w-[calc(50%-10px)]'
+                    : 'w-[calc(50%-7px)] sm:w-[calc(50%-10px)] md:w-[calc(25%-18px)]'
+                )
               )}
             </div>
           </div>
         ) : (
-          <motion.div
-            key={activeFilter}
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.5, ease: CARD_REVEAL_EASE }}
-            className="mt-6 sm:mt-8"
-          >
+          <div className="mt-6 sm:mt-8">
             <div ref={viewportRef} className="relative -mx-4 overflow-hidden sm:-mx-8">
               {/* Feather Gradient Halus di Tepi Kiri (0% beban blur GPU) */}
               <div
@@ -630,15 +601,15 @@ export default function Katalog({
               >
                 {/* Set Asli */}
                 <div ref={primarySetRef} className={marqueeGridClasses}>
-                  {filteredCameras.map((item) =>
-                    renderCameraCard(item, `setA-${item.id}`)
+                  {filteredCameras.map((item, idx) =>
+                    renderCameraCard(item, `setA-${item.id}`, idx)
                   )}
                 </div>
 
                 {/* Set Kloningan untuk Loop Seamless */}
                 <div ref={cloneSetRef} aria-hidden="true" className={marqueeGridClasses}>
-                  {filteredCameras.map((item) =>
-                    renderCameraCard(item, `setB-${item.id}`)
+                  {filteredCameras.map((item, idx) =>
+                    renderCameraCard(item, `setB-${item.id}`, idx)
                   )}
                 </div>
               </div>
@@ -651,7 +622,7 @@ export default function Katalog({
             >
               Sentuh & geser untuk menjelajahi inventaris secara manual ↔
             </p>
-          </motion.div>
+          </div>
         )}
       </div>
     </section>
