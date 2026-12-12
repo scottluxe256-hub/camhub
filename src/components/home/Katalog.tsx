@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { motion } from 'framer-motion';
 import {
   Aperture,
@@ -69,14 +75,68 @@ export default function Katalog({
     resetKey: `${activeFilter}-${filteredCameras.length}-${isDesktopMd}`,
   });
 
+  // Kunci semua animasi sweep ke titik startTime = 0 agar 100% serempak tanpa drift
+  const syncSweepAnimations = useCallback(() => {
+    const root = sectionRef.current;
+    if (!root || typeof root.getAnimations !== 'function') return;
+
+    const animations = root.getAnimations({ subtree: true });
+    for (const anim of animations) {
+      if (
+        'animationName' in anim &&
+        (anim as CSSAnimation).animationName === 'katalogLightSweep'
+      ) {
+        try {
+          anim.startTime = 0;
+        } catch {
+          // Abaikan jika browser belum siap menyetel startTime
+        }
+      }
+    }
+  }, [sectionRef]);
+
+  useLayoutEffect(() => {
+    if (isBookingModalOpen) return;
+    syncSweepAnimations();
+  }, [
+    isBookingModalOpen,
+    loading,
+    activeFilter,
+    filteredCameras.length,
+    isDesktopMd,
+    isDark,
+    failedImages,
+    syncSweepAnimations,
+  ]);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const handleAnimStart = (e: AnimationEvent) => {
+      if (e.animationName === 'katalogLightSweep') {
+        syncSweepAnimations();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && !isBookingModalOpen) {
+        syncSweepAnimations();
+      }
+    };
+
+    root.addEventListener('animationstart', handleAnimStart, true);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      root.removeEventListener('animationstart', handleAnimStart, true);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [sectionRef, isBookingModalOpen, syncSweepAnimations]);
+
   const sweepGradient = isDark
     ? 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.52) 50%, rgba(255,255,255,0) 100%)'
     : 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.88) 50%, rgba(255,255,255,0) 100%)';
-
-  const syncDelay = useMemo(
-    () => `-${((Date.now() % 5500) / 1000).toFixed(3)}s`,
-    []
-  );
 
   const handleOpenBooking = async (item: CameraItem) => {
     if (consumeWasDragged()) return;
@@ -232,7 +292,7 @@ export default function Katalog({
                   background: sweepGradient,
                   animation:
                     'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
-                  animationDelay: syncDelay,
+                  animationDelay: '0s',
                   animationPlayState: isBookingModalOpen ? 'paused' : 'running',
                 }}
                 className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
@@ -302,7 +362,7 @@ export default function Katalog({
                 background: sweepGradient,
                 animation:
                   'katalogLightSweep 5.5s cubic-bezier(0.37, 0, 0.63, 1) infinite',
-                animationDelay: syncDelay,
+                animationDelay: '0s',
                 animationPlayState: isBookingModalOpen ? 'paused' : 'running',
               }}
               className="absolute top-1/2 left-1/2 h-[600px] w-[96px]"
@@ -517,7 +577,7 @@ export default function Katalog({
                 style={{
                   background: isDark
                     ? 'linear-gradient(to right, #080707 0%, rgba(8,7,7,0.92) 28%, rgba(8,7,7,0.45) 64%, rgba(8,7,7,0) 100%)'
-                    : 'linear-gradient(to right, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(255,255,255,0.45) 64%, rgba(250,250,249,0) 100%)',
+                    : 'linear-gradient(to right, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(250,250,249,0.45) 64%, rgba(250,250,249,0) 100%)',
                 }}
                 className="pointer-events-none absolute inset-y-0 left-0 z-30 w-8 sm:w-14"
               />
@@ -528,7 +588,7 @@ export default function Katalog({
                 style={{
                   background: isDark
                     ? 'linear-gradient(to left, #080707 0%, rgba(8,7,7,0.92) 28%, rgba(8,7,7,0.45) 64%, rgba(8,7,7,0) 100%)'
-                    : 'linear-gradient(to left, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(255,255,255,0.45) 64%, rgba(250,250,249,0) 100%)',
+                    : 'linear-gradient(to left, #fafaf9 0%, rgba(250,250,249,0.92) 28%, rgba(250,250,249,0.45) 64%, rgba(250,250,249,0) 100%)',
                 }}
                 className="pointer-events-none absolute inset-y-0 right-0 z-30 w-8 sm:w-14"
               />

@@ -8,8 +8,6 @@ interface SessionOneProps {
   isDark?: boolean;
 }
 
-const CYCLE_MS = 4000;
-
 const FeatureCircleIcon = React.forwardRef<
   HTMLDivElement,
   {
@@ -254,11 +252,63 @@ export default function SessionOne({ isDark = true }: SessionOneProps) {
   }, [mascotVisible]);
 
   const paused = !inView || !circuitLayout;
-  const hasLayout = Boolean(circuitLayout);
-  const syncDelay = React.useMemo(
-    () => `-${Math.floor(performance.now() % CYCLE_MS)}ms`,
-    [hasLayout, isDesktop]
-  );
+  const syncDelay = '0ms';
+
+  // Kunci seluruh animasi cahaya sirkuit, getaran ikon, & jarum jam ke startTime = 0
+  const syncSessionOneAnimations = React.useCallback(() => {
+    const root = sectionRef.current;
+    if (!root || typeof root.getAnimations !== 'function') return;
+
+    const mascotEl = mascotRef.current;
+    const animations = root.getAnimations({ subtree: true });
+
+    for (const anim of animations) {
+      if (!('animationName' in anim) || !(anim as CSSAnimation).animationName) {
+        continue;
+      }
+
+      const target = (anim.effect as KeyframeEffect | null)?.target;
+      if (mascotEl && target instanceof Node && mascotEl.contains(target)) {
+        continue;
+      }
+
+      try {
+        anim.startTime = 0;
+      } catch {
+        // Abaikan jika browser belum siap menyetel startTime
+      }
+    }
+  }, [sectionRef, mascotRef]);
+
+  React.useLayoutEffect(() => {
+    if (paused) return;
+    syncSessionOneAnimations();
+  }, [paused, circuitLayout, isDesktop, isDark, syncSessionOneAnimations]);
+
+  React.useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const handleAnimStart = () => {
+      if (!paused) {
+        syncSessionOneAnimations();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && !paused) {
+        syncSessionOneAnimations();
+      }
+    };
+
+    root.addEventListener('animationstart', handleAnimStart, true);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      root.removeEventListener('animationstart', handleAnimStart, true);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [sectionRef, paused, syncSessionOneAnimations]);
 
   return (
     <section
