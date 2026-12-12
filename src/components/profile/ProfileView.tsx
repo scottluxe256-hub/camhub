@@ -11,11 +11,13 @@ import {
 } from '../../utils/avatarFrames';
 import type { ProfileItem } from '../../types/database';
 import { useAuth } from '../../context/AuthContext';
+import { useDeleteAccount } from '../../logics/navbar/useDeleteAccount';
 import BorrowHistoryTab from './BorrowHistoryTab';
 import AvatarFrameModal from './AvatarFrameModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import {
   LogOut,
+  Trash2,
   Camera,
   ShieldCheck,
   Mail,
@@ -65,6 +67,14 @@ export default function ProfileView({
   const effectiveUserId = authUser?.id ?? userId ?? null;
   const effectiveUserEmail = authUser?.email ?? userEmail ?? null;
   const effectiveProfile = authProfile ?? profileData ?? null;
+
+  const { handleDeleteAccount } = useDeleteAccount({
+    userId: effectiveUserId,
+    userEmail: effectiveUserEmail,
+    fotoPublicId: effectiveProfile?.foto_public_id,
+    isDark,
+    onBeforeOpen: onClose,
+  });
 
   const [activeTab, setActiveTab] = useState<'profile' | 'history'>('profile');
 
@@ -820,16 +830,29 @@ export default function ProfileView({
                     )}
                   </button>
                 )}
+
                 <button
                   type="button"
                   onClick={handleLogout}
                   className={`flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition active:scale-95 ${
                     isDark
-                      ? 'border border-red-500/25 bg-red-500/12 text-red-400 hover:bg-red-500/20'
-                      : 'bg-red-50 text-red-600 hover:bg-red-100'
+                      ? 'border border-white/12 bg-white/[0.06] text-stone-200 hover:bg-white/[0.11] hover:text-white'
+                      : 'border border-stone-200/80 bg-stone-100 text-stone-700 hover:bg-stone-200/80'
                   }`}
                 >
                   <LogOut className="h-4 w-4" /> Keluar Akun
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDeleteAccount}
+                  className={`flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition active:scale-95 ${
+                    isDark
+                      ? 'border border-rose-500/25 bg-rose-500/12 text-rose-400 hover:bg-rose-500/20'
+                      : 'border border-rose-200/80 bg-rose-50 text-rose-600 hover:bg-rose-100'
+                  }`}
+                >
+                  <Trash2 className="h-4 w-4" /> Hapus Akun
                 </button>
               </div>
             )}
