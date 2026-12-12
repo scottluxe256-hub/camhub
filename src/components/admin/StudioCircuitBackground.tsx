@@ -703,13 +703,8 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
 
         const handleResize = (force = false) => {
             const outer = outerRef.current;
-            const width = outer?.clientWidth || window.innerWidth;
-            const outerH = outer?.clientHeight || 0;
-            const viewportH = Math.max(
-                outerH,
-                window.innerHeight,
-                document.documentElement.clientHeight
-            );
+            const width = window.innerWidth;
+            const viewportH = window.innerHeight;
             if (!width || !viewportH) return;
 
             const isLandscape = width > viewportH;
@@ -755,19 +750,8 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
                 return;
             }
 
-            // Mode Potret: penuh 1 layar mengikuti tinggi aktual fixed inset-0 (100lvh)
-            if (
-                !force &&
-                width === lastWidth &&
-                wasLandscape === false &&
-                viewportH <= currentCanvasH
-            ) {
-                return;
-            }
-            lastWidth = width;
-            wasLandscape = false;
-            currentCanvasH = viewportH;
-
+            // Mode Potret: kanvas mengikuti tinggi penuh fixed inset-0 (tanpa sisa hitam di bawah),
+            // tetapi tetap melaporkan window.innerHeight ke AdminDashboard agar tidak melar ke bawah
             if (outer) {
                 outer.style.position = 'fixed';
                 outer.style.top = '0px';
@@ -777,6 +761,20 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
                 outer.style.height = '';
             }
 
+            const fullCoverH = Math.max(viewportH, outer?.clientHeight || 0);
+
+            if (
+                !force &&
+                width === lastWidth &&
+                wasLandscape === false &&
+                fullCoverH <= currentCanvasH
+            ) {
+                return;
+            }
+            lastWidth = width;
+            wasLandscape = false;
+            currentCanvasH = fullCoverH;
+
             const viewW = 900 * (width / currentCanvasH);
             renderer.setSize(width, currentCanvasH, false);
             camera.left = 800 - viewW / 2;
@@ -785,12 +783,13 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
             camera.bottom = 0;
             camera.updateProjectionMatrix();
 
+            const publishedH = window.innerHeight || currentCanvasH;
             document.documentElement.style.setProperty(
                 '--studio-circuit-height',
-                `${currentCanvasH}px`
+                `${publishedH}px`
             );
             document.documentElement.dataset.studioCircuitHeight =
-                String(currentCanvasH);
+                String(publishedH);
             window.dispatchEvent(new Event('camhub:circuit-resize'));
             lastAppliedTop = Number.NaN;
             syncScrollPosition();
@@ -801,17 +800,9 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
             window.setTimeout(() => handleResize(true), 60);
         };
 
-        const outerEl = outerRef.current;
-        const outerObserver =
-            typeof ResizeObserver !== 'undefined' && outerEl
-                ? new ResizeObserver(() => handleResize(false))
-                : null;
-        if (outerObserver && outerEl) {
-            outerObserver.observe(outerEl);
-        }
-
         handleResize(true);
         window.addEventListener('resize', onWindowResize);
+        window.visualViewport?.addEventListener('resize', onWindowResize);
         window.addEventListener('orientationchange', onOrientationChange);
         window.addEventListener('scroll', syncScrollPosition, { passive: true });
 
@@ -842,8 +833,8 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
 
         return () => {
             cancelAnimationFrame(rafId);
-            outerObserver?.disconnect();
             window.removeEventListener('resize', onWindowResize);
+            window.visualViewport?.removeEventListener('resize', onWindowResize);
             window.removeEventListener('orientationchange', onOrientationChange);
             window.removeEventListener('scroll', syncScrollPosition);
             document.documentElement.style.removeProperty('--studio-circuit-height');
