@@ -84,10 +84,10 @@ export function useDeleteAccount({
         try {
           // 1. Cek apakah masih ada peminjaman aktif / menunggu ACC
           const { data: activeLoans } = await supabase
-            .from('peminjaman')
+            .from('borrow_requests')
             .select('id')
             .eq('user_id', userId)
-            .in('status', ['Pending', 'Approved', 'Dipinjam', 'Terlambat'])
+            .in('status_request', ['Pending', 'Approved'])
             .limit(1);
 
           if (activeLoans && activeLoans.length > 0) {
