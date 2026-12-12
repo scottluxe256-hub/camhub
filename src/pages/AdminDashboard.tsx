@@ -83,7 +83,10 @@ export default function AdminDashboard() {
 
     const recalculatePageBounds = useCallback(() => {
         if (typeof window === 'undefined') return;
-        const viewportH = window.innerHeight;
+        const viewportH = Math.max(
+            window.innerHeight,
+            document.documentElement.clientHeight
+        );
         const circuitH = Number(
             document.documentElement.dataset.studioCircuitHeight || 0
         );
@@ -146,13 +149,16 @@ export default function AdminDashboard() {
             observer.observe(mainEl);
         }
 
+        const vv = window.visualViewport;
         window.addEventListener('resize', recalculatePageBounds);
+        vv?.addEventListener('resize', recalculatePageBounds);
         window.addEventListener('camhub:circuit-resize', recalculatePageBounds);
         recalculatePageBounds();
 
         return () => {
             observer?.disconnect();
             window.removeEventListener('resize', recalculatePageBounds);
+            vv?.removeEventListener('resize', recalculatePageBounds);
             window.removeEventListener(
                 'camhub:circuit-resize',
                 recalculatePageBounds
@@ -174,8 +180,13 @@ export default function AdminDashboard() {
         <div
             style={
                 pageLockState.height > 0
-                    ? { height: `${pageLockState.height}px` }
-                    : undefined
+                    ? pageLockState.isScrollable
+                        ? { minHeight: `max(${pageLockState.height}px, 100dvh)` }
+                        : {
+                              height: `${pageLockState.height}px`,
+                              minHeight: '100dvh',
+                          }
+                    : { minHeight: '100dvh' }
             }
             className={`relative w-full overflow-x-clip transition-colors duration-300 ${
                 pageLockState.isScrollable ? '' : 'overflow-y-hidden'
