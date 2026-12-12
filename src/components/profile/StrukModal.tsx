@@ -4,12 +4,14 @@ interface StrukModalProps {
   previewUrl: string;
   kodeBooking: string;
   onClose: () => void;
+  isDark?: boolean;
 }
 
 export default function StrukModal({
   previewUrl,
   kodeBooking,
   onClose,
+  isDark = true,
 }: StrukModalProps) {
   const handleManualDownload = () => {
     const link = document.createElement('a');
@@ -27,24 +29,42 @@ export default function StrukModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="relative flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl border border-stone-800 bg-[#1c1917] p-4 text-white shadow-2xl">
+      <div
+        className={`relative flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl border p-4 shadow-2xl ${
+          isDark
+            ? 'border-white/15 bg-[#12100f] text-white'
+            : 'border-stone-200 bg-white text-[#1c1917]'
+        }`}
+      >
         {/* Header Modal */}
         <div className="flex w-full items-center justify-between px-1">
-          <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+          <div
+            className={`flex items-center gap-2 text-xs font-bold ${
+              isDark ? 'text-emerald-400' : 'text-emerald-600'
+            }`}
+          >
             <CheckCircle2 size={16} />
             <span>Booking Berhasil!</span>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-full p-1 text-stone-400 transition hover:bg-stone-800 hover:text-white"
+            className={`rounded-full p-1 transition ${
+              isDark
+                ? 'text-stone-400 hover:bg-white/10 hover:text-white'
+                : 'text-stone-500 hover:bg-stone-100 hover:text-stone-800'
+            }`}
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Preview Hasil Struk PNG */}
-        <div className="max-h-[65vh] w-full overflow-y-auto rounded-2xl border border-stone-700 bg-white">
+        <div
+          className={`max-h-[65vh] w-full overflow-y-auto rounded-2xl border bg-white ${
+            isDark ? 'border-white/15' : 'border-stone-200'
+          }`}
+        >
           <img
             src={previewUrl}
             alt={`Struk CamHub ${kodeBooking}`}

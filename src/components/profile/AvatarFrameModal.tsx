@@ -18,6 +18,7 @@ interface AvatarFrameModalProps {
   avatarUrl?: string | null;
   avatarInitial: string;
   imageError?: boolean;
+  isDark?: boolean;
 }
 
 function clamp(val: number, min: number, max: number) {
@@ -96,6 +97,7 @@ export default function AvatarFrameModal({
   avatarUrl,
   avatarInitial,
   imageError,
+  isDark = true,
 }: AvatarFrameModalProps) {
   const [draftId, setDraftId] = useState<AvatarFrameId>(currentFrame);
   const [slots, setSlots] = useState<string[]>(['#ea580c', '#f59e0b', '#fde047']);
@@ -224,23 +226,45 @@ export default function AvatarFrameModal({
             if (e.target === e.currentTarget && !isSaving) onClose();
           }}
         >
+
           <motion.div
             initial={{ opacity: 0, scale: 0.93, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.93, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[330px] overflow-hidden rounded-[1.85rem] border border-stone-100 bg-white shadow-2xl"
+            className={`w-full max-w-[330px] overflow-hidden rounded-[1.85rem] border shadow-2xl ${
+              isDark
+                ? 'border-white/15 bg-[#12100f] text-stone-100'
+                : 'border-stone-100 bg-white text-[#1c1917]'
+            }`}
           >
             {/* HEADER */}
-            <div className="flex items-center justify-between border-b border-stone-100 bg-[#fafaf9] px-5 py-3.5">
-              <span className="font-['Outfit',sans-serif] text-sm font-bold text-[#1c1917]">
-                Bingkai <span className="text-orange-600">Profil</span>
+            <div
+              className={`flex items-center justify-between border-b px-5 py-3.5 ${
+                isDark
+                  ? 'border-white/10 bg-[#181513]'
+                  : 'border-stone-100 bg-[#fafaf9]'
+              }`}
+            >
+              <span
+                className={`font-['Outfit',sans-serif] text-sm font-bold ${
+                  isDark ? 'text-stone-100' : 'text-[#1c1917]'
+                }`}
+              >
+                Bingkai{' '}
+                <span className={isDark ? 'text-orange-400' : 'text-orange-600'}>
+                  Profil
+                </span>
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSaving}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-stone-200/60 text-stone-500 transition hover:bg-stone-200"
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
+                  isDark
+                    ? 'bg-white/10 text-stone-300 hover:bg-white/15 hover:text-white'
+                    : 'bg-stone-200/60 text-stone-500 hover:bg-stone-200'
+                }`}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -260,7 +284,13 @@ export default function AvatarFrameModal({
                     style={{ background: previewFrame.background }}
                     className="absolute inset-0 rounded-full"
                   />
-                  <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-orange-100 text-2xl font-black uppercase text-orange-700 ring-2 ring-white">
+                  <div
+                    className={`relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-full text-2xl font-black uppercase ring-2 ${
+                      isDark
+                        ? 'bg-orange-500/15 text-orange-400 ring-[#12100f]'
+                        : 'bg-orange-100 text-orange-700 ring-white'
+                    }`}
+                  >
                     {avatarUrl && !imageError ? (
                       <img
                         src={avatarUrl}
@@ -272,7 +302,13 @@ export default function AvatarFrameModal({
                     )}
                   </div>
                 </div>
-                <span className="mt-2 rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-600">
+                <span
+                  className={`mt-2 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                    isDark
+                      ? 'bg-orange-500/15 text-orange-400'
+                      : 'bg-orange-50 text-orange-600'
+                  }`}
+                >
                   {previewFrame.label}
                 </span>
               </div>
@@ -282,7 +318,13 @@ export default function AvatarFrameModal({
                 <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-stone-400">
                   Preset Cepat
                 </span>
-                <div className="flex items-center justify-between rounded-2xl border border-stone-100 bg-stone-50/80 px-3 py-2">
+                <div
+                  className={`flex items-center justify-between rounded-2xl border px-3 py-2 ${
+                    isDark
+                      ? 'border-white/10 bg-white/[0.04]'
+                      : 'border-stone-100 bg-stone-50/80'
+                  }`}
+                >
                   {AVATAR_FRAMES.map((preset) => {
                     const isPicked = draftId === preset.id;
                     return (
@@ -294,7 +336,9 @@ export default function AvatarFrameModal({
                         style={{ background: preset.background }}
                         className={`h-7 w-7 rounded-full transition-transform active:scale-90 ${
                           isPicked
-                            ? 'scale-110 ring-2 ring-stone-900 ring-offset-2'
+                            ? isDark
+                              ? 'scale-110 ring-2 ring-orange-400 ring-offset-2 ring-offset-[#12100f]'
+                              : 'scale-110 ring-2 ring-stone-900 ring-offset-2'
                             : 'opacity-85 hover:opacity-100'
                         }`}
                       />
@@ -314,8 +358,10 @@ export default function AvatarFrameModal({
                           type="button"
                           onClick={() => selectSlot(idx)}
                           style={{ backgroundColor: hex }}
-                          className={`h-8 w-8 rounded-full border-2 border-white shadow-sm transition-transform active:scale-90 ${
-                            isSelected ? 'scale-110 ring-2 ring-orange-600' : 'opacity-80'
+                          className={`h-8 w-8 rounded-full border-2 shadow-sm transition-transform active:scale-90 ${
+                            isDark ? 'border-[#12100f]' : 'border-white'
+                          } ${
+                            isSelected ? 'scale-110 ring-2 ring-orange-500' : 'opacity-80'
                           }`}
                         />
                         {idx > 0 && (
@@ -337,7 +383,11 @@ export default function AvatarFrameModal({
                       type="button"
                       onClick={handleAddSlot}
                       title="Tambah warna gradasi"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-stone-300 bg-stone-50 text-stone-500 transition hover:border-orange-500 hover:text-orange-600 active:scale-90"
+                      className={`flex h-8 w-8 items-center justify-center rounded-full border border-dashed transition hover:border-orange-500 hover:text-orange-500 active:scale-90 ${
+                        isDark
+                          ? 'border-white/20 bg-white/[0.05] text-stone-300'
+                          : 'border-stone-300 bg-stone-50 text-stone-500'
+                      }`}
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -346,12 +396,22 @@ export default function AvatarFrameModal({
 
                 {/* TOGGLE STATIS / GERAK (AKTIF JIKA >= 2 WARNA) */}
                 {slots.length > 1 ? (
-                  <div className="flex rounded-full bg-stone-100 p-0.5 text-[10px] font-bold">
+                  <div
+                    className={`flex rounded-full p-0.5 text-[10px] font-bold ${
+                      isDark ? 'bg-white/[0.07]' : 'bg-stone-100'
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => handleToggleAnimated(false)}
                       className={`rounded-full px-2.5 py-1 transition ${
-                        !isAnimated ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500'
+                        !isAnimated
+                          ? isDark
+                            ? 'bg-[#26211e] text-white shadow-2xs'
+                            : 'bg-white text-stone-900 shadow-2xs'
+                          : isDark
+                            ? 'text-stone-400'
+                            : 'text-stone-500'
                       }`}
                     >
                       Statis
@@ -360,21 +420,37 @@ export default function AvatarFrameModal({
                       type="button"
                       onClick={() => handleToggleAnimated(true)}
                       className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
-                        isAnimated ? 'bg-orange-600 text-white shadow-2xs' : 'text-stone-500'
+                        isAnimated
+                          ? 'bg-orange-600 text-white shadow-2xs'
+                          : isDark
+                            ? 'text-stone-400'
+                            : 'text-stone-500'
                       }`}
                     >
                       <RotateCw className="h-2.5 w-2.5" /> Gerak
                     </button>
                   </div>
                 ) : (
-                  <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold text-stone-400">
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                      isDark
+                        ? 'bg-white/[0.06] text-stone-400'
+                        : 'bg-stone-100 text-stone-400'
+                    }`}
+                  >
                     1 Warna Statis
                   </span>
                 )}
               </div>
 
               {/* CUSTOM 2D COLOR PICKER GAYA CAMHUB */}
-              <div className="mb-4 rounded-2xl border border-stone-200/80 bg-stone-50/70 p-3">
+              <div
+                className={`mb-4 rounded-2xl border p-3 ${
+                  isDark
+                    ? 'border-white/10 bg-white/[0.04]'
+                    : 'border-stone-200/80 bg-stone-50/70'
+                }`}
+              >
                 {/* KOTAK SATURATION & BRIGHTNESS */}
                 <div
                   ref={satBoxRef}
@@ -440,7 +516,13 @@ export default function AvatarFrameModal({
                     />
                   </div>
 
-                  <span className="w-[62px] rounded-lg border border-stone-200 bg-white py-1 text-center font-mono text-[10px] font-bold uppercase text-stone-700">
+                  <span
+                    className={`w-[62px] rounded-lg border py-1 text-center font-mono text-[10px] font-bold uppercase ${
+                      isDark
+                        ? 'border-white/15 bg-[#1a1715] text-stone-200'
+                        : 'border-stone-200 bg-white text-stone-700'
+                    }`}
+                  >
                     {slots[activeSlot] || '#ea580c'}
                   </span>
                 </div>
@@ -452,7 +534,11 @@ export default function AvatarFrameModal({
                   type="button"
                   onClick={onClose}
                   disabled={isSaving}
-                  className="flex-1 rounded-full border border-stone-200 py-2.5 text-xs font-bold text-stone-600 transition hover:bg-stone-100 disabled:opacity-50"
+                  className={`flex-1 rounded-full border py-2.5 text-xs font-bold transition disabled:opacity-50 ${
+                    isDark
+                      ? 'border-white/15 text-stone-300 hover:bg-white/10'
+                      : 'border-stone-200 text-stone-600 hover:bg-stone-100'
+                  }`}
                 >
                   Batal
                 </button>

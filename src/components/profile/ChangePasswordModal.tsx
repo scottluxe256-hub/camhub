@@ -8,12 +8,14 @@ interface ChangePasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
   email: string;
+  isDark?: boolean;
 }
 
 export default function ChangePasswordModal({
   isOpen,
   onClose,
   email,
+  isDark = true,
 }: ChangePasswordModalProps) {
   const [step, setStep] = useState<'otp' | 'reset'>('otp');
   const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '']);
@@ -198,13 +200,27 @@ export default function ChangePasswordModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.93, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[350px] overflow-hidden rounded-[1.85rem] border border-stone-100 bg-white shadow-2xl"
+            className={`w-full max-w-[350px] overflow-hidden rounded-[1.85rem] border shadow-2xl ${
+              isDark
+                ? 'border-white/15 bg-[#12100f] text-stone-100'
+                : 'border-stone-100 bg-white text-[#1c1917]'
+            }`}
           >
             {/* HEADER */}
-            <div className="flex items-center justify-between border-b border-stone-100 bg-[#fafaf9] px-5 py-3.5">
-              <span className="font-['Outfit',sans-serif] text-sm font-bold text-[#1c1917]">
+            <div
+              className={`flex items-center justify-between border-b px-5 py-3.5 ${
+                isDark
+                  ? 'border-white/10 bg-[#181513]'
+                  : 'border-stone-100 bg-[#fafaf9]'
+              }`}
+            >
+              <span
+                className={`font-['Outfit',sans-serif] text-sm font-bold ${
+                  isDark ? 'text-stone-100' : 'text-[#1c1917]'
+                }`}
+              >
                 {step === 'otp' ? 'Verifikasi' : 'Reset'}{' '}
-                <span className="text-orange-600">
+                <span className={isDark ? 'text-orange-400' : 'text-orange-600'}>
                   {step === 'otp' ? 'Kode OTP' : 'Kata Sandi'}
                 </span>
               </span>
@@ -212,7 +228,11 @@ export default function ChangePasswordModal({
                 type="button"
                 onClick={onClose}
                 disabled={isVerifying || isSaving}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-stone-200/60 text-stone-500 transition hover:bg-stone-200 disabled:opacity-50"
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition disabled:opacity-50 ${
+                  isDark
+                    ? 'bg-white/10 text-stone-300 hover:bg-white/15 hover:text-white'
+                    : 'bg-stone-200/60 text-stone-500 hover:bg-stone-200'
+                }`}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -231,19 +251,33 @@ export default function ChangePasswordModal({
                     className="space-y-5"
                   >
                     <div className="text-center">
-                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-orange-500/20 bg-orange-500/10 p-2">
+                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-orange-500/25 bg-orange-500/10 p-2">
                         <img
                           src="/logo.webp"
                           alt="CamHub"
                           className="h-full w-full object-contain"
                         />
                       </div>
-                      <h4 className="font-['Playfair_Display',serif] text-xl font-bold text-[#1c1917]">
+                      <h4
+                        className={`font-['Playfair_Display',serif] text-xl font-bold ${
+                          isDark ? 'text-stone-100' : 'text-[#1c1917]'
+                        }`}
+                      >
                         Masukkan OTP
                       </h4>
-                      <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
+                      <p
+                        className={`mt-1 text-[11px] leading-relaxed ${
+                          isDark ? 'text-stone-400' : 'text-stone-500'
+                        }`}
+                      >
                         Kode 6 digit otomatis dikirim ke{' '}
-                        <span className="font-bold text-stone-800">{email}</span>
+                        <span
+                          className={`font-bold ${
+                            isDark ? 'text-stone-200' : 'text-stone-800'
+                          }`}
+                        >
+                          {email}
+                        </span>
                       </p>
                     </div>
 
@@ -264,7 +298,11 @@ export default function ChangePasswordModal({
                             onChange={(e) => handleOtpChange(idx, e.target.value)}
                             onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                             onPaste={handleOtpPaste}
-                            className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50/70 text-center font-['Outfit',sans-serif] text-base font-extrabold text-[#1c1917] outline-none transition focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20 disabled:opacity-60"
+                            className={`h-11 w-full rounded-xl border text-center font-['Outfit',sans-serif] text-base font-extrabold outline-none transition disabled:opacity-60 ${
+                              isDark
+                                ? 'border-white/15 bg-white/[0.06] text-stone-100 focus:border-orange-500 focus:bg-[#1a1614] focus:ring-2 focus:ring-orange-500/25'
+                                : 'border-stone-200 bg-stone-50/70 text-[#1c1917] focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20'
+                            }`}
                           />
                         ))}
                       </div>
@@ -274,7 +312,11 @@ export default function ChangePasswordModal({
                           type="button"
                           onClick={handleResendOtp}
                           disabled={cooldown > 0 || isResending}
-                          className="flex items-center gap-1.5 text-[11px] font-bold text-orange-600 transition hover:text-orange-500 disabled:text-stone-400"
+                          className={`flex items-center gap-1.5 text-[11px] font-bold transition disabled:text-stone-500 ${
+                            isDark
+                              ? 'text-orange-400 hover:text-orange-300'
+                              : 'text-orange-600 hover:text-orange-500'
+                          }`}
                         >
                           {isResending ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -315,16 +357,28 @@ export default function ChangePasswordModal({
                     className="space-y-3.5"
                   >
                     <div className="mb-2 text-center">
-                      <h4 className="font-['Playfair_Display',serif] text-xl font-bold text-[#1c1917]">
+                      <h4
+                        className={`font-['Playfair_Display',serif] text-xl font-bold ${
+                          isDark ? 'text-stone-100' : 'text-[#1c1917]'
+                        }`}
+                      >
                         Buat Sandi Baru
                       </h4>
-                      <p className="mt-1 text-[11px] text-stone-500">
+                      <p
+                        className={`mt-1 text-[11px] ${
+                          isDark ? 'text-stone-400' : 'text-stone-500'
+                        }`}
+                      >
                         Masukkan kata sandi baru untuk akun Anda.
                       </p>
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                      <label
+                        className={`text-[10px] font-bold uppercase tracking-wider ${
+                          isDark ? 'text-stone-400' : 'text-stone-500'
+                        }`}
+                      >
                         Kata Sandi Baru
                       </label>
                       <div className="relative mt-1">
@@ -337,13 +391,21 @@ export default function ChangePasswordModal({
                           onChange={(e) => setNewPassword(e.target.value)}
                           disabled={isSaving}
                           placeholder="Minimal 6 karakter"
-                          className="w-full rounded-2xl border border-stone-200 bg-stone-50/60 py-2.5 pl-10 pr-4 text-xs text-stone-800 outline-none transition focus:border-orange-500 focus:bg-white disabled:opacity-60"
+                          className={`w-full rounded-2xl border py-2.5 pl-10 pr-4 text-xs outline-none transition disabled:opacity-60 ${
+                            isDark
+                              ? 'border-white/15 bg-white/[0.06] text-stone-100 placeholder:text-stone-500 focus:border-orange-500 focus:bg-[#1a1614]'
+                              : 'border-stone-200 bg-stone-50/60 text-stone-800 focus:border-orange-500 focus:bg-white'
+                          }`}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                      <label
+                        className={`text-[10px] font-bold uppercase tracking-wider ${
+                          isDark ? 'text-stone-400' : 'text-stone-500'
+                        }`}
+                      >
                         Ulangi Sandi Baru
                       </label>
                       <div className="relative mt-1">
@@ -356,7 +418,11 @@ export default function ChangePasswordModal({
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           disabled={isSaving}
                           placeholder="Ketik ulang sandi"
-                          className="w-full rounded-2xl border border-stone-200 bg-stone-50/60 py-2.5 pl-10 pr-4 text-xs text-stone-800 outline-none transition focus:border-orange-500 focus:bg-white disabled:opacity-60"
+                          className={`w-full rounded-2xl border py-2.5 pl-10 pr-4 text-xs outline-none transition disabled:opacity-60 ${
+                            isDark
+                              ? 'border-white/15 bg-white/[0.06] text-stone-100 placeholder:text-stone-500 focus:border-orange-500 focus:bg-[#1a1614]'
+                              : 'border-stone-200 bg-stone-50/60 text-stone-800 focus:border-orange-500 focus:bg-white'
+                          }`}
                         />
                       </div>
                     </div>
@@ -367,9 +433,16 @@ export default function ChangePasswordModal({
                         id="profile-show-pwd"
                         checked={showPassword}
                         onChange={() => setShowPassword(!showPassword)}
-                        className="rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+                        className={`rounded text-orange-600 focus:ring-orange-500 ${
+                          isDark ? 'border-white/20 bg-white/10' : 'border-stone-300'
+                        }`}
                       />
-                      <label htmlFor="profile-show-pwd" className="text-xs text-stone-600">
+                      <label
+                        htmlFor="profile-show-pwd"
+                        className={`text-xs ${
+                          isDark ? 'text-stone-300' : 'text-stone-600'
+                        }`}
+                      >
                         Tampilkan sandi
                       </label>
                     </div>
