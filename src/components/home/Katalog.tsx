@@ -14,6 +14,8 @@ import {
   Zap,
   Clock,
   Loader2,
+  Search,
+  X,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import BookingModal from './BookingModal';
@@ -39,6 +41,7 @@ export default function Katalog({
   const { cameras, queuedCameraIds, loading, refreshQueue } = useKatalogData();
 
   const [activeFilter, setActiveFilter] = useState<string>('Semua Alat');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [selectedCamera, setSelectedCamera] = useState<CameraItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, true>>({});
@@ -54,10 +57,18 @@ export default function Katalog({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const filteredCameras = useMemo(
-    () => cameras.filter((item) => matchesCameraFilter(item, activeFilter)),
-    [cameras, activeFilter]
-  );
+  const filteredCameras = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return cameras.filter((item) => {
+      const matchesCategory = matchesCameraFilter(item, activeFilter);
+      if (!matchesCategory) return false;
+      if (!query) return true;
+
+      const nama = (item.nama_barang || '').toLowerCase();
+      const tipe = (item.tipe || '').toLowerCase();
+      return nama.includes(query) || tipe.includes(query);
+    });
+  }, [cameras, activeFilter, searchQuery]);
 
   const maxStaticItems = isDesktopMd ? 8 : 4;
   const isMarqueeActive = filteredCameras.length > maxStaticItems;
@@ -72,7 +83,7 @@ export default function Katalog({
     handlers,
   } = useKatalogMarquee({
     active: !loading && isMarqueeActive && !isBookingModalOpen,
-    resetKey: `${activeFilter}-${filteredCameras.length}-${isDesktopMd}`,
+    resetKey: `${activeFilter}-${searchQuery.trim().toLowerCase()}-${filteredCameras.length}-${isDesktopMd}`,
   });
 
   // Kunci semua animasi sweep ke titik startTime = 0 agar 100% serempak tanpa drift
@@ -102,6 +113,7 @@ export default function Katalog({
     isBookingModalOpen,
     loading,
     activeFilter,
+    searchQuery,
     filteredCameras.length,
     isDesktopMd,
     isMarqueeActive,
@@ -514,12 +526,61 @@ export default function Katalog({
           </motion.p>
         </div>
 
+        {/* KOLOM PENCARIAN ALAT */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.15 }}
+          transition={{ duration: 0.5, delay: 0.12 }}
+          className="mx-auto mt-7 max-w-md"
+        >
+          <div className="relative flex items-center">
+            <Search
+              className={`pointer-events-none absolute left-4 h-4 w-4 transition-colors ${
+                searchQuery
+                  ? isDark
+                    ? 'text-[#ff881a]'
+                    : 'text-orange-600'
+                  : isDark
+                    ? 'text-stone-500'
+                    : 'text-stone-400'
+              }`}
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari kamera, lensa, tripod, atau lighting..."
+              aria-label="Cari peralatan inventaris"
+              className={`w-full rounded-full border py-2.5 pr-10 pl-11 text-xs font-medium outline-none transition-all duration-200 sm:py-3 sm:text-sm ${
+                isDark
+                  ? 'border-orange-400/25 bg-[#0c0a09]/90 text-stone-100 placeholder:text-stone-500 focus:border-[#f26500] focus:shadow-[0_0_0_3px_rgba(242,101,0,0.16)]'
+                  : 'border-stone-300/90 bg-white text-[#1c1917] placeholder:text-stone-400 shadow-2xs focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(234,88,12,0.12)]'
+              }`}
+            />
+            {searchQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Hapus pencarian"
+                className={`absolute right-3 flex h-6 w-6 items-center justify-center rounded-full transition active:scale-90 ${
+                  isDark
+                    ? 'bg-white/10 text-stone-300 hover:bg-white/20 hover:text-white'
+                    : 'bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-800'
+                }`}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </motion.div>
+
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.15 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-10 flex flex-wrap justify-center gap-5 sm:gap-10"
+          className="mt-7 flex flex-wrap justify-center gap-5 sm:mt-8 sm:gap-10"
         >
           {KATALOG_FILTERS.map((filter) => (
             <motion.button
@@ -568,8 +629,25 @@ export default function Katalog({
             </span>
           </div>
         ) : filteredCameras.length === 0 ? (
-          <div className="mt-16 text-center text-sm text-stone-400">
-            Tidak ada alat ditemukan untuk kategori ini.
+          <div className="mt-14 flex flex-col items-center gap-3 text-center">
+            <p className="text-sm text-stone-400">
+              {searchQuery.trim()
+                ? `Tidak ada alat yang cocok dengan "${searchQuery.trim()}".`
+                : 'Tidak ada alat ditemukan untuk kategori ini.'}
+            </p>
+            {searchQuery.trim() && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className={`rounded-full border px-4 py-1.5 text-xs font-bold transition active:scale-95 ${
+                  isDark
+                    ? 'border-[#f26500]/40 bg-[#f26500]/15 text-[#ff9e3d] hover:bg-[#f26500]/25'
+                    : 'border-orange-200 bg-orange-50 text-orange-600 hover:bg-orange-100'
+                }`}
+              >
+                Reset Pencarian
+              </button>
+            )}
           </div>
         ) : !isMarqueeActive ? (
           <div className="mt-6 flex justify-center sm:mt-8">
