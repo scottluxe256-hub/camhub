@@ -750,18 +750,22 @@ function StudioCircuitBackground({ isDark }: StudioCircuitBackgroundProps) {
                 return;
             }
 
-            // Mode Potret: kanvas mengikuti tinggi penuh fixed inset-0 (tanpa sisa hitam di bawah),
-            // tetapi tetap melaporkan window.innerHeight ke AdminDashboard agar tidak melar ke bawah
+            // Mode Potret: paksa tinggi ke 100lvh (layar penuh Chrome Android) agar dasar tidak hitam,
+            // tapi tetap laporkan window.innerHeight ke AdminDashboard supaya halaman tidak ikut melar
             if (outer) {
                 outer.style.position = 'fixed';
                 outer.style.top = '0px';
                 outer.style.left = '0px';
                 outer.style.right = '0px';
-                outer.style.bottom = '0px';
-                outer.style.height = '';
+                outer.style.bottom = 'auto';
+                outer.style.height = '100vh';
+                outer.style.height = '100lvh';
             }
 
-            const fullCoverH = Math.max(viewportH, outer?.clientHeight || 0);
+            const fullCoverH = Math.max(
+                viewportH,
+                Math.ceil(outer?.getBoundingClientRect().height || 0)
+            );
 
             if (
                 !force &&
