@@ -36,8 +36,13 @@ interface ScannedLoanResult {
     cameraCode: string;
 }
 
-interface BarcodeDetectorLike {
+interface BarcodeDetectorInstance {
     detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
+}
+
+interface BarcodeDetectorConstructor {
+    new (opts?: { formats?: string[] }): BarcodeDetectorInstance;
+    getSupportedFormats?: () => Promise<string[]>;
 }
 
 export default function AdminScannerModal({
@@ -322,7 +327,7 @@ export default function AdminScannerModal({
         }
     }, []);
 
-    // Mulai kamera & deteksi QR native
+    // Mulai kamera & deteksi Barcode (CODE128) + QR native
     useEffect(() => {
         if (!isOpen) {
             stopCamera();
@@ -345,7 +350,11 @@ export default function AdminScannerModal({
 
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' } },
+                    video: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                    },
                     audio: false,
                 });
 
@@ -363,16 +372,48 @@ export default function AdminScannerModal({
 
                 const DetectorCtor = (
                     window as unknown as {
-                        BarcodeDetector?: new (opts: {
-                            formats: string[];
-                        }) => BarcodeDetectorLike;
+                        BarcodeDetector?: BarcodeDetectorConstructor;
                     }
                 ).BarcodeDetector;
 
                 if (DetectorCtor) {
-                    const detector = new DetectorCtor({ formats: ['qr_code'] });
+                    const targetFormats = [
+                        'code_128',
+                        'code_39',
+                        'code_93',
+                        'ean_13',
+                        'ean_8',
+                        'qr_code',
+                    ];
+                    let formatsToUse = targetFormats;
+
+                    if (typeof DetectorCtor.getSupportedFormats === 'function') {
+                        try {
+                            const supported = await DetectorCtor.getSupportedFormats();
+                            const filtered = targetFormats.filter((f) =>
+                                supported.includes(f)
+                            );
+                            if (filtered.length > 0) {
+                                formatsToUse = filtered;
+                            }
+                        } catch {
+                            // Gunakan daftar format default jika pengecekan gagal
+                        }
+                    }
+
+                    const detector = new DetectorCtor({ formats: formatsToUse });
+                    let isDetecting = false;
+
                     scanInterval = window.setInterval(() => {
-                        if (!videoRef.current || videoRef.current.readyState < 2) return;
+                        if (
+                            isDetecting ||
+                            !videoRef.current ||
+                            videoRef.current.readyState < 2
+                        ) {
+                            return;
+                        }
+
+                        isDetecting = true;
                         void detector
                             .detect(videoRef.current)
                             .then((codes) => {
@@ -391,13 +432,16 @@ export default function AdminScannerModal({
                                 setManualCode(hit);
                                 void lookupCode(hit);
                             })
-                            .catch(() => { });
-                    }, 650);
+                            .catch(() => {})
+                            .finally(() => {
+                                isDetecting = false;
+                            });
+                    }, 350);
                 }
             } catch {
                 if (isMounted) {
                     setCameraError(
-                        'Izin kamera ditolak atau sedang dipakai. Ketik/tempel kode QR di bawah.'
+                        'Izin kamera ditolak atau sedang dipakai. Ketik/tempel kode barcode di bawah.'
                     );
                 }
             }
@@ -513,7 +557,7 @@ export default function AdminScannerModal({
                         />
                         <div>
                             <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-sm font-bold sm:text-base">
-                                Scanner QR Loket
+                                Scanner Barcode & QR Loket
                             </h3>
                             <p className="text-[10.5px] opacity-65">
                                 Pindai bukti pinjam siswa atau stiker kode unit
