@@ -34,6 +34,52 @@ interface AdminBookingModalProps {
     isDark: boolean;
 }
 
+const BOOKING_SCROLLBAR_STYLES = `
+  .booking-scroll-dark {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(249, 115, 22, 0.48) rgba(255, 255, 255, 0.04);
+  }
+  .booking-scroll-dark::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .booking-scroll-dark::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 9999px;
+    margin-block: 6px;
+  }
+  .booking-scroll-dark::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(251, 146, 60, 0.55), rgba(234, 88, 12, 0.45));
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .booking-scroll-dark::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(251, 146, 60, 0.85), rgba(249, 115, 22, 0.8));
+  }
+
+  .booking-scroll-light {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(234, 88, 12, 0.42) rgba(28, 25, 23, 0.06);
+  }
+  .booking-scroll-light::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .booking-scroll-light::-webkit-scrollbar-track {
+    background: rgba(28, 25, 23, 0.05);
+    border-radius: 9999px;
+    margin-block: 6px;
+  }
+  .booking-scroll-light::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(249, 115, 22, 0.5), rgba(234, 88, 12, 0.45));
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+  .booking-scroll-light::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(234, 88, 12, 0.8), rgba(194, 65, 12, 0.78));
+  }
+`;
+
 const StudentSelectorSection = memo(function StudentSelectorSection({
     isDark,
     isContentReady,
@@ -53,6 +99,8 @@ const StudentSelectorSection = memo(function StudentSelectorSection({
     selectedStudent: LiteStudent | null;
     onSelectStudent: (student: LiteStudent | null) => void;
 }) {
+    const scrollThemeClass = isDark ? 'booking-scroll-dark' : 'booking-scroll-light';
+
     return (
         <div>
             <div className="flex items-center justify-between">
@@ -100,7 +148,7 @@ const StudentSelectorSection = memo(function StudentSelectorSection({
 
                     {/* Tinggi dikunci agar tepat 3 akun siswa tampil penuh di layar */}
                     <div
-                        className={`mt-2 h-[11.5rem] divide-y overflow-y-auto rounded-2xl border ${
+                        className={`mt-2 h-[11.5rem] divide-y overflow-y-auto rounded-2xl border ${scrollThemeClass} ${
                             isDark
                                 ? 'divide-white/8 border-white/10 bg-black/35'
                                 : 'divide-stone-200 border-stone-300 bg-white'
@@ -210,6 +258,8 @@ const CameraSelectorSection = memo(function CameraSelectorSection({
     selectedCamera: LiteCamera | null;
     onSelectCamera: (cam: LiteCamera) => void;
 }) {
+    const scrollThemeClass = isDark ? 'booking-scroll-dark' : 'booking-scroll-light';
+
     return (
         <div>
             <div className="flex items-center justify-between">
@@ -244,7 +294,9 @@ const CameraSelectorSection = memo(function CameraSelectorSection({
             </div>
 
             {/* Tinggi dikunci agar tepat 3 baris unit kamera tampil penuh di layar */}
-            <div className="mt-2 grid h-[12rem] auto-rows-[3.65rem] grid-cols-1 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-2">
+            <div
+                className={`mt-2 grid h-[12rem] auto-rows-[3.65rem] grid-cols-1 gap-2 overflow-y-auto pr-1.5 sm:grid-cols-2 ${scrollThemeClass}`}
+            >
                 {!isContentReady ? (
                     <div className="col-span-full flex h-full items-center justify-center gap-2 text-xs opacity-70">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -720,8 +772,12 @@ export default function AdminBookingModal({
 
     if (!isOpen || typeof document === 'undefined') return null;
 
+    const scrollThemeClass = isDark ? 'booking-scroll-dark' : 'booking-scroll-light';
+
     const modalNode = (
         <>
+            <style>{BOOKING_SCROLLBAR_STYLES}</style>
+
             <div
                 onClick={requestClose}
                 className={`studio-genie-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 sm:p-5 ${
@@ -747,7 +803,7 @@ export default function AdminBookingModal({
                                 isDark ? 'border-white/10' : 'border-stone-300/80'
                             }`}
                         >
-                              <button
+                            <button
                                 type="button"
                                 onClick={requestClose}
                                 aria-label="Tutup modal"
@@ -779,7 +835,9 @@ export default function AdminBookingModal({
                         </div>
 
                         {/* BODY SCROLLABLE */}
-                        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                        <div
+                            className={`flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6 ${scrollThemeClass}`}
+                        >
                             {booking.successBanner && (
                                 <div
                                     className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-xs font-bold ${
