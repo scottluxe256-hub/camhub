@@ -8,7 +8,7 @@ import {
     type AvatarFrameId,
 } from '../../utils/avatarFrames';
 
-const NAVBAR_CACHE_KEY = 'camhub_navbar_user_cache_v2';
+const NAVBAR_CACHE_KEY = 'camhub_navbar_user_cache_v3';
 
 interface CachedNavbarUser {
     userId: string;
@@ -113,15 +113,20 @@ export function useNavbarAuthProfile() {
         const fetchProfile = async (uid: string, email: string | null) => {
             const { data, error } = await supabase
                 .from('profiles')
-                .select('nama_lengkap, nis, kelas, role, admin_pin, foto_url, foto_public_id')
+                .select('nama_lengkap, nis, kelas, role, admin_pin, foto_url, foto_public_id, is_hold, admin_note')
                 .eq('id', uid)
                 .single();
 
             if (isMounted && !error && data) {
-                setProfileData(data);
+                const normalizedProfile: UserProfileData = {
+                    ...data,
+                    is_hold: Boolean(data.is_hold),
+                    admin_note: data.admin_note ?? null,
+                };
+                setProfileData(normalizedProfile);
                 setImageError(false);
                 if (email) {
-                    writeNavbarCache({ userId: uid, userEmail: email, profileData: data });
+                    writeNavbarCache({ userId: uid, userEmail: email, profileData: normalizedProfile });
                 }
             }
         };
