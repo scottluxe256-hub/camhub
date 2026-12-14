@@ -19,6 +19,8 @@ export interface Database {
           admin_pin: string | null
           foto_url: string | null
           foto_public_id: string | null
+          is_hold: boolean
+          admin_note: string
         }
         Insert: {
           id: string
@@ -29,6 +31,8 @@ export interface Database {
           admin_pin?: string | null
           foto_url?: string | null
           foto_public_id?: string | null
+          is_hold?: boolean
+          admin_note?: string
         }
         Update: {
           id?: string
@@ -39,6 +43,8 @@ export interface Database {
           admin_pin?: string | null
           foto_url?: string | null
           foto_public_id?: string | null
+          is_hold?: boolean
+          admin_note?: string
         }
         Relationships: []
       }
@@ -209,6 +215,10 @@ export interface Database {
           p_email: string
         }
         Returns: string
+      }
+      is_studio_admin: {
+        Args: Record<string, never>
+        Returns: boolean
       }
     }
     Enums: {
