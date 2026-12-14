@@ -9,27 +9,26 @@ import type {
 } from '../../types/database';
 import {
     buildMemberDirectory,
-    readMemberOverrides,
-    writeMemberOverrides,
     type MemberDirectoryStats,
     type MemberFeedbackEntry,
     type MemberGradeFilter,
-    type MemberOverrideRecord,
     type MemberStatusFilter,
     type MemberViewMode,
 } from './crew.helpers';
 
+type ProfileWithClearance = ProfileItem & {
+    is_hold?: boolean | null;
+    admin_note?: string | null;
+};
+
 export function useAdminCrew() {
-    const [profiles, setProfiles] = useState<ProfileItem[]>([]);
+    const [profiles, setProfiles] = useState<ProfileWithClearance[]>([]);
     const [requests, setRequests] = useState<BorrowRequestItem[]>([]);
     const [rawFeedbacks, setRawFeedbacks] = useState<FeedbackItem[]>([]);
     const [cameraMap, setCameraMap] = useState(
         () => new Map<string, CameraItem>()
     );
     const [currentAdminId, setCurrentAdminId] = useState<string | null>(null);
-    const [overrides, setOverrides] = useState<
-        Record<string, MemberOverrideRecord>
-    >(() => readMemberOverrides());
     const [loading, setLoading] = useState(true);
 
     const [viewMode, setViewMode] = useState<MemberViewMode>('directory');
@@ -39,6 +38,8 @@ export function useAdminCrew() {
     const [searchQuery, setSearchQuery] = useState('');
 
     const lastLocalMutationRef = useRef<number>(0);
+    const profilesRef = useRef<ProfileWithClearance[]>(profiles);
+    profilesRef.current = profiles;
 
     const fetchMemberData = useCallback(async () => {
         try {
@@ -58,7 +59,7 @@ export function useAdminCrew() {
                 ]);
 
             if (Array.isArray(profRes.data)) {
-                setProfiles(profRes.data);
+                setProfiles(profRes.data as ProfileWithClearance[]);
             }
             if (Array.isArray(reqRes.data)) {
                 setRequests(reqRes.data);
@@ -175,17 +176,9 @@ export function useAdminCrew() {
                 requests,
                 rawFeedbacks,
                 cameraMap,
-                overrides,
                 currentAdminId
             ),
-        [
-            profiles,
-            requests,
-            rawFeedbacks,
-            cameraMap,
-            overrides,
-            currentAdminId,
-        ]
+        [profiles, requests, rawFeedbacks, cameraMap, currentAdminId]
     );
 
     const stats = useMemo<MemberDirectoryStats>(() => {
@@ -258,27 +251,87 @@ export function useAdminCrew() {
         );
     }, [feedbackList, searchQuery]);
 
-    const toggleManualHold = useCallback((userId: string) => {
-        setOverrides((prev) => {
-            const current = prev[userId] ?? { isHold: false, note: '' };
-            const next = {
-                ...prev,
-                [userId]: { ...current, isHold: !current.isHold },
-            };
-            writeMemberOverrides(next);
-            return next;
+    const toggleManualHold = useCallback(async (userId: string) => {
+        const target = profilesRef.current.find((p) => p.id === userId);
+        if (!target) return;
+
+        const prevHold = Boolean(target.is_hold);
+        const nextHold = !prevHold;
+
+        lastLocalMutationRef.current = Date.now();
+        setProfiles((prev) =>
+            prev.map((p) =>
+                p.id === userId ? { ...p, is_hold: nextHold } : p
+            )
+        );
+
+        const { error } = await supabase
+            .from('profiles')
+            .update({ is_hold: nextHold })
+            .eq('id', userId);
+
+        if (error) {
+            setProfiles((prev) =>
+                prev.map((p) =>
+                    p.id === userId ? { ...p, is_hold: prevHold } : p
+                )
+            );
+            void CustomSwal.fire({
+                icon: 'error',
+                title: 'Gagal Mengubah Status Hold',
+                text: error.message,
+            });
+            return;
+        }
+
+        void Toast.fire({
+            icon: nextHold ? 'warning' : 'success',
+            title: nextHold
+                ? `${target.nama_lengkap || 'Siswa'} di-Set Hold`
+                : `Hold ${target.nama_lengkap || 'Siswa'} dilepas`,
         });
     }, []);
 
     const saveMemberClearance = useCallback(
-        (userId: string, isHold: boolean, note: string) => {
-            setOverrides((prev) => {
-                const next = {
-                    ...prev,
-                    [userId]: { isHold, note: note.trim() },
-                };
-                writeMemberOverrides(next);
-                return next;
+        async (userId: string, isHold: boolean, note: string) => {
+            const target = profilesRef.current.find((p) => p.id === userId);
+            const prevHold = Boolean(target?.is_hold);
+            const prevNote = target?.admin_note ?? '';
+            const cleanNote = note.trim();
+
+            lastLocalMutationRef.current = Date.now();
+            setProfiles((prev) =>
+                prev.map((p) =>
+                    p.id === userId
+                        ? { ...p, is_hold: isHold, admin_note: cleanNote }
+                        : p
+                )
+            );
+
+            const { error } = await supabase
+                .from('profiles')
+                .update({ is_hold: isHold, admin_note: cleanNote })
+                .eq('id', userId);
+
+            if (error) {
+                setProfiles((prev) =>
+                    prev.map((p) =>
+                        p.id === userId
+                            ? { ...p, is_hold: prevHold, admin_note: prevNote }
+                            : p
+                    )
+                );
+                void CustomSwal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menyimpan Kelayakan',
+                    text: error.message,
+                });
+                return;
+            }
+
+            void Toast.fire({
+                icon: 'success',
+                title: 'Pengaturan kelayakan tersimpan',
             });
         },
         []
