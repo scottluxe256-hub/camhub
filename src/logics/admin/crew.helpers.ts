@@ -77,32 +77,20 @@ export interface MemberDirectoryStats {
     avgDiscipline: number;
 }
 
-const STORAGE_KEY = 'camhub_member_clearance_v1';
-
-export function readMemberOverrides(): Record<string, MemberOverrideRecord> {
-    if (typeof window === 'undefined') return {};
-    try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw) as unknown;
-        return parsed && typeof parsed === 'object'
-            ? (parsed as Record<string, MemberOverrideRecord>)
-            : {};
-    } catch {
-        return {};
-    }
+export interface StudentClearanceCheckResult {
+    canBorrow: boolean;
+    clearanceStatus: MemberClearanceStatus;
+    isManualHold: boolean;
+    hasOverdueGear: boolean;
+    adminNote: string;
+    overdueGears: MemberActiveGear[];
+    blockReason: string | null;
 }
 
-export function writeMemberOverrides(
-    data: Record<string, MemberOverrideRecord>
-): void {
-    if (typeof window === 'undefined') return;
-    try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-        // Abaikan jika storage penuh
-    }
-}
+type ProfileWithClearance = ProfileItem & {
+    is_hold?: boolean | null;
+    admin_note?: string | null;
+};
 
 function parseTimestamp(raw?: string | null): Date | null {
     if (!raw || typeof raw !== 'string') return null;
@@ -152,12 +140,73 @@ function formatFeedbackTime(dateStr?: string | null): string {
     });
 }
 
+/**
+ * Evaluasi kelayakan pinjam satu akun siswa berdasarkan kolom database `is_hold`
+ * serta status keterlambatan unit aktifnya. Bisa dipakai di sisi siswa maupun admin.
+ */
+export function evaluateStudentClearance(
+    profile: ProfileWithClearance | null | undefined,
+    userRequests: BorrowRequestItem[],
+    cameraMap?: Map<string, CameraItem>,
+    nowMs: number = Date.now()
+): StudentClearanceCheckResult {
+    const isManualHold = Boolean(profile?.is_hold);
+    const adminNote = (profile?.admin_note ?? '').trim();
+    const activeGears: MemberActiveGear[] = [];
+
+    for (const req of userRequests) {
+        if (req.status_request !== 'Approved') continue;
+        const cam = cameraMap?.get(req.camera_id);
+        const dueDate = resolveDueDate(req);
+        const isOverdue = Boolean(dueDate && nowMs - dueDate.getTime() > 60_000);
+
+        activeGears.push({
+            requestId: req.id,
+            gearName: cam?.nama_barang || 'Unit Inventaris Studio',
+            gearCode: cam?.kode_inventaris || 'GEAR',
+            dueTime: String(req.jam_selesai || '--:--').slice(0, 5),
+            isOverdue,
+        });
+    }
+
+    const overdueGears = activeGears.filter((g) => g.isOverdue);
+    const hasOverdueGear = overdueGears.length > 0;
+
+    let clearanceStatus: MemberClearanceStatus = 'Lolos';
+    if (isManualHold || hasOverdueGear) {
+        clearanceStatus = 'Hold';
+    } else if (activeGears.length > 0) {
+        clearanceStatus = 'Bawa Gear';
+    }
+
+    let blockReason: string | null = null;
+    if (isManualHold) {
+        blockReason = adminNote
+            ? `Akun ditangguhkan oleh admin: ${adminNote}`
+            : 'Akun kamu sedang ditangguhkan sementara oleh petugas studio. Silakan konfirmasi ke lab sebelum meminjam alat.';
+    } else if (hasOverdueGear) {
+        const gearList = overdueGears
+            .map((g) => `[${g.gearCode}] ${g.gearName} (batas ${g.dueTime})`)
+            .join(', ');
+        blockReason = `Peminjaman terkunci karena masih ada unit terlambat dikembalikan: ${gearList}.`;
+    }
+
+    return {
+        canBorrow: !isManualHold && !hasOverdueGear,
+        clearanceStatus,
+        isManualHold,
+        hasOverdueGear,
+        adminNote,
+        overdueGears,
+        blockReason,
+    };
+}
+
 export function buildMemberDirectory(
     profiles: ProfileItem[],
     requests: BorrowRequestItem[],
     rawFeedbacks: FeedbackItem[],
     cameraMap: Map<string, CameraItem>,
-    overrides: Record<string, MemberOverrideRecord>,
     excludeAdminId?: string | null
 ): {
     members: StudentMemberEntry[];
@@ -165,9 +214,9 @@ export function buildMemberDirectory(
 } {
     const nowMs = Date.now();
 
-    const profileMap = new Map<string, ProfileItem>();
+    const profileMap = new Map<string, ProfileWithClearance>();
     for (const p of profiles) {
-        if (p?.id) profileMap.set(p.id, p);
+        if (p?.id) profileMap.set(p.id, p as ProfileWithClearance);
     }
 
     const requestsByUser = new Map<string, BorrowRequestItem[]>();
@@ -210,9 +259,9 @@ export function buildMemberDirectory(
     );
 
     const members = studentProfiles
-        .map((prof): StudentMemberEntry => {
+        .map((rawProf): StudentMemberEntry => {
+            const prof = rawProf as ProfileWithClearance;
             const userReqs = requestsByUser.get(prof.id) ?? [];
-            const override = overrides[prof.id] ?? { isHold: false, note: '' };
 
             const activeGears: MemberActiveGear[] = [];
             const recentHistory: MemberHistoryRecord[] = [];
@@ -282,7 +331,8 @@ export function buildMemberDirectory(
                     : 100;
 
             const hasOverdueGear = activeGears.some((g) => g.isOverdue);
-            const isManualHold = Boolean(override.isHold);
+            const isManualHold = Boolean(prof.is_hold);
+            const adminNote = (prof.admin_note ?? '').trim();
 
             let clearanceStatus: MemberClearanceStatus = 'Lolos';
             if (isManualHold || hasOverdueGear) {
@@ -303,7 +353,7 @@ export function buildMemberDirectory(
                 clearanceStatus,
                 isManualHold,
                 hasOverdueGear,
-                adminNote: override.note || '',
+                adminNote,
                 totalBorrows,
                 onTimeCount,
                 lateCount,
