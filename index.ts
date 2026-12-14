@@ -6,46 +6,59 @@ export interface Env {
 }
 
 export default {
-  // Fungsi utama yang dipanggil oleh Cron Trigger setiap 1 menit
+  // Dipanggil oleh Cron Trigger setiap 1 menit
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(processCamHubReminders(env));
   },
 
-  // Fungsi tambahan untuk mempermudah pengetesan via URL browser (opsional)
+  // Untuk pengetesan manual lewat browser / curl
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    await processCamHubReminders(env);
-    return new Response("Pengecekan alarm peminjaman CamHub berhasil dijalankan!");
+    const summary = await processCamHubReminders(env);
+    return new Response(summary, {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
   },
 };
 
-async function processCamHubReminders(env: Env) {
-  // 1. Ambil waktu saat ini di WIB (Waktu Indonesia Barat = UTC+7)
+async function processCamHubReminders(env: Env): Promise<string> {
+  // 1. Ambil waktu saat ini di WIB (UTC+7)
   const WIB_OFFSET = 7 * 60 * 60 * 1000;
   const nowWIB = new Date(Date.now() + WIB_OFFSET);
-  
-  // Konversi waktu sekarang ke total menit (contoh: 14:30 = (14*60)+30 = 870 menit)
   const currentTotalMins = nowWIB.getUTCHours() * 60 + nowWIB.getUTCMinutes();
+  const todayWIB = nowWIB.toISOString().slice(0, 10);
 
-  // 2. Query ke Supabase via REST API
-  // Ambil data pinjaman hari ini yang aktif & belum dikirim notif final
-  const todayWIB = nowWIB.toISOString().slice(0, 10); // Format YYYY-MM-DD WIB
-  const supabaseUrl = `${env.SUPABASE_URL}/rest/v1/borrow_requests?select=id,user_id,jam_selesai,notif_10m_sent,notif_expired_sent,notif_final_warning_sent,cameras(nama_barang)&tanggal_pinjam=eq.${todayWIB}&status_request=in.(Approved,Dipinjam)&notif_final_warning_sent=eq.false`;
+  // 2. Query Supabase:
+  // - Pakai or=(notif_final_warning_sent.eq.false,notif_final_warning_sent.is.null) agar nilai NULL tetap terbaca
+  // - Tambahkan status Terlambat/Overdue jika sewaktu-waktu status otomatis berubah saat lewat jam
+  const supabaseUrl =
+    `${env.SUPABASE_URL}/rest/v1/borrow_requests` +
+    `?select=id,user_id,jam_selesai,status_request,notif_10m_sent,notif_expired_sent,notif_final_warning_sent,cameras(nama_barang)` +
+    `&tanggal_pinjam=eq.${todayWIB}` +
+    `&status_request=in.(Approved,Dipinjam,Terlambat,Overdue)` +
+    `&or=(notif_final_warning_sent.eq.false,notif_final_warning_sent.is.null)`;
 
   const reqResponse = await fetch(supabaseUrl, {
     headers: {
-      'apikey': env.SUPABASE_SERVICE_ROLE_KEY,
-      'Authorization': `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
-    }
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    },
   });
 
-  const requests = await reqResponse.json() as any[];
-
-  if (!requests || requests.length === 0) {
-    console.log("Tidak ada peminjaman aktif yang perlu dinotifikasi.");
-    return;
+  if (!reqResponse.ok) {
+    const errText = await reqResponse.text();
+    console.error("Gagal query Supabase:", reqResponse.status, errText);
+    return `Error Supabase (${reqResponse.status}): ${errText}`;
   }
 
-  console.log(`Mengecek ${requests.length} data peminjaman...`);
+  const requests = (await reqResponse.json()) as any[];
+
+  if (!Array.isArray(requests) || requests.length === 0) {
+    const msg = `[${todayWIB} ${String(nowWIB.getUTCHours()).padStart(2, "0")}:${String(nowWIB.getUTCMinutes()).padStart(2, "0")} WIB] Tidak ada peminjaman aktif yang perlu dinotifikasi.`;
+    console.log(msg);
+    return msg;
+  }
+
+  console.log(`Mengecek ${requests.length} data peminjaman aktif...`);
 
   const updated10mIds: string[] = [];
   const updatedExpiredIds: string[] = [];
@@ -53,111 +66,134 @@ async function processCamHubReminders(env: Env) {
 
   // 3. Cek masing-masing sisa waktu peminjaman
   for (const req of requests) {
-    // Parsing jam_selesai dari Supabase (misal "15:00:00" menjadi [15, 0])
-    const [endHour, endMin] = req.jam_selesai.split(':').map(Number);
+    if (!req.jam_selesai) continue;
+
+    const [endHour, endMin] = req.jam_selesai.split(":").map(Number);
     const endTotalMins = endHour * 60 + endMin;
-    
-    // Hitung selisih waktu
-    // diffMins positif = waktu masih ada, diffMins negatif = waktu sudah lewat
     const diffMins = endTotalMins - currentTotalMins;
     const namaAlat = req.cameras?.nama_barang || "Alat Lab";
 
-    // KONDISI A: H-10 Menit (Waktu sisa 1 s/d 10 menit)
-    if (diffMins <= 10 && diffMins > 0 && req.notif_10m_sent === false) {
-      await sendPushNotification(
-        env, 
-        req.user_id, 
-        "Waktu Hampir Habis! ⏳", 
+    console.log(
+      `ID=${req.id} | Status=${req.status_request} | Selesai=${req.jam_selesai} | Sisa=${diffMins}m | Flags=[10m:${req.notif_10m_sent}, exp:${req.notif_expired_sent}, final:${req.notif_final_warning_sent}]`
+    );
+
+    // KONDISI A: H-10 Menit (Sisa 1 s/d 10 menit)
+    if (diffMins <= 10 && diffMins > 0 && !req.notif_10m_sent) {
+      const sent = await sendPushNotification(
+        env,
+        req.user_id,
+        `${req.id}_10m`,
+        "Waktu Hampir Habis! ⏳",
         `Peminjaman ${namaAlat} tersisa ${diffMins} menit lagi. Harap bersiap untuk mengembalikan.`
       );
-      updated10mIds.push(req.id);
-    } 
-    // KONDISI B: Waktu Habis (Tepat waktu 0 s/d lewat 9 menit)
-    else if (diffMins <= 0 && diffMins > -10 && req.notif_expired_sent === false) {
-      await sendPushNotification(
-        env, 
-        req.user_id, 
-        "Waktu Habis! 🚨", 
+      if (sent) updated10mIds.push(req.id);
+    }
+    // KONDISI B: Waktu Habis (0 s/d telat 9 menit)
+    else if (diffMins <= 0 && diffMins > -10 && !req.notif_expired_sent) {
+      const sent = await sendPushNotification(
+        env,
+        req.user_id,
+        `${req.id}_expired`,
+        "Waktu Habis! 🚨",
         `Batas waktu peminjaman ${namaAlat} sudah habis. Segera kembalikan ke Lab sekarang!`
       );
-      updatedExpiredIds.push(req.id);
+      if (sent) updatedExpiredIds.push(req.id);
     }
-    // KONDISI C: Lewat 10 Menit (Batas Akhir Sebelum Sanksi)
-    else if (diffMins <= -10 && req.notif_final_warning_sent === false) {
-      await sendPushNotification(
-        env, 
-        req.user_id, 
-        "PERINGATAN SANKSI! ❌", 
+    // KONDISI C: Telat >= 10 Menit (Peringatan Sanksi)
+    else if (diffMins <= -10 && !req.notif_final_warning_sent) {
+      const sent = await sendPushNotification(
+        env,
+        req.user_id,
+        `${req.id}_final`,
+        "PERINGATAN SANKSI! ❌",
         `Kamu sudah telat lebih dari 10 menit mengembalikan ${namaAlat}. Segera lapor ke admin sebelum dikenakan sanksi/denda!`
       );
-      updatedFinalIds.push(req.id);
+      if (sent) updatedFinalIds.push(req.id);
     }
   }
 
-  // 4. Update status reminder di Supabase agar tidak spam/double notif
+  // 4. Update status reminder di Supabase
   if (updated10mIds.length > 0) {
     await updateSupabaseFlags(env, updated10mIds, { notif_10m_sent: true });
     console.log(`${updated10mIds.length} notif pengingat 10 menit terkirim.`);
   }
-  
+
   if (updatedExpiredIds.length > 0) {
-    // Sekalian set notif_10m_sent ke true untuk jaga-jaga kalau sebelumnya terlewat
-    await updateSupabaseFlags(env, updatedExpiredIds, { notif_expired_sent: true, notif_10m_sent: true });
+    await updateSupabaseFlags(env, updatedExpiredIds, {
+      notif_expired_sent: true,
+      notif_10m_sent: true,
+    });
     console.log(`${updatedExpiredIds.length} notif waktu habis terkirim.`);
   }
 
   if (updatedFinalIds.length > 0) {
-    // Sekalian set semua notif sebelumnya ke true biar aman
-    await updateSupabaseFlags(env, updatedFinalIds, { notif_final_warning_sent: true, notif_expired_sent: true, notif_10m_sent: true });
+    await updateSupabaseFlags(env, updatedFinalIds, {
+      notif_final_warning_sent: true,
+      notif_expired_sent: true,
+      notif_10m_sent: true,
+    });
     console.log(`${updatedFinalIds.length} notif peringatan sanksi terkirim.`);
   }
+
+  return `Selesai cek ${requests.length} data. Terkirim -> 10m: ${updated10mIds.length}, habis: ${updatedExpiredIds.length}, sanksi: ${updatedFinalIds.length}`;
 }
 
 // === FUNGSI BANTUAN ===
 
-// Fungsi untuk menembak API OneSignal
-async function sendPushNotification(env: Env, userId: string, title: string, message: string) {
+async function sendPushNotification(
+  env: Env,
+  userId: string,
+  collapseId: string,
+  title: string,
+  message: string
+): Promise<boolean> {
   const payload = {
     app_id: env.ONESIGNAL_APP_ID,
     include_aliases: {
-      external_id: [userId] // Mengincar ID user spesifik dari Supabase
+      external_id: [userId],
     },
     target_channel: "push",
+    collapse_id: collapseId, // Bedakan ID tiap tahap supaya Android tidak menimpa/menahan notif baru
     headings: { en: title },
     contents: { en: message },
-    priority: 10, // Memaksa Android memprioritaskan notifikasi (High Priority)
-    ttl: 3600,    // Waktu tunggu (Time-To-Live) 1 jam jika HP mati/offline
+    android_accent_color: "FFF26500",
+    priority: 10,
+    ttl: 3600,
   };
 
   const osResponse = await fetch("https://onesignal.com/api/v1/notifications", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Basic ${env.ONESIGNAL_REST_API_KEY}`
+      Authorization: `Basic ${env.ONESIGNAL_REST_API_KEY}`,
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
 
+  const osResult = await osResponse.text();
   if (!osResponse.ok) {
-    console.error(`Gagal mengirim OneSignal ke user ${userId}:`, await osResponse.text());
+    console.error(`Gagal kirim OneSignal (${collapseId}) ke ${userId}:`, osResult);
+    return false;
   }
+
+  console.log(`Sukses OneSignal (${collapseId}) ke ${userId}:`, osResult);
+  return true;
 }
 
-// Fungsi untuk update nilai kolom penanda di Supabase
-async function updateSupabaseFlags(env: Env, ids: string[], data: any) {
-  const updateUrl = `${env.SUPABASE_URL}/rest/v1/borrow_requests?id=in.(${ids.join(',')})`;
+async function updateSupabaseFlags(env: Env, ids: string[], data: Record<string, boolean>) {
+  const updateUrl = `${env.SUPABASE_URL}/rest/v1/borrow_requests?id=in.(${ids.join(",")})`;
   const response = await fetch(updateUrl, {
     method: "PATCH",
     headers: {
-      'apikey': env.SUPABASE_SERVICE_ROLE_KEY,
-      'Authorization': `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=minimal'
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 
   if (!response.ok) {
-    console.error(`Gagal update Supabase untuk IDs ${ids.join(',')}:`, await response.text());
+    console.error(`Gagal update Supabase untuk IDs ${ids.join(",")}:`, await response.text());
   }
 }
