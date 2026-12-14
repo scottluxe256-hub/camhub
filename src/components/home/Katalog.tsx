@@ -17,7 +17,10 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { CustomSwal } from '../../lib/CustomSwal';
 import { supabase } from '../../lib/supabase';
+import { evaluateStudentClearance } from '../../logics/admin/crew.helpers';
+import type { BorrowRequestItem, ProfileItem } from '../../types/database';
 import BookingModal from './BookingModal';
 import {
   type CameraItem,
@@ -44,6 +47,9 @@ export default function Katalog({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [selectedCamera, setSelectedCamera] = useState<CameraItem | null>(null);
+  const [checkingClearanceId, setCheckingClearanceId] = useState<string | null>(
+    null
+  );
   const [failedImages, setFailedImages] = useState<Record<string, true>>({});
   const [isDesktopMd, setIsDesktopMd] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : false
@@ -152,18 +158,58 @@ export default function Katalog({
     : 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.88) 50%, rgba(255,255,255,0) 100%)';
 
   const handleOpenBooking = async (item: CameraItem) => {
-    if (consumeWasDragged()) return;
+    if (consumeWasDragged() || checkingClearanceId) return;
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (!session?.user) {
-      onRequireAuth?.();
-      return;
+    setCheckingClearanceId(item.id);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.user) {
+        onRequireAuth?.();
+        return;
+      }
+
+      const [profRes, reqRes] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .maybeSingle(),
+        supabase
+          .from('borrow_requests')
+          .select('*')
+          .eq('user_id', session.user.id)
+          .eq('status_request', 'Approved'),
+      ]);
+
+      const cameraMap = new Map<string, CameraItem>(
+        cameras.map((cam) => [cam.id, cam])
+      );
+
+      const clearance = evaluateStudentClearance(
+        (profRes.data as ProfileItem | null) ?? null,
+        (reqRes.data as BorrowRequestItem[]) ?? [],
+        cameraMap
+      );
+
+      if (!clearance.canBorrow) {
+        await CustomSwal.fire({
+          icon: 'error',
+          title: 'Akun Ditangguhkan (Hold)',
+          text:
+            clearance.blockReason ||
+            'Akun kamu sedang ditangguhkan sementara oleh petugas studio. Silakan konfirmasi ke lab.',
+        });
+        return;
+      }
+
+      setSelectedCamera(item);
+      setIsBookingModalOpen(true);
+    } finally {
+      setCheckingClearanceId(null);
     }
-
-    setSelectedCamera(item);
-    setIsBookingModalOpen(true);
   };
 
   const handleCloseBookingModal = () => {
@@ -183,6 +229,7 @@ export default function Katalog({
     const { animateReveal = false, index = 0, extraClass = '' } = options;
     const isMaintenance = item.status === 'Maintenance';
     const hasQueueToday = queuedCameraIds.has(item.id);
+    const isCheckingThisCard = checkingClearanceId === item.id;
 
     const imgSrc = failedImages[item.id]
       ? '/kamera.webp'
@@ -319,25 +366,37 @@ export default function Katalog({
             </button>
           ) : hasQueueToday ? (
             <button
+              disabled={Boolean(checkingClearanceId)}
               onClick={() => handleOpenBooking(item)}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+              className={`flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-bold transition active:scale-95 disabled:opacity-60 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
                 isDark
                   ? 'border-[#f26500]/35 bg-[#f26500]/12 text-[#ff9e3d] hover:border-[#ff881a]/55 hover:bg-[#f26500]/20'
                   : 'border-orange-200 bg-orange-50 text-orange-600 hover:border-orange-300 hover:bg-orange-100'
               }`}
             >
-              <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" /> Lihat Antrian
+              {isCheckingThisCard ? (
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin sm:h-4 sm:w-4" />
+              ) : (
+                <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              )}{' '}
+              Lihat Antrian
             </button>
           ) : (
             <button
+              disabled={Boolean(checkingClearanceId)}
               onClick={() => handleOpenBooking(item)}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10.5px] font-bold text-white transition active:scale-95 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
+              className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10.5px] font-bold text-white transition active:scale-95 disabled:opacity-60 sm:gap-2 sm:px-6 sm:py-3 sm:text-xs ${
                 isDark
                   ? 'bg-[#f26500] shadow-md shadow-[#f26500]/30 hover:bg-[#ff7714]'
                   : 'bg-orange-600 shadow-2xs shadow-orange-600/20 hover:bg-orange-500'
               }`}
             >
-              <Zap className="h-3.5 w-3.5 shrink-0 fill-white/20 sm:h-4 sm:w-4" /> Pinjam
+              {isCheckingThisCard ? (
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin sm:h-4 sm:w-4" />
+              ) : (
+                <Zap className="h-3.5 w-3.5 shrink-0 fill-white/20 sm:h-4 sm:w-4" />
+              )}{' '}
+              Pinjam
             </button>
           )}
         </div>
