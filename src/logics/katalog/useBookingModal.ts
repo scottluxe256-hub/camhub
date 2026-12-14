@@ -22,11 +22,15 @@ import {
   getFirstAvailableStartMinute,
   getFirstAvailableEndMinute,
 } from '../../utils/bookingSlots';
+import { evaluateStudentClearance } from '../admin/crew.helpers';
 
 type CameraItem = Database['public']['Tables']['cameras']['Row'];
 type BorrowRequestRow = Database['public']['Tables']['borrow_requests']['Row'];
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
-type CachedProfile = Pick<ProfileRow, 'nama_lengkap' | 'nis' | 'kelas' | 'foto_url'>;
+type CachedProfile = Pick<
+  ProfileRow,
+  'nama_lengkap' | 'nis' | 'kelas' | 'foto_url' | 'is_hold' | 'admin_note'
+>;
 
 interface ActiveBookingSlot extends TimeInterval {
   userId: string;
@@ -172,6 +176,40 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
     };
   }, [selectedDateStr, startTime, endTime, userId, isSubmitting, totalStock]);
 
+  const verifyStudentEligibility = useCallback(async (uid: string) => {
+    const [profRes, reqRes] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+      supabase
+        .from('borrow_requests')
+        .select('*')
+        .eq('user_id', uid)
+        .eq('status_request', 'Approved'),
+    ]);
+
+    const approvedReqs = (reqRes.data as BorrowRequestRow[]) ?? [];
+    const camIds = Array.from(
+      new Set(
+        approvedReqs
+          .map((r) => r.camera_id)
+          .filter((id): id is string => Boolean(id))
+      )
+    );
+
+    const { data: camsData } =
+      camIds.length > 0
+        ? await supabase.from('cameras').select('*').in('id', camIds)
+        : { data: [] as CameraItem[] };
+
+    const camMap = new Map<string, CameraItem>(
+      ((camsData as CameraItem[]) ?? []).map((c) => [c.id, c])
+    );
+
+    const profileRow = (profRes.data as ProfileRow | null) ?? null;
+    const clearance = evaluateStudentClearance(profileRow, approvedReqs, camMap);
+
+    return { profileRow, clearance };
+  }, []);
+
   const fetchBookedSlots = useCallback(
     async (dateStr: string): Promise<ActiveBookingSlot[]> => {
       if (!camera || !dateStr) return [];
@@ -219,6 +257,8 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
     setRawBookings([]);
     setStrukResult(null);
 
+    let isCancelled = false;
+
     const loadInitialData = async () => {
       const [settingsRes, sessionRes] = await Promise.all([
         supabase
@@ -228,6 +268,8 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
           .single(),
         supabase.auth.getSession(),
       ]);
+
+      if (isCancelled) return;
 
       if (!settingsRes.error && settingsRes.data) {
         setStudioSettings(settingsRes.data);
@@ -242,20 +284,44 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
             null
         );
 
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('nama_lengkap, nis, kelas, foto_url')
-          .eq('id', sessionUser.id)
-          .single();
+        const { profileRow, clearance } = await verifyStudentEligibility(
+          sessionUser.id
+        );
 
-        if (prof) {
-          setUserProfile(prof);
+        if (isCancelled) return;
+
+        if (profileRow) {
+          setUserProfile({
+            nama_lengkap: profileRow.nama_lengkap ?? null,
+            nis: profileRow.nis ?? null,
+            kelas: profileRow.kelas ?? null,
+            foto_url: profileRow.foto_url ?? null,
+            is_hold: Boolean(profileRow.is_hold),
+            admin_note: profileRow.admin_note ?? '',
+          });
+        }
+
+        if (!clearance.canBorrow) {
+          await CustomSwal.fire({
+            icon: 'error',
+            title: 'Akun Ditangguhkan (Hold)',
+            text:
+              clearance.blockReason ||
+              'Akun kamu sedang ditangguhkan sementara oleh petugas studio.',
+          });
+          if (!isCancelled) {
+            onClose();
+          }
         }
       }
     };
 
-    loadInitialData();
-  }, [isOpen]);
+    void loadInitialData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isOpen, verifyStudentEligibility, onClose]);
 
   useEffect(() => {
     if (!isOpen || !selectedDateStr || !camera) return;
@@ -377,7 +443,22 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
               nis: updatedProf.nis ?? null,
               kelas: updatedProf.kelas ?? null,
               foto_url: updatedProf.foto_url ?? null,
+              is_hold: Boolean(updatedProf.is_hold),
+              admin_note: updatedProf.admin_note ?? '',
             });
+
+            if (updatedProf.is_hold) {
+              const noteText = (updatedProf.admin_note ?? '').trim();
+              CustomSwal.fire({
+                icon: 'error',
+                title: 'Akun Ditangguhkan (Hold)',
+                text: noteText
+                  ? `Akun ditangguhkan oleh admin: ${noteText}`
+                  : 'Akun kamu baru saja ditangguhkan sementara oleh petugas studio.',
+              }).then(() => {
+                onClose();
+              });
+            }
           }
         }
       )
@@ -534,13 +615,30 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
       } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('Sesi berakhir, silakan login ulang.');
 
+      // Re-verifikasi status Hold & keterlambatan unit sesaat sebelum mengirim pengajuan
+      const { profileRow, clearance } = await verifyStudentEligibility(
+        session.user.id
+      );
+
+      if (!clearance.canBorrow) {
+        await CustomSwal.fire({
+          icon: 'error',
+          title: 'Akun Ditangguhkan (Hold)',
+          text:
+            clearance.blockReason ||
+            'Akun kamu sedang ditangguhkan sementara oleh petugas studio.',
+        });
+        onClose();
+        return;
+      }
+
       const { data: insertedBorrow, error: insertError } = await supabase
         .from('borrow_requests')
         .insert({
           user_id: session.user.id,
           camera_id: camera.id,
           tanggal_pinjam: selectedDateStr,
-          rencana_kembali: selectedDateStr,
+          rencana_kembali: `${selectedDateStr}T${endTime}:00`,
           jam_mulai: startTime,
           jam_selesai: endTime,
           alasan_pinjam: reason.trim(),
@@ -553,16 +651,7 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
         throw insertError || new Error('Gagal menyimpan pengajuan peminjaman.');
       }
 
-      let activeProfile = userProfile;
-      if (!activeProfile) {
-        const { data: freshProfile } = await supabase
-          .from('profiles')
-          .select('nama_lengkap, nis, kelas, foto_url')
-          .eq('id', session.user.id)
-          .single();
-        activeProfile = freshProfile;
-      }
-
+      const activeProfile = profileRow || userProfile;
       const avatarUrl = activeProfile?.foto_url || authAvatarFallback;
 
       const generatedStruk = await generateAndDownloadStruk({
@@ -590,12 +679,28 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
       }
     } catch (err: unknown) {
       const errObj = err as { code?: string; message?: string };
+      const rawMessage = String(errObj?.message || '');
+      const isHoldRejection =
+        rawMessage.includes('AKUN_HOLD') ||
+        rawMessage.includes('ditangguhkan') ||
+        rawMessage.includes('melewati batas waktu pengembalian');
+
       const isDatabaseSlotConflict =
         errObj?.code === '23P01' ||
-        String(errObj?.message || '').includes('Kuota unit') ||
-        String(errObj?.message || '').includes('exclusion');
+        rawMessage.includes('Kuota unit') ||
+        rawMessage.includes('exclusion');
 
-      if (isDatabaseSlotConflict) {
+      if (isHoldRejection) {
+        const cleanHoldMsg = rawMessage.replace(/^AKUN_HOLD(?:_OVERDUE)?:\s*/i, '');
+        await CustomSwal.fire({
+          icon: 'error',
+          title: 'Akun Ditangguhkan (Hold)',
+          text:
+            cleanHoldMsg ||
+            'Akun kamu sedang ditangguhkan sementara oleh petugas studio.',
+        });
+        onClose();
+      } else if (isDatabaseSlotConflict) {
         await fetchBookedSlots(selectedDateStr);
         setStartHour('');
         setStartMin('');
@@ -611,7 +716,7 @@ export function useBookingModal({ isOpen, onClose, camera }: UseBookingModalPara
         CustomSwal.fire({
           icon: 'error',
           title: 'Gagal Booking',
-          text: errObj?.message || 'Terjadi kesalahan saat memproses jadwal.',
+          text: rawMessage || 'Terjadi kesalahan saat memproses jadwal.',
         });
       }
     } finally {
