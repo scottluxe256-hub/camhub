@@ -222,8 +222,9 @@ export default function Header({ isDark = true }: HeaderProps) {
 
               <motion.div custom={1} variants={ctaItemVariants}>
                 <a
-                  href="#fitur"
-                  onClick={(e) => scrollTo(e, 'fitur')}
+                  href="https://github.com/scottluxe256-hub/camhub-mobile/releases/download/v1.0.0/camhub.apk"
+                  download="camhub.apk"
+                  rel="noopener noreferrer"
                   className="group flex items-center gap-2.5 text-xs font-extrabold text-white transition hover:text-[#ff9e3d] sm:text-sm"
                 >
                   <span
@@ -233,11 +234,21 @@ export default function Header({ isDark = true }: HeaderProps) {
                         : 'bg-white text-[#f26500]'
                     }`}
                   >
-                    <svg className="ml-0.5 h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
-                      <path d="M8 5v14l11-7z" />
+                    <svg
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 3v12" />
+                      <path d="m7 10 5 5 5-5" />
+                      <path d="M5 21h14" />
                     </svg>
                   </span>
-                  <span className="tracking-wide">Jelajahi Fitur</span>
+                  <span className="tracking-wide">Download APK</span>
                 </a>
               </motion.div>
             </div>
